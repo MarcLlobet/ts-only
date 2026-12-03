@@ -5,7 +5,11 @@ import { findJavaScript, suggestion } from "./ts-only.ts";
 const { GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, INPUT_PATH } = process.env;
 
 try {
-  const files = findJavaScript(INPUT_PATH?.trim() || ".");
+  const paths = (INPUT_PATH ?? "")
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const files = findJavaScript(paths.length ? paths : ".");
   const escape = (file: string) => file.replace(/[%,:]/g, encodeURIComponent);
 
   for (const file of files) {

@@ -14,31 +14,67 @@ export const suggestion = (file: string): string => {
   return `Rename it to ${path.basename(file, ext)}${RENAMES[ext]}, or add it to .tsonlyignore if it has to stay JavaScript.`;
 };
 
-const gitFiles = (target: string, ...options: string[]): string[] =>
-  execFileSync(
-    "git",
-    ["ls-files", "-z", "--cached", ...options, "--", target],
-    {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    },
-  )
-    .split("\0")
-    .filter(Boolean);
-
-export const findJavaScript = (target = "."): string[] => {
-  if (!fs.existsSync(target)) throw new Error(`${target} does not exist`);
+const gitFiles = (targets: string[], ...options: string[]): string[] => {
   try {
-    const ignored = new Set(
-      gitFiles(target, "--ignored", "--exclude-per-directory=.tsonlyignore"),
-    );
-    return gitFiles(target).filter(
-      (file) =>
-        path.extname(file) in RENAMES &&
-        !ignored.has(file) &&
-        fs.existsSync(file),
-    );
-  } catch {
-    throw new Error(`${target} is not inside a git repository`);
+    return execFileSync(
+      "git",
+      ["ls-files", "-z", "--cached", ...options, "--", ...targets],
+      {
+        encoding: "utf8",
+        maxBuffer: 1024 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    )
+      .split("\0")
+      .filter(Boolean);
+  } catch (error) {
+    const { code, stderr } = error as {
+      code?: string;
+      stderr?: Buffer | string;
+    };
+    if (code === "ENOENT") throw new Error("git is not installed");
+    const message = String(stderr ?? "").trim();
+    if (/not a git repository/i.test(message)) {
+      throw new Error(`${targets.join(", ")} is not inside a git repository`);
+    }
+    throw new Error(`git failed: ${message || (error as Error).message}`);
   }
+};
+
+export const findJavaScript = (target: string | string[] = "."): string[] => {
+  const targets = (Array.isArray(target) ? target : [target]).filter(Boolean);
+  if (!targets.length) targets.push(".");
+  for (const item of targets) {
+    if (!fs.existsSync(item)) throw new Error(`${item} does not exist`);
+  }
+  const ignored = new Set(
+    gitFiles(targets, "--ignored", "--exclude-per-directory=.tsonlyignore"),
+  );
+  return [...new Set(gitFiles(targets))].filter(
+    (file) =>
+      path.extname(file) in RENAMES &&
+      !ignored.has(file) &&
+      fs.existsSync(file),
+  );
+};
+
+/** Escapes a path so a .gitignore-style line matches only that file. */
+const toPattern = (file: string): string =>
+  `/${file.replace(/[*?[\]\\]/g, "\\$&").replace(/^([#!])/, "\\$1")}`;
+
+/**
+ * Writes a .tsonlyignore listing every JavaScript file there is today, so that
+ * only new ones fail. Returns the files it listed.
+ */
+export const init = (directory = "."): string[] => {
+  const file = path.join(directory, ".tsonlyignore");
+  if (fs.existsSync(file)) throw new Error(`${file} already exists`);
+  const files = findJavaScript(directory);
+  const header =
+    "# JavaScript files that existed when ts-only was added.\n# Convert them to TypeScript and delete their line.\n";
+  fs.writeFileSync(
+    file,
+    `${header}${files.map(toPattern).join("\n")}${files.length ? "\n" : ""}`,
+  );
+  return files;
 };
