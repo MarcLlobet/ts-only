@@ -78,6 +78,8 @@ npm install --save-dev ts-only
 }
 ```
 
+**Action or npm?** Use the Action in CI: it annotates the pull request and needs no install. Use the npm package for the local check and the pre-commit hook. You don't need both in the same CI job.
+
 **Before every commit**, with [Husky](https://typicode.github.io/husky/):
 
 ```sh
