@@ -15,10 +15,6 @@ $ npx ts-only
 
 It only checks files tracked by git, so `node_modules`, build output and anything else you don't commit never counts.
 
-## Why not just `allowJs: false`?
-
-`allowJs: false` only tells `tsc` to ignore JavaScript. A `.js` file still sits in the repository, unchecked, and nothing complains. ts-only looks at the files themselves, so it also catches config files, scripts and tests, and it tells you the TypeScript name each one should have.
-
 ## In GitHub Actions
 
 Add `.github/workflows/ts-only.yml`:
