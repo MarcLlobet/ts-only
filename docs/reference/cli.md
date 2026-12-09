@@ -25,11 +25,11 @@ It lists the files git tracks, drops the ones in a [`.tsonlyignore`](/guide/igno
 Each file is printed with the TypeScript name it should have:
 
 | It finds | It suggests |
-| --- | --- |
-| `.js` | `.ts` |
-| `.jsx` | `.tsx` |
-| `.mjs` | `.mts` |
-| `.cjs` | `.cts` |
+| -------- | ----------- |
+| `.js`    | `.ts`       |
+| `.jsx`   | `.tsx`      |
+| `.mjs`   | `.mts`      |
+| `.cjs`   | `.cts`      |
 
 For config files (`*.config.js` and friends, and files like `.eslintrc.js`), the message adds that the tool needs a loader for TypeScript configs, or Node.js 22.18 or later.
 
@@ -61,10 +61,10 @@ When it finds something, it prints to the standard error:
 
 ## Exit codes
 
-| Code | Meaning |
-| --- | --- |
-| `0` | No JavaScript files were found (or `--init` succeeded). |
-| `1` | At least one JavaScript file was found. |
-| `2` | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, or `--init` found a `.tsonlyignore` already. |
+| Code | Meaning                                                                                                                                            |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | No JavaScript files were found (or `--init` succeeded).                                                                                            |
+| `1`  | At least one JavaScript file was found.                                                                                                            |
+| `2`  | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, or `--init` found a `.tsonlyignore` already. |
 
 Errors that stop it from running print `ts-only: ` followed by the reason. See [Troubleshooting](/guide/troubleshooting).

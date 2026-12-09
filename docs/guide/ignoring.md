@@ -21,14 +21,14 @@ legacy/*
 
 ## Patterns
 
-| Pattern | Matches |
-| --- | --- |
-| `vendor/` | Any folder named `vendor`, at any depth, and everything in it. |
-| `public/vendor/` | Only `public/vendor`, counting from the folder that holds the `.tsonlyignore`. A pattern with a slash in the middle is anchored. |
-| `/deploy.js` | Only `deploy.js` in the folder that holds the `.tsonlyignore`. |
-| `*.config.cjs` | Every `.config.cjs` file, anywhere. |
-| `legacy/*` then `!legacy/router.js` | Everything in `legacy` except `router.js`. |
-| `# comment` | Nothing. It is a comment. |
+| Pattern                             | Matches                                                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `vendor/`                           | Any folder named `vendor`, at any depth, and everything in it.                                                                   |
+| `public/vendor/`                    | Only `public/vendor`, counting from the folder that holds the `.tsonlyignore`. A pattern with a slash in the middle is anchored. |
+| `/deploy.js`                        | Only `deploy.js` in the folder that holds the `.tsonlyignore`.                                                                   |
+| `*.config.cjs`                      | Every `.config.cjs` file, anywhere.                                                                                              |
+| `legacy/*` then `!legacy/router.js` | Everything in `legacy` except `router.js`.                                                                                       |
+| `# comment`                         | Nothing. It is a comment.                                                                                                        |
 
 Start a pattern with `/` to anchor a single name to the folder of the `.tsonlyignore`. `npx ts-only --init` writes anchored paths, so a file with the same name elsewhere is still checked.
 

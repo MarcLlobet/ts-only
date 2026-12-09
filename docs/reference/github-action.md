@@ -13,9 +13,9 @@ Run it after `actions/checkout`. It runs on the Node.js runtime GitHub provides,
 
 ## Inputs
 
-| Input | Default | Description |
-| --- | --- | --- |
-| `path` | `.` | The folder or file to check. Put one per line to check several. Files listed in `.tsonlyignore` are skipped. |
+| Input  | Default | Description                                                                                                  |
+| ------ | ------- | ------------------------------------------------------------------------------------------------------------ |
+| `path` | `.`     | The folder or file to check. Put one per line to check several. Files listed in `.tsonlyignore` are skipped. |
 
 ```yaml
 - uses: MarcLlobet/ts-only@v2
@@ -27,10 +27,10 @@ Run it after `actions/checkout`. It runs on the Node.js runtime GitHub provides,
 
 ## Outputs
 
-| Output | Description |
-| --- | --- |
+| Output  | Description                           |
+| ------- | ------------------------------------- |
 | `count` | The number of JavaScript files found. |
-| `files` | A JSON array with their paths. |
+| `files` | A JSON array with their paths.        |
 
 ```yaml
 - id: ts-only
