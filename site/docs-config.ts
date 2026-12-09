@@ -13,6 +13,7 @@ export const sidebar: NavGroup[] = [
       { title: "Adopting it in an existing codebase", path: "/guide/adopting" },
       { title: "The .tsonlyignore file", path: "/guide/ignoring" },
       { title: "Monorepos", path: "/guide/monorepos" },
+      { title: "Use with AI agents", path: "/guide/ai-agents" },
       { title: "Troubleshooting", path: "/guide/troubleshooting" },
     ],
   },

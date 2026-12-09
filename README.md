@@ -10,6 +10,8 @@
 
 [Documentation](https://marcllobet.github.io/ts-only/docs/) · [Live demo](https://marcllobet.github.io/ts-only/#demo)
 
+Using an AI coding agent? See [Use with AI agents](https://marcllobet.github.io/ts-only/docs/guide/ai-agents/) for a skill and `llms.txt`.
+
 ts-only fails when a JavaScript file (`.js`, `.jsx`, `.mjs`, `.cjs`) appears in your repository, and tells you how to fix it:
 
 ```

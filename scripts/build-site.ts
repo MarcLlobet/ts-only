@@ -8,6 +8,7 @@ import {
   relativeUrl,
 } from "../site/docs-build.ts";
 import { allLinks, pageUrl } from "../site/docs-config.ts";
+import { buildLlmsFullTxt, buildLlmsTxt } from "../site/llms-build.ts";
 import { redirectDocument, renderDocument } from "../site/docs-template.ts";
 
 const OUT = "_site";
@@ -56,6 +57,15 @@ write(
     ),
   ),
 );
+
+const sources = pages.map(({ title, description, path: docPath }) => ({
+  title,
+  description,
+  path: docPath,
+  body: parseFrontMatter(fs.readFileSync(`docs${docPath}.md`, "utf8")).body,
+}));
+write("llms.txt", buildLlmsTxt(sources));
+write("llms-full.txt", buildLlmsFullTxt(sources));
 
 ["index.html", "base.css", "landing.css", "docs.css"].forEach((file) =>
   fs.copyFileSync(`site/${file}`, `${OUT}/${file}`),
