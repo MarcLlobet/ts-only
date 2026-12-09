@@ -76,3 +76,22 @@ test("the badges point at workflows that exist", () => {
     ),
   );
 });
+
+test("CI runs the CLI on the Node.js versions package.json and this page promise", () => {
+  const { engines } = JSON.parse(read("package.json")) as {
+    engines: { node: string };
+  };
+  const [, oldest = ""] = /^>=(\d+)$/.exec(engines.node) ?? [];
+  const [, list = ""] =
+    /node: \[([\d, ]+)\]/.exec(read(".github/workflows/ci.yml")) ?? [];
+  const tested = list.split(",").map((version) => version.trim());
+  const [first] = tested;
+  assert.equal(first, oldest, "the matrix starts at the engines minimum");
+  const [, documented = ""] =
+    /Node\.js \*\*([\d, and]+)\*\*/.exec(compatibility) ?? [];
+  assert.deepEqual(
+    documented.split(/, | and /),
+    tested,
+    "the page lists the tested versions",
+  );
+});

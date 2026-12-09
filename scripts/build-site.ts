@@ -10,6 +10,7 @@ import {
 import { allLinks, pageUrl } from "../site/docs-config.ts";
 import { buildLlmsFullTxt, buildLlmsTxt } from "../site/llms-build.ts";
 import { redirectDocument, renderDocument } from "../site/docs-template.ts";
+import { renderTools } from "../site/tools.ts";
 
 const OUT = "_site";
 
@@ -67,6 +68,18 @@ const sources = pages.map(({ title, description, path: docPath }) => ({
 write("llms.txt", buildLlmsTxt(sources));
 write("llms-full.txt", buildLlmsFullTxt(sources));
 
-["index.html", "base.css", "landing.css", "docs.css"].forEach((file) =>
+const guide = (page: string): string =>
+  fs.readFileSync(`docs/integrations/${page}.md`, "utf8");
+write(
+  "index.html",
+  fs
+    .readFileSync("site/index.html", "utf8")
+    .replace(
+      "<!-- tools -->",
+      renderTools({ ci: guide("ci"), local: guide("local") }),
+    ),
+);
+
+["base.css", "landing.css", "docs.css"].forEach((file) =>
   fs.copyFileSync(`site/${file}`, `${OUT}/${file}`),
 );

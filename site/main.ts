@@ -220,6 +220,23 @@ const setUpTabs = (): void => {
   });
 };
 
+// The "Works with" picker: one tile pressed at a time, showing its panel.
+const setUpTools = (): void => {
+  const tiles = [...document.querySelectorAll<HTMLButtonElement>(".tool")];
+  tiles.forEach((tile) =>
+    tile.addEventListener("click", () =>
+      tiles.forEach((other) => {
+        const on = other === tile;
+        other.setAttribute("aria-pressed", String(on));
+        query(`#${other.getAttribute("aria-controls")}`).toggleAttribute(
+          "hidden",
+          !on,
+        );
+      }),
+    ),
+  );
+};
+
 const setUpCopy = (): void =>
   document
     .querySelectorAll<HTMLButtonElement>("button[data-copy]")
@@ -240,4 +257,5 @@ const setUpCopy = (): void =>
 render();
 setUpForm();
 setUpTabs();
+setUpTools();
 setUpCopy();

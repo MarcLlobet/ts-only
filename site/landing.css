@@ -484,26 +484,98 @@ h3 {
   text-align: center;
 }
 
-.works-list {
-  list-style: none;
+.tools {
   display: grid;
-  gap: 0.6rem;
-  max-width: 46rem;
-  margin: 1.25rem auto;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.tool-groups {
+  display: grid;
+  gap: 1rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.tool-group h3 {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font: 600 0.75rem var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tool-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
   padding: 0;
 }
 
-.works-list li {
-  padding: 0.7rem 1rem;
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.35rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--surface);
-  color: var(--muted);
+  color: var(--text);
+  font: 0.9rem var(--sans);
+  cursor: pointer;
 }
 
-.works-list strong {
-  display: block;
-  color: var(--text);
+.tool:hover {
+  border-color: var(--muted);
+}
+
+.tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tool[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tool-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font: 700 0.7rem var(--mono);
+}
+
+.tool[aria-pressed="true"] .tool-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tool-panel .tool-file {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+.tool-panel .tool-file code {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tool-panel .note {
+  margin: 0.75rem 0 0;
 }
 
 .works .section-lead {

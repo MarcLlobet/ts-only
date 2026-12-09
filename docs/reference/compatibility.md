@@ -44,6 +44,10 @@ The snippets are read from this documentation when the tests run, so a page can'
 | Workspaces       | Real tool   | The aggregated command with npm, pnpm and Yarn 4 in a small monorepo.            |
 | VS Code tasks    | Schema      | An editor task, so it is validated and not run.                                  |
 
+## Node.js
+
+The command line tool needs **Node.js 18 or later**. On every pull request, CI installs the packed package and runs it on Node.js **18, 20, 22, 24 and 26**: it has to fail on a JavaScript file, pass after `--init`, and report a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
+
 ## Package managers
 
 Husky, which runs the command line tool through each manager, is tested with **npm**, **pnpm**, **Yarn** (1.x) and **Bun**. Yarn workspaces are tested with Yarn 4.
