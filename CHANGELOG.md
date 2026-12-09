@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.0 (2026-12-09)
+
+### Features
+
+- Smarter hints, several paths, --init, real git errors and a packed-CLI smoke test ([#15](https://github.com/MarcLlobet/ts-only/pull/15))
+
 ## v2.0.0 (2026-10-31)
 
 ### Breaking changes
