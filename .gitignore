@@ -4,3 +4,4 @@ node_modules
 
 .env
 release-notes.md
+_site

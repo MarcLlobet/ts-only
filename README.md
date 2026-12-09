@@ -2,6 +2,8 @@
 
 **TypeScript-only projects, zero JS allowed!**
 
+[Documentation](https://marcllobet.github.io/ts-only/docs/) · [Live demo](https://marcllobet.github.io/ts-only/#demo)
+
 ts-only fails when a JavaScript file (`.js`, `.jsx`, `.mjs`, `.cjs`) appears in your repository, and tells you how to fix it:
 
 ```

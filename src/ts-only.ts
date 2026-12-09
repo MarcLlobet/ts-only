@@ -1,26 +1,8 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import path from "node:path";
+import { isJavaScript } from "./report.ts";
 
-const RENAMES: Record<string, string> = {
-  ".js": ".ts",
-  ".jsx": ".tsx",
-  ".mjs": ".mts",
-  ".cjs": ".cts",
-};
-
-const CONFIG_FILE = /\.config\.[cm]?jsx?$|^\.[\w-]+rc\.[cm]?js$/;
-
-export const suggestion = (file: string): string => {
-  const ext = path.extname(file);
-  const rename = `Rename it to ${path.basename(file, ext)}${RENAMES[ext]}, or add it to .tsonlyignore if it has to stay JavaScript.`;
-  return CONFIG_FILE.test(path.basename(file))
-    ? `${rename} Tools only load a TypeScript config with a loader (ESLint needs jiti) or on Node 22.18+.`
-    : rename;
-};
-
-export const countLabel = (count: number): string =>
-  `${count} JavaScript file${count === 1 ? "" : "s"}`;
+export { annotation, countLabel, suggestion } from "./report.ts";
 
 const gitError = (error: unknown, targets: string[]): Error => {
   const { code, stderr, message } = error as NodeJS.ErrnoException & {
@@ -62,10 +44,7 @@ export const findJavaScript = (target: string | string[] = "."): string[] => {
     gitFiles(targets, "--ignored", "--exclude-per-directory=.tsonlyignore"),
   );
   return gitFiles(targets).filter(
-    (file) =>
-      path.extname(file) in RENAMES &&
-      !ignored.has(file) &&
-      fs.existsSync(file),
+    (file) => isJavaScript(file) && !ignored.has(file) && fs.existsSync(file),
   );
 };
 

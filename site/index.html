@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ts-only: keep your repository TypeScript-only</title>
+    <meta
+      name="description"
+      content="ts-only fails the build the moment a JavaScript file sneaks into your repository, and tells you how to fix it. A GitHub Action and a CLI, no config."
+    />
+    <meta
+      property="og:title"
+      content="ts-only: keep your repository TypeScript-only"
+    />
+    <meta
+      property="og:description"
+      content="Fail the build when a JavaScript file appears, with the fix in the message. One line in CI."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23047857'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='17' font-weight='700' text-anchor='middle' fill='white'%3ETS%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./base.css" />
+    <link rel="stylesheet" href="./landing.css" />
+    <script type="module" src="./site/main.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="brand" href="#top" aria-label="ts-only, back to top"
+          >ts-only</a
+        >
+        <nav aria-label="Main">
+          <a href="./docs/">Docs</a>
+          <a href="#demo">Demo</a>
+          <a href="#install">Install</a>
+          <a href="#faq">FAQ</a>
+          <a class="gh" href="https://github.com/MarcLlobet/ts-only">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <p class="eyebrow">A GitHub Action and a CLI</p>
+        <h1>Keep your repository 100% TypeScript.</h1>
+        <p class="lead">
+          ts-only fails the build the moment a JavaScript file sneaks in, and
+          tells you exactly how to fix it. One line in CI, no config.
+        </p>
+        <div class="cta">
+          <a class="button primary" href="#demo">Try it below</a>
+          <a class="button" href="./docs/guide/getting-started/">Read the docs</a>
+        </div>
+        <p class="proof">
+          <span>Zero dependencies</span>
+          <span>Checks only what git tracks</span>
+          <span>Annotates the pull request</span>
+        </p>
+      </section>
+
+      <section id="demo" class="wrap demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">Break the rule. Then fix it.</h2>
+        <p class="section-lead">
+          This is a pretend repository. It already has a JavaScript file, so the
+          check fails. Fix it however you would in real life, or add another
+          file and watch it fail again. What you read in the terminal is what
+          the real tool prints.
+        </p>
+
+        <div class="demo-grid">
+          <div class="card repo" aria-labelledby="repo-title">
+            <h3 id="repo-title">Your repository</h3>
+            <ul
+              id="files"
+              class="files"
+              aria-label="Files in the repository"
+            ></ul>
+
+            <form id="add-form" class="add" novalidate>
+              <label for="add-input">Add a file</label>
+              <div class="add-row">
+                <input
+                  id="add-input"
+                  name="file"
+                  type="text"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="src/utils.js"
+                  aria-describedby="add-error"
+                />
+                <button class="button" type="submit">Add</button>
+              </div>
+              <p id="add-error" class="error" role="alert"></p>
+            </form>
+
+            <div class="chips" aria-label="Quick examples">
+              <button type="button" class="chip" data-file="src/utils.js">
+                + src/utils.js
+              </button>
+              <button type="button" class="chip" data-file="eslint.config.mjs">
+                + eslint.config.mjs
+              </button>
+              <button
+                type="button"
+                class="chip"
+                data-file="public/mockServiceWorker.js"
+              >
+                + public/mockServiceWorker.js
+              </button>
+            </div>
+
+            <div class="ignore" id="ignore-box" hidden>
+              <h4><code>.tsonlyignore</code></h4>
+              <pre id="ignore-file"></pre>
+            </div>
+
+            <button id="reset" class="link" type="button">
+              Reset the demo
+            </button>
+          </div>
+
+          <div class="card output">
+            <div
+              class="tabs"
+              role="tablist"
+              aria-label="Where you see the result"
+            >
+              <button
+                role="tab"
+                id="tab-terminal"
+                aria-controls="panel-terminal"
+                aria-selected="true"
+                type="button"
+              >
+                Terminal
+              </button>
+              <button
+                role="tab"
+                id="tab-pr"
+                aria-controls="panel-pr"
+                aria-selected="false"
+                tabindex="-1"
+                type="button"
+              >
+                Pull request
+              </button>
+            </div>
+
+            <div
+              id="panel-terminal"
+              role="tabpanel"
+              aria-labelledby="tab-terminal"
+            >
+              <pre
+                id="terminal"
+                class="terminal"
+                aria-live="polite"
+              ><span class="prompt">$ npx ts-only</span>
+<span class="bad">🚨 1 JavaScript file found:</span>
+<span class="bad">  src/legacy.js: Rename it to legacy.ts, or add it to .tsonlyignore if it has to stay JavaScript.</span></pre>
+              <button id="run" class="button" type="button">
+                Run <code>npx ts-only</code> again
+              </button>
+            </div>
+
+            <div id="panel-pr" role="tabpanel" aria-labelledby="tab-pr" hidden>
+              <div id="pr" class="pr" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="why" class="wrap why" aria-labelledby="why-title">
+        <h2 id="why-title">Why a check, and not a compiler flag</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>It sees what <code>allowJs: false</code> misses</h3>
+            <p>
+              The flag only makes <code>tsc</code> look away. Config files,
+              scripts and tests stay JavaScript, unchecked, and nothing
+              complains. ts-only looks at the files themselves.
+            </p>
+          </article>
+          <article class="card">
+            <h3>The error contains the fix</h3>
+            <p>
+              Every file comes with the name it should have (<code>.ts</code>,
+              <code>.tsx</code>, <code>.mts</code>, <code>.cts</code>), and
+              config files get a hint about the loader the tool needs.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Adopt it without a big bang</h3>
+            <p>
+              <code>npx ts-only --init</code> lists today's JavaScript in a
+              <code>.tsonlyignore</code>. New JavaScript fails from day one; you
+              delete lines as you convert.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section
+        id="install"
+        class="wrap install"
+        aria-labelledby="install-title"
+      >
+        <h2 id="install-title">Add it in thirty seconds</h2>
+        <p class="section-lead">These are the short versions. The <a href="./docs/">documentation</a> has examples for <a href="./docs/integrations/local/">Husky, lint-staged and other hooks</a> and for <a href="./docs/integrations/ci/">GitLab, CircleCI, Bitbucket, Azure and Jenkins</a>.</p>
+        <div class="cards">
+          <article class="card">
+            <h3>GitHub Action</h3>
+            <p>
+              Annotates every JavaScript file on the pull request. Best for CI.
+            </p>
+            <div class="code">
+              <pre id="code-action"><code>name: ts-only
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  ts-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: MarcLlobet/ts-only@v2</code></pre>
+              <button class="copy" type="button" data-copy="code-action">
+                Copy
+              </button>
+            </div>
+            <p class="note">
+              Then make <code>ts-only</code> a required check to block merges.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>CLI</h3>
+            <p>Run it anywhere, or install it for the local check.</p>
+            <div class="code">
+              <pre id="code-cli"><code>npx ts-only
+npx ts-only apps/web packages/ui
+npx ts-only --init</code></pre>
+              <button class="copy" type="button" data-copy="code-cli">
+                Copy
+              </button>
+            </div>
+            <p class="note">
+              Exit codes: <code>0</code> clean, <code>1</code> JavaScript found,
+              <code>2</code> it could not run.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Before every commit</h3>
+            <p>Catch it before it reaches the pull request, with Husky.</p>
+            <div class="code">
+              <pre id="code-hook"><code>npm install --save-dev ts-only
+echo "npx ts-only" &gt;&gt; .husky/pre-commit</code></pre>
+              <button class="copy" type="button" data-copy="code-hook">
+                Copy
+              </button>
+            </div>
+            <p class="note">
+              Works the same in GitLab, CircleCI or any other CI: run
+              <code>npx ts-only</code> as a step.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="faq" class="wrap faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions</h2>
+        <details>
+          <summary>Which files count as JavaScript?</summary>
+          <p>
+            <code>.js</code>, <code>.jsx</code>, <code>.mjs</code> and
+            <code>.cjs</code>, as long as git tracks them.
+            <code>node_modules</code>, build output and anything in your
+            <code>.gitignore</code> never count.
+          </p>
+        </details>
+        <details>
+          <summary>Some files have to stay JavaScript. What do I do?</summary>
+          <p>
+            List them in a <code>.tsonlyignore</code>. It works exactly like
+            <code>.gitignore</code>: same patterns, <code>!</code> to
+            re-include, and you can put one in any folder. Generated files such
+            as <code>public/mockServiceWorker.js</code> belong there.
+          </p>
+        </details>
+        <details>
+          <summary>Does it work in a monorepo?</summary>
+          <p>
+            Yes. Pass several folders (<code
+              >npx ts-only apps/web packages/ui</code
+            >), or one per line in the Action's <code>path</code> input.
+          </p>
+        </details>
+        <details>
+          <summary>Does the demo above run the real tool?</summary>
+          <p>
+            It runs the same code that writes the messages, in your browser, and
+            a test compares its output with the real command's on every change.
+            The pretend repository is simpler than git: it only understands
+            exact paths in <code>.tsonlyignore</code>.
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>
+        ts-only is open source (MIT).
+        <a href="https://github.com/MarcLlobet/ts-only">Source</a> ·
+        <a href="https://www.npmjs.com/package/ts-only">npm</a> ·
+        <a href="https://github.com/MarcLlobet/ts-only/blob/main/CHANGELOG.md"
+          >Changelog</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>

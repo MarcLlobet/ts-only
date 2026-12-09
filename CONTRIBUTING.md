@@ -5,7 +5,10 @@ pnpm install
 pnpm test
 pnpm run lint
 pnpm run tscheck
+pnpm run build:site   # builds the website and the documentation into _site/
 ```
+
+The documentation is Markdown in `docs/`. Add a page there and list it in `site/docs-config.ts`; the tests check that every link, anchor and example in it is valid.
 
 ## Releases
 
