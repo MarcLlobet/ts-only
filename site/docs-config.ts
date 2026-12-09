@@ -28,6 +28,7 @@ export const sidebar: NavGroup[] = [
     items: [
       { title: "CLI", path: "/reference/cli" },
       { title: "GitHub Action", path: "/reference/github-action" },
+      { title: "Compatibility", path: "/reference/compatibility" },
     ],
   },
 ];
