@@ -6,7 +6,7 @@ import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
   {
-    files: ["src/**/*.ts", "scripts/**/*.ts", "site/**/*.ts"],
+    files: ["src/**/*.ts", "scripts/**/*.ts", "site/**/*.ts", "e2e/**/*.ts"],
     ignores: ["node_modules", "dist", "**/*.js"],
     extends: [
       eslint.configs.recommended,
@@ -17,8 +17,14 @@ export default tseslint.config(
       parserOptions: {
         // Type-aware rules (functional/immutable-data) need the TypeScript program.
         projectService: {
-          allowDefaultProject: ["scripts/*.ts", "src/*.test.ts", "site/*.ts"],
-          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 20,
+          allowDefaultProject: [
+            "scripts/*.ts",
+            "src/*.test.ts",
+            "site/*.ts",
+            "e2e/*.ts",
+            "e2e/*/*.ts",
+          ],
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 60,
         },
       },
     },

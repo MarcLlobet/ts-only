@@ -69,6 +69,8 @@ yarn workspaces foreach --all run check:ts-only
 
 :::
 
+Each package finds ts-only through the one installed at the root. The exception is Yarn (Berry), which only exposes a package's own dependencies to its scripts: run `yarn workspace <name> add --dev ts-only` in each package that has the script.
+
 ## Exceptions per package
 
 Put a [`.tsonlyignore`](/guide/ignoring) in the package that needs it. Its patterns apply to that package only, so one team's exceptions don't hide JavaScript in another.

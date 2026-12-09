@@ -66,7 +66,7 @@ If the hook already runs other checks, add the line to the list, ideally first: 
 }
 ```
 
-It checks just those files, still honouring `.tsonlyignore`. Staged files that are already ignored pass.
+Run lint-staged from your Git hook, for example with the line `npx lint-staged` in `.husky/pre-commit` (see [Husky](#husky)). It checks just the staged JavaScript files, still honouring `.tsonlyignore`. Staged files that are already ignored pass, and when no JavaScript is staged ts-only does not run.
 
 ## Lefthook
 
