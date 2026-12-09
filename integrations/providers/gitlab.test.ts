@@ -21,7 +21,7 @@ const repo = (files: Files): string =>
   );
 
 const job = (dir: string): Result =>
-  run("gitlab-ci-local", ["--cwd", dir, "ts-only"]);
+  run("gitlab-ci-local", ["ts-only"], { cwd: dir });
 
 test("GitLab CI: a clean repository passes", { timeout }, () => {
   const { status, output } = job(repo(clean));

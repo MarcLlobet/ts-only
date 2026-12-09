@@ -56,7 +56,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: CircleCI-Public/circleci-cli-action@v2
+      - name: Install the CircleCI CLI
+        run: |
+          curl -fLSs https://raw.githubusercontent.com/CircleCI-Public/circleci-cli/main/install.sh | sudo bash
+          circleci version
       - run: node --test integrations/providers/circleci.test.ts
 
   images:
