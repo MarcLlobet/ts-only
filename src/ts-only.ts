@@ -53,8 +53,8 @@ const gitFiles = (targets: string[], ...options: string[]): string[] => {
 };
 
 export const findJavaScript = (target: string | string[] = "."): string[] => {
-  const targets = [target].flat().filter(Boolean);
-  if (!targets.length) targets.push(".");
+  const given = [target].flat().filter(Boolean);
+  const targets = given.length ? given : ["."];
   const missing = targets.find((item) => !fs.existsSync(item));
   if (missing) throw new Error(`${missing} does not exist`);
 

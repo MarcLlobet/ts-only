@@ -10,6 +10,7 @@ import { findJavaScript, init, suggestion } from "./ts-only.ts";
 // A git hook exports GIT_DIR, GIT_INDEX_FILE and friends, which would make the
 // throwaway repos below point at the repository being committed to.
 for (const name of Object.keys(process.env)) {
+  // eslint-disable-next-line functional/immutable-data -- the only way to unset an env var
   if (name.startsWith("GIT_")) delete process.env[name];
 }
 
@@ -144,7 +145,7 @@ test("--init lists today's JavaScript so only new files fail", () => {
     "c.ts": "",
   });
   const listed = inRepo(dir, () => init());
-  assert.deepEqual(listed.sort(), ["a.js", "src/#odd[1].js", "src/b.jsx"]);
+  assert.deepEqual([...listed].sort(), ["a.js", "src/#odd[1].js", "src/b.jsx"]);
   assert.deepEqual(
     inRepo(dir, () => findJavaScript()),
     [],
