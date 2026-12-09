@@ -56,12 +56,13 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # CircleCI CLI 1.x dropped `local execute`; the last 0.1.x release has it.
       - name: Install the CircleCI CLI
         run: |
-          curl -fLSs https://raw.githubusercontent.com/CircleCI-Public/circleci-cli/main/install.sh | sudo bash
+          curl -fsSL https://github.com/CircleCI-Public/circleci-cli/releases/download/v0.1.47860/circleci-cli_0.1.47860_linux_amd64.tar.gz | tar -xz --strip-components=1 -C /tmp
+          sudo install /tmp/circleci /usr/local/bin/circleci
           circleci version
-          which -a circleci
-          circleci help
+          circleci local execute --help
       - run: node --test integrations/providers/circleci.test.ts
 
   images:
