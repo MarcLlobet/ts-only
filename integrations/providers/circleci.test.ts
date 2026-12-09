@@ -21,7 +21,7 @@ const repo = (files: Files): string =>
   );
 
 const job = (dir: string): Result =>
-  run("circleci", ["local", "execute", "--job", "ts-only"], { cwd: dir });
+  run("circleci", ["local", "execute", "ts-only"], { cwd: dir });
 
 test("CircleCI: a clean repository passes", { timeout }, () => {
   const { status, output } = job(repo(clean));
