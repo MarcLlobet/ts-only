@@ -1,10 +1,10 @@
 # Contributing
 
 ```sh
-npm install
-npm test
-npm run lint
-npm run tscheck
+pnpm install
+pnpm test
+pnpm run lint
+pnpm run tscheck
 ```
 
 ## Releases

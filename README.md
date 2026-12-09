@@ -13,6 +13,10 @@ $ npx ts-only
 
 It only checks files tracked by git, so `node_modules`, build output and anything else you don't commit never counts.
 
+## Why not just `allowJs: false`?
+
+`allowJs: false` only tells `tsc` to ignore JavaScript. A `.js` file still sits in the repository, unchecked, and nothing complains. ts-only looks at the files themselves, so it also catches config files, scripts and tests, and it tells you the TypeScript name each one should have.
+
 ## In GitHub Actions
 
 Add `.github/workflows/ts-only.yml`:
@@ -35,13 +39,17 @@ jobs:
 
 Each JavaScript file gets an annotation on the pull request with the fix, and the job summary lists them all. To block merges, add `ts-only` as a required status check in **Settings → Rules → Rulesets**.
 
-To check only part of a repository, such as one package of a monorepo, pass a folder or a file:
+To check only part of a repository, such as the packages of a monorepo, pass folders or files, one per line:
 
 ```yaml
 - uses: MarcLlobet/ts-only@v2
   with:
-    path: packages/web
+    path: |
+      apps/web
+      packages/ui
 ```
+
+For a supply-chain-safe setup, pin the action to a commit SHA (`MarcLlobet/ts-only@<sha> # v2`) and let Dependabot update it.
 
 The step's outputs are `count` (number of JavaScript files) and `files` (a JSON array with their paths).
 
@@ -49,8 +57,9 @@ The step's outputs are `count` (number of JavaScript files) and `files` (a JSON 
 
 ```sh
 npx ts-only                # the whole repository
-npx ts-only packages/web   # a folder
-npx ts-only src/app.js     # a single file
+npx ts-only apps/web packages/ui   # several folders
+npx ts-only src/app.js             # a single file
+npx ts-only --init                 # adopt it in a codebase that already has JavaScript
 ```
 
 It exits with `1` when it finds JavaScript files, `0` when there are none, and `2` when it can't run (the path doesn't exist, or it isn't inside a git repository).
@@ -68,6 +77,8 @@ npm install --save-dev ts-only
   }
 }
 ```
+
+**Action or npm?** Use the Action in CI: it annotates the pull request and needs no install. Use the npm package for the local check and the pre-commit hook. You don't need both in the same CI job.
 
 **Before every commit**, with [Husky](https://typicode.github.io/husky/):
 
@@ -93,8 +104,4 @@ legacy/*
 !legacy/router.js
 ```
 
-**Migrating a JavaScript codebase?** List every current JavaScript file, then delete lines as you convert them. New JavaScript files will fail from day one:
-
-```sh
-git ls-files '*.js' '*.jsx' '*.mjs' '*.cjs' | sed 's|^|/|' > .tsonlyignore
-```
+**Migrating a JavaScript codebase?** `npx ts-only --init` writes a `.tsonlyignore` with every JavaScript file there is today. Delete lines as you convert them. New JavaScript files will fail from day one.

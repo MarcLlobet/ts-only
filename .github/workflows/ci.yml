@@ -10,14 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run tscheck
-      - run: npm test
-      - run: npm run build && npm pack --dry-run 2>&1 | grep dist/cli.js
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run tscheck
+      - run: pnpm test
+      - run: pnpm run smoke
 
   ts-only:
     runs-on: ubuntu-latest

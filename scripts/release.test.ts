@@ -31,9 +31,26 @@ test("releaseNotes groups prefixed squash and merge commits", () => {
 
 test("addToChangelog puts the newest release first", () => {
   const first = addToChangelog("", "## v1.0.1", "- a\n");
-  assert.equal(first, "# Changelog\n\n## v1.0.1\n\n- a\n");
+  assert.equal(
+    first,
+    `# Changelog
+
+## v1.0.1
+
+- a
+`,
+  );
   assert.equal(
     addToChangelog(first, "## v1.1.0", "- b\n"),
-    "# Changelog\n\n## v1.1.0\n\n- b\n\n## v1.0.1\n\n- a\n",
+    `# Changelog
+
+## v1.1.0
+
+- b
+
+## v1.0.1
+
+- a
+`,
   );
 });

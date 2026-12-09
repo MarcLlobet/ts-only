@@ -1,5 +1,5 @@
-npm run lint
-npm run tscheck
-npm test
-npm run build
-npm run ts-only
+pnpm run lint
+pnpm run tscheck
+pnpm test
+pnpm run build
+pnpm run ts-only

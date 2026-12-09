@@ -15,10 +15,9 @@ const HEADINGS = {
 export const parseLog = (log: string, repo: string): Change[] =>
   log.split("\x1e").flatMap((entry) => {
     const [sha = "", subject = "", body = ""] = entry.trim().split("\x1f");
-    const merge = subject.match(/^Merge pull request #(\d+)/);
-    const message = merge
-      ? `${body.trim().split("\n")[0]} (#${merge[1]})`
-      : subject;
+    const [, mergedPr] = subject.match(/^Merge pull request #(\d+)/) ?? [];
+    const [firstLine] = body.trim().split("\n");
+    const message = mergedPr ? `${firstLine} (#${mergedPr})` : subject;
     const match = message.match(
       /^(patch|minor|major):\s*(.+?)(?:\s*\(#(\d+)\))?$/i,
     );
@@ -31,11 +30,13 @@ export const parseLog = (log: string, repo: string): Change[] =>
   });
 
 export const releaseNotes = (changes: Change[]): string =>
-  BUMPS.map((bump) => changes.filter((change) => change.bump === bump))
-    .filter((group) => group.length)
-    .map(
-      (group) =>
-        `### ${HEADINGS[group[0].bump]}\n\n${group.map((c) => c.line).join("\n")}\n`,
+  BUMPS.map((bump) => ({
+    bump,
+    lines: changes.filter((change) => change.bump === bump).map((c) => c.line),
+  }))
+    .filter(({ lines }) => lines.length)
+    .map(({ bump, lines }) =>
+      [`### ${HEADINGS[bump]}`, "", ...lines, ""].join("\n"),
     )
     .join("\n");
 
@@ -45,22 +46,23 @@ export const addToChangelog = (
   notes: string,
 ): string => {
   const previous = changelog.replace(/^# Changelog\n+/, "");
-  return `# Changelog\n\n${heading}\n\n${notes}${previous ? `\n${previous}` : ""}`;
+  return [
+    "# Changelog",
+    "",
+    heading,
+    "",
+    notes + (previous ? "\n" + previous : ""),
+  ].join("\n");
 };
 
-if (process.argv[1]?.endsWith("release.ts")) {
-  const sh = (...args: string[]) =>
-    execFileSync(args[0], args.slice(1), { encoding: "utf8" }).trim();
-  const tag = sh(
-    "git",
-    "describe",
-    "--tags",
-    "--abbrev=0",
-    "--match",
-    "v*.*.*",
-  );
-  const repo = process.env.GITHUB_REPOSITORY ?? "MarcLlobet/ts-only";
-  const changes = parseLog(
+const sh = (command: string, ...args: string[]): string =>
+  execFileSync(command, args, { encoding: "utf8" }).trim();
+
+const lastTag = (): string =>
+  sh("git", "describe", "--tags", "--abbrev=0", "--match", "v*.*.*");
+
+const pendingChanges = (tag: string): Change[] =>
+  parseLog(
     sh(
       "git",
       "log",
@@ -69,27 +71,37 @@ if (process.argv[1]?.endsWith("release.ts")) {
       "--format=%H%x1f%s%x1f%b%x1e",
       `${tag}..HEAD`,
     ),
-    repo,
+    process.env.GITHUB_REPOSITORY ?? "MarcLlobet/ts-only",
   );
+
+const publish = (bump: Bump, changes: Change[]): string => {
+  const version = sh("npm", "version", bump, "--no-git-tag-version");
+  const notes = releaseNotes(changes);
+  const changelog = fs.existsSync("CHANGELOG.md")
+    ? fs.readFileSync("CHANGELOG.md", "utf8")
+    : "";
+  const date = new Date().toISOString().slice(0, 10);
+  fs.writeFileSync("release-notes.md", notes);
+  fs.writeFileSync(
+    "CHANGELOG.md",
+    addToChangelog(changelog, `## ${version} (${date})`, notes),
+  );
+  const [major] = version.split(".");
+  return ["release=true", `tag=${version}`, `major=${major}`].join("\n");
+};
+
+const plan = (): string => {
+  const changes = pendingChanges(lastTag());
   const bump = BUMPS.find((b) => changes.some((change) => change.bump === b));
-  let output = "release=false";
+  return bump ? publish(bump, changes) : "release=false";
+};
 
-  if (bump) {
-    const version = sh("npm", "version", bump, "--no-git-tag-version");
-    const notes = releaseNotes(changes);
-    const changelog = fs.existsSync("CHANGELOG.md")
-      ? fs.readFileSync("CHANGELOG.md", "utf8")
-      : "";
-    const date = new Date().toISOString().slice(0, 10);
-    fs.writeFileSync("release-notes.md", notes);
-    fs.writeFileSync(
-      "CHANGELOG.md",
-      addToChangelog(changelog, `## ${version} (${date})`, notes),
-    );
-    output = `release=true\ntag=${version}\nmajor=${version.split(".")[0]}`;
-  }
+const [, entry = ""] = process.argv;
 
+if (entry.endsWith("release.ts")) {
+  const output = plan();
   console.log(output);
-  if (process.env.GITHUB_OUTPUT)
-    fs.appendFileSync(process.env.GITHUB_OUTPUT, `${output}\n`);
+  if (process.env.GITHUB_OUTPUT) {
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, output + "\n");
+  }
 }

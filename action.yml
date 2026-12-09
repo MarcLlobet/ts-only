@@ -7,7 +7,7 @@ branding:
 
 inputs:
   path:
-    description: Folder or file to check. Files listed in .tsonlyignore are skipped.
+    description: Folder or file to check, one per line to check several. Files listed in .tsonlyignore are skipped.
     default: "."
 
 outputs:
