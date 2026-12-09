@@ -1,0 +1,73 @@
+name: Providers
+
+# Runs the CI examples from docs/integrations/ci.md with the real provider
+# tooling. Slow and network-dependent, so it is not part of `pnpm test`.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  github:
+    name: GitHub Actions (act)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install act
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash -s -- -b /usr/local/bin
+          act --version
+      - run: node --test integrations/providers/github.test.ts
+
+  gitlab:
+    name: GitLab CI (gitlab-ci-local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm install --global gitlab-ci-local
+      - run: node --test integrations/providers/gitlab.test.ts
+
+  circleci:
+    name: CircleCI (circleci local execute)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: CircleCI-Public/circleci-cli-action@v2
+      - run: node --test integrations/providers/circleci.test.ts
+
+  images:
+    name: Bitbucket, Azure, Jenkins and image claims (docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test integrations/providers/images.test.ts
