@@ -147,7 +147,9 @@ export const anchor = (heading: string): string =>
     .replace(/\s+/g, "-");
 
 const section = (markdown: string, heading: string): string => {
-  const [, after = ""] = markdown.split(`\n## ${heading}\n`);
+  const [, after = ""] = markdown.split(`
+## ${heading}
+`);
   const [body = ""] = after.split(/\n## /);
   return body;
 };
