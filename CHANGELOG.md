@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.2.0 (2026-12-09)
+
+### Features
+
+- Fail when a .tsonlyignore line matches no JavaScript file ([#26](https://github.com/MarcLlobet/ts-only/pull/26))
+
 ## v2.1.0 (2026-12-09)
 
 ### Features
