@@ -2,13 +2,10 @@
 // HOOKS_PM=npm,pnpm limits the run; without it, the managers installed here run.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { available, makeRepo, must, snippet } from "../lib.ts";
 import {
   assertBlocksJavaScript,
-  available,
   install,
-  makeRepo,
-  must,
-  snippet,
   writePackage,
   type Manager,
 } from "./helpers.ts";

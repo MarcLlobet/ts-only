@@ -1,18 +1,8 @@
 // Lefthook, simple-git-hooks, pre-commit and the package script, each with its documented configuration.
 // HOOKS_TOOL=lefthook limits the run; pre-commit is skipped where Python's pre-commit is not installed.
 import { test } from "node:test";
-import {
-  assertBlocksJavaScript,
-  available,
-  eol,
-  install,
-  json,
-  makeRepo,
-  must,
-  sh,
-  snippet,
-  writePackage,
-} from "./helpers.ts";
+import { available, eol, json, makeRepo, must, sh, snippet } from "../lib.ts";
+import { assertBlocksJavaScript, install, writePackage } from "./helpers.ts";
 
 const PAGE = "integrations/local";
 const only = process.env.HOOKS_TOOL;

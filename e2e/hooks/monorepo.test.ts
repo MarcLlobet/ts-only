@@ -5,7 +5,6 @@ import { test } from "node:test";
 import {
   available,
   eol,
-  install,
   json,
   makeRepo,
   must,
@@ -13,9 +12,8 @@ import {
   sh,
   snippet,
   write,
-  writePackage,
-  type Manager,
-} from "./helpers.ts";
+} from "../lib.ts";
+import { install, writePackage, type Manager } from "./helpers.ts";
 
 const PAGE = "guide/monorepos";
 const PACKAGES = ["ui", "api"];

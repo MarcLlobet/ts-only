@@ -29,14 +29,16 @@
     "build": "rm -rf dist && tsc",
     "test": "node --test \"src/*.test.ts\" \"scripts/*.test.ts\" \"site/*.test.ts\"",
     "lint": "eslint --config ./eslint.config.ts",
-    "test:providers": "node --test --test-concurrency=1 \"integrations/providers/*.test.ts\"",
     "tscheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
-    "test:hooks": "pnpm run build && node --test \"integrations/hooks/*.test.ts\"",
+    "test:e2e": "pnpm run build && node --test --test-concurrency=1 \"e2e/*/*.test.ts\"",
+    "test:e2e:hooks": "pnpm run build && node --test --test-concurrency=1 \"e2e/hooks/*.test.ts\"",
+    "test:e2e:providers": "node --test --test-concurrency=1 \"e2e/providers/*.test.ts\"",
+    "test:e2e:schemas": "node --test \"e2e/schemas/*.test.ts\"",
     "smoke": "pnpm run build && node scripts/smoke.ts",
     "ts-only": "node src/cli.ts",
     "prepare": "husky || true",
     "build:site": "rm -rf _site && tsc -p tsconfig.site.json && node scripts/build-site.ts",
-    "schemas:update": "node scripts/update-schemas.ts"
+    "schemas:update": "node e2e/schemas/update.ts"
   },
   "publishConfig": {
     "access": "public"
@@ -45,7 +47,6 @@
     "@eslint/js": "^9.27.0",
     "@types/node": "^22.15.21",
     "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
     "eslint": "^9.27.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-functional": "^10.0.1",

@@ -6,12 +6,7 @@ import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
   {
-    files: [
-      "src/**/*.ts",
-      "scripts/**/*.ts",
-      "site/**/*.ts",
-      "integrations/**/*.ts",
-    ],
+    files: ["src/**/*.ts", "scripts/**/*.ts", "site/**/*.ts", "e2e/**/*.ts"],
     ignores: ["node_modules", "dist", "**/*.js"],
     extends: [
       eslint.configs.recommended,
@@ -26,8 +21,8 @@ export default tseslint.config(
             "scripts/*.ts",
             "src/*.test.ts",
             "site/*.ts",
-            "integrations/hooks/*.ts",
-            "integrations/providers/*.ts",
+            "e2e/*.ts",
+            "e2e/*/*.ts",
           ],
           maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 60,
         },

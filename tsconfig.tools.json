@@ -11,5 +11,5 @@
     "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": ["scripts", "site", "integrations"]
+  "include": ["scripts", "site", "e2e"]
 }

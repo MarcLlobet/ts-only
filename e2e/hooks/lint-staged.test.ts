@@ -1,17 +1,8 @@
 // lint-staged with the documented configuration, called from a Husky hook.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  commit,
-  install,
-  json,
-  makeRepo,
-  must,
-  snippet,
-  sh,
-  write,
-  writePackage,
-} from "./helpers.ts";
+import { commit, json, makeRepo, must, sh, snippet, write } from "../lib.ts";
+import { install, writePackage } from "./helpers.ts";
 
 const PAGE = "integrations/local";
 
