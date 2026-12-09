@@ -30,6 +30,28 @@ export default tseslint.config({
     complexity: ["error", 8],
     "max-depth": ["error", 2],
     "max-params": ["error", 4],
+    // Prefer array methods over loops: map/filter/flatMap/forEach.
+    "functional/no-loop-statements": "error",
+    // Prefer destructuring over reading by position (`const [a, ...rest] = list`).
+    "prefer-destructuring": ["error", { array: true, object: true }],
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: "MemberExpression[computed=true][property.raw=/^\\d+$/]",
+        message:
+          "Don't index by a magic number: destructure instead, e.g. `const [first, ...rest] = list`.",
+      },
+      {
+        selector: "TemplateElement[value.raw=/\\\\n/]",
+        message:
+          "Write a real line break inside the template literal instead of an escaped \\n.",
+      },
+      {
+        selector: "Literal[raw=/\\\\n.*\\\\n/]",
+        message:
+          "Several escaped \\n in one string: use a template literal with real line breaks, or join an array of lines.",
+      },
+    ],
     "no-else-return": "error",
     "no-lonely-if": "error",
     "no-nested-ternary": "error",

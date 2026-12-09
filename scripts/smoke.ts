@@ -6,14 +6,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const sh = (cwd: string, ...args: string[]) =>
-  execFileSync(args[0], args.slice(1), { cwd, encoding: "utf8" }).trim();
+const sh = (cwd: string, command: string, ...args: string[]) =>
+  execFileSync(command, args, { cwd, encoding: "utf8" }).trim();
 
 const root = process.cwd();
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ts-only-smoke-"));
-const tarball = JSON.parse(
+const [{ filename: tarball }] = JSON.parse(
   sh(root, "npm", "pack", "--json", "--pack-destination", tmp),
-)[0].filename as string;
+) as { filename: string }[];
 
 const project = path.join(tmp, "project");
 fs.mkdirSync(project);

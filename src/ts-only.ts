@@ -81,8 +81,8 @@ export const init = (): string[] => {
   const ignoreFile = ".tsonlyignore";
   if (fs.existsSync(ignoreFile))
     throw new Error(
-      `${ignoreFile} already exists. --init only creates the first one.\n` +
-        "To keep a new file as JavaScript, add its path to it. To start over, delete it and run --init again.",
+      `${ignoreFile} already exists. --init only creates the first one.
+To keep a new file as JavaScript, add its path to it. To start over, delete it and run --init again.`,
     );
   const files = findJavaScript();
   fs.writeFileSync(

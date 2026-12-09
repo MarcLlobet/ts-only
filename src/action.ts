@@ -8,19 +8,33 @@ const escape = (file: string): string =>
   file.replace(/[%,:]/g, encodeURIComponent);
 
 const summary = (files: string[]): string => {
-  if (!files.length) return "## ts-only\n\n✅ No JavaScript files found\n";
+  if (!files.length) {
+    return `## ts-only
+
+✅ No JavaScript files found
+`;
+  }
   const rows = files.map((file) => `| \`${file}\` | ${suggestion(file)} |`);
-  return `## ts-only\n\n🚨 ${countLabel(files.length)} found\n\n| File | Fix |\n| --- | --- |\n${rows.join("\n")}\n`;
+  return `## ts-only
+
+🚨 ${countLabel(files.length)} found
+
+| File | Fix |
+| --- | --- |
+${rows.join("\n")}
+`;
 };
 
 const report = (files: string[]): void => {
-  for (const file of files) {
+  files.forEach((file) =>
     console.log(
       `::error file=${escape(file)},title=JavaScript file::${file} is JavaScript. ${suggestion(file)}`,
-    );
-  }
+    ),
+  );
   if (GITHUB_OUTPUT) {
-    const outputs = `count=${files.length}\nfiles=${JSON.stringify(files)}\n`;
+    const outputs = `count=${files.length}
+files=${JSON.stringify(files)}
+`;
     fs.appendFileSync(GITHUB_OUTPUT, outputs);
   }
   if (GITHUB_STEP_SUMMARY) {

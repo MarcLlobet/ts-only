@@ -9,20 +9,20 @@ import { findJavaScript, init, suggestion } from "./ts-only.ts";
 
 // A git hook exports GIT_DIR, GIT_INDEX_FILE and friends, which would make the
 // throwaway repos below point at the repository being committed to.
-for (const name of Object.keys(process.env)) {
+Object.keys(process.env)
+  .filter((name) => name.startsWith("GIT_"))
   // eslint-disable-next-line functional/immutable-data -- the only way to unset an env var
-  if (name.startsWith("GIT_")) delete process.env[name];
-}
+  .forEach((name) => delete process.env[name]);
 
 const repo = (files: Record<string, string>, untracked: string[] = []) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ts-only-"));
-  for (const [file, content] of Object.entries(files)) {
+  Object.entries(files).forEach(([file, content]) => {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), content);
-  }
+  });
   execFileSync("git", ["init", "-q"], { cwd: dir });
   execFileSync("git", ["add", "-A"], { cwd: dir });
-  for (const file of untracked) fs.writeFileSync(path.join(dir, file), "");
+  untracked.forEach((file) => fs.writeFileSync(path.join(dir, file), ""));
   return dir;
 };
 
@@ -39,7 +39,10 @@ const inRepo = <T>(dir: string, fn: () => T): T => {
 const project = () =>
   repo(
     {
-      ".tsonlyignore": "legacy/*\n!legacy/keep.js\n*.config.mjs\n",
+      ".tsonlyignore": `legacy/*
+!legacy/keep.js
+*.config.mjs
+`,
       "src/.tsonlyignore": "old/\n",
       "a.js": "",
       "b.ts": "",
@@ -121,7 +124,9 @@ test("the Action annotates each file and writes the outputs", () => {
   );
   assert.equal(
     fs.readFileSync(output, "utf8"),
-    'count=1\nfiles=["src/c.jsx"]\n',
+    `count=1
+files=["src/c.jsx"]
+`,
   );
 });
 
