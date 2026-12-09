@@ -19,6 +19,21 @@ export const suggestion = (file: string): string => {
     : rename;
 };
 
+export const countLabel = (count: number): string =>
+  `${count} JavaScript file${count === 1 ? "" : "s"}`;
+
+const gitError = (error: unknown, targets: string[]): Error => {
+  const { code, stderr, message } = error as NodeJS.ErrnoException & {
+    stderr?: Buffer | string;
+  };
+  if (code === "ENOENT") return new Error("git is not installed");
+  const detail = String(stderr ?? "").trim();
+  if (/not a git repository/i.test(detail)) {
+    return new Error(`${targets.join(", ")} is not inside a git repository`);
+  }
+  return new Error(`git failed: ${detail || message}`);
+};
+
 const gitFiles = (targets: string[], ...options: string[]): string[] => {
   try {
     return execFileSync(
@@ -33,16 +48,7 @@ const gitFiles = (targets: string[], ...options: string[]): string[] => {
       .split("\0")
       .filter(Boolean);
   } catch (error) {
-    const { code, stderr, message } = error as NodeJS.ErrnoException & {
-      stderr?: Buffer | string;
-    };
-    if (code === "ENOENT") throw new Error("git is not installed");
-    const detail = String(stderr ?? "").trim();
-    throw new Error(
-      /not a git repository/i.test(detail)
-        ? `${targets.join(", ")} is not inside a git repository`
-        : `git failed: ${detail || message}`,
-    );
+    throw gitError(error, targets);
   }
 };
 
@@ -74,7 +80,10 @@ const toPattern = (file: string): string =>
 export const init = (): string[] => {
   const ignoreFile = ".tsonlyignore";
   if (fs.existsSync(ignoreFile))
-    throw new Error(`${ignoreFile} already exists`);
+    throw new Error(
+      `${ignoreFile} already exists. --init only creates the first one.\n` +
+        "To keep a new file as JavaScript, add its path to it. To start over, delete it and run --init again.",
+    );
   const files = findJavaScript();
   fs.writeFileSync(
     ignoreFile,

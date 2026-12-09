@@ -178,6 +178,7 @@ test("the CLI accepts several paths and --init", () => {
   const created = run("./cli.ts", ["--init"], dir);
   assert.equal(created.status, 2, "project() already has a .tsonlyignore");
   assert.match(created.stderr, /already exists/);
+  assert.match(created.stderr, /delete it and run --init again/);
 });
 
 test("explains what a config file needs", () => {

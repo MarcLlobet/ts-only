@@ -48,19 +48,14 @@ export const addToChangelog = (
   return `# Changelog\n\n${heading}\n\n${notes}${previous ? `\n${previous}` : ""}`;
 };
 
-if (process.argv[1]?.endsWith("release.ts")) {
-  const sh = (...args: string[]) =>
-    execFileSync(args[0], args.slice(1), { encoding: "utf8" }).trim();
-  const tag = sh(
-    "git",
-    "describe",
-    "--tags",
-    "--abbrev=0",
-    "--match",
-    "v*.*.*",
-  );
-  const repo = process.env.GITHUB_REPOSITORY ?? "MarcLlobet/ts-only";
-  const changes = parseLog(
+const sh = (...args: string[]): string =>
+  execFileSync(args[0], args.slice(1), { encoding: "utf8" }).trim();
+
+const lastTag = (): string =>
+  sh("git", "describe", "--tags", "--abbrev=0", "--match", "v*.*.*");
+
+const pendingChanges = (tag: string): Change[] =>
+  parseLog(
     sh(
       "git",
       "log",
@@ -69,27 +64,34 @@ if (process.argv[1]?.endsWith("release.ts")) {
       "--format=%H%x1f%s%x1f%b%x1e",
       `${tag}..HEAD`,
     ),
-    repo,
+    process.env.GITHUB_REPOSITORY ?? "MarcLlobet/ts-only",
   );
+
+const publish = (bump: Bump, changes: Change[]): string => {
+  const version = sh("npm", "version", bump, "--no-git-tag-version");
+  const notes = releaseNotes(changes);
+  const changelog = fs.existsSync("CHANGELOG.md")
+    ? fs.readFileSync("CHANGELOG.md", "utf8")
+    : "";
+  const date = new Date().toISOString().slice(0, 10);
+  fs.writeFileSync("release-notes.md", notes);
+  fs.writeFileSync(
+    "CHANGELOG.md",
+    addToChangelog(changelog, `## ${version} (${date})`, notes),
+  );
+  return `release=true\ntag=${version}\nmajor=${version.split(".")[0]}`;
+};
+
+const plan = (): string => {
+  const changes = pendingChanges(lastTag());
   const bump = BUMPS.find((b) => changes.some((change) => change.bump === b));
-  let output = "release=false";
+  return bump ? publish(bump, changes) : "release=false";
+};
 
-  if (bump) {
-    const version = sh("npm", "version", bump, "--no-git-tag-version");
-    const notes = releaseNotes(changes);
-    const changelog = fs.existsSync("CHANGELOG.md")
-      ? fs.readFileSync("CHANGELOG.md", "utf8")
-      : "";
-    const date = new Date().toISOString().slice(0, 10);
-    fs.writeFileSync("release-notes.md", notes);
-    fs.writeFileSync(
-      "CHANGELOG.md",
-      addToChangelog(changelog, `## ${version} (${date})`, notes),
-    );
-    output = `release=true\ntag=${version}\nmajor=${version.split(".")[0]}`;
-  }
-
+if (process.argv[1]?.endsWith("release.ts")) {
+  const output = plan();
   console.log(output);
-  if (process.env.GITHUB_OUTPUT)
+  if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `${output}\n`);
+  }
 }
