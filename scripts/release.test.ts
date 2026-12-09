@@ -29,6 +29,14 @@ test("releaseNotes groups prefixed squash and merge commits", () => {
   );
 });
 
+test("skip: changes do not release", () => {
+  const skipped = [
+    "aaaaaaaaaa\x1fskip: Update the docs (#7)\x1f",
+    "bbbbbbbbbb\x1fMerge pull request #8 from me/docs\x1fskip: Website\n",
+  ].join("\x1e\n");
+  assert.deepEqual(parseLog(skipped, "o/r"), []);
+});
+
 test("addToChangelog puts the newest release first", () => {
   const first = addToChangelog("", "## v1.0.1", "- a\n");
   assert.equal(

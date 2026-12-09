@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import process from "node:process";
-import { countLabel, findJavaScript, init, suggestion } from "./ts-only.ts";
+import { countLabel, findJavaScript, init } from "./ts-only.ts";
+import { report } from "./report.ts";
 
 const initCommand = (): void => {
   const files = init();
@@ -10,12 +11,9 @@ const initCommand = (): void => {
 };
 
 const checkCommand = (paths: string[]): void => {
-  const files = findJavaScript(paths);
-  if (!files.length) return console.info("✅ No JavaScript files found.");
-
-  console.error(`🚨 ${countLabel(files.length)} found:`);
-  files.forEach((file) => console.error(`  ${file}: ${suggestion(file)}`));
-  process.exitCode = 1;
+  const { ok, lines } = report(findJavaScript(paths));
+  lines.forEach((line) => (ok ? console.info(line) : console.error(line)));
+  if (!ok) process.exitCode = 1;
 };
 
 const args = process.argv.slice(2);

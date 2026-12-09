@@ -1,0 +1,70 @@
+---
+title: CLI
+description: The ts-only command, its arguments, its output and its exit codes.
+---
+
+# CLI
+
+```text
+ts-only [paths...]
+ts-only --init
+```
+
+## Check
+
+With no arguments, ts-only checks the whole repository, from the folder where you run it. Pass one or more folders or files to check just those.
+
+```sh
+npx ts-only                         # the whole repository
+npx ts-only apps/web packages/ui    # several folders
+npx ts-only src/app.js              # a single file
+```
+
+It lists the files git tracks, drops the ones in a [`.tsonlyignore`](/guide/ignoring), and reports the JavaScript that is left: `.js`, `.jsx`, `.mjs` and `.cjs`.
+
+Each file is printed with the TypeScript name it should have:
+
+| It finds | It suggests |
+| --- | --- |
+| `.js` | `.ts` |
+| `.jsx` | `.tsx` |
+| `.mjs` | `.mts` |
+| `.cjs` | `.cts` |
+
+For config files (`*.config.js` and friends, and files like `.eslintrc.js`), the message adds that the tool needs a loader for TypeScript configs, or Node.js 22.18 or later.
+
+## `--init`
+
+```sh
+npx ts-only --init
+```
+
+Writes a `.tsonlyignore` in the current folder with one anchored line for each JavaScript file there is. See [Adopting it in an existing codebase](/guide/adopting).
+
+If a `.tsonlyignore` exists, `--init` changes nothing and exits with `2`.
+
+## Output
+
+When it finds nothing, it prints to the standard output:
+
+```text
+✅ No JavaScript files found.
+```
+
+When it finds something, it prints to the standard error:
+
+```text
+🚨 2 JavaScript files found:
+  src/legacy.js: Rename it to legacy.ts, or add it to .tsonlyignore if it has to stay JavaScript.
+  vite.config.mjs: Rename it to vite.config.mts, or add it to .tsonlyignore if it has to stay JavaScript.
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | No JavaScript files were found (or `--init` succeeded). |
+| `1` | At least one JavaScript file was found. |
+| `2` | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, or `--init` found a `.tsonlyignore` already. |
+
+Errors that stop it from running print `ts-only: ` followed by the reason. See [Troubleshooting](/guide/troubleshooting).

@@ -2,6 +2,8 @@
 
 **TypeScript-only projects, zero JS allowed!**
 
+[Documentation](https://marcllobet.github.io/ts-only/docs/) · [Live demo](https://marcllobet.github.io/ts-only/#demo)
+
 ts-only fails when a JavaScript file (`.js`, `.jsx`, `.mjs`, `.cjs`) appears in your repository, and tells you how to fix it:
 
 ```
@@ -12,10 +14,6 @@ $ npx ts-only
 ```
 
 It only checks files tracked by git, so `node_modules`, build output and anything else you don't commit never counts.
-
-## Why not just `allowJs: false`?
-
-`allowJs: false` only tells `tsc` to ignore JavaScript. A `.js` file still sits in the repository, unchecked, and nothing complains. ts-only looks at the files themselves, so it also catches config files, scripts and tests, and it tells you the TypeScript name each one should have.
 
 ## In GitHub Actions
 

@@ -27,12 +27,13 @@
   },
   "scripts": {
     "build": "rm -rf dist && tsc",
-    "test": "node --test \"src/*.test.ts\" \"scripts/*.test.ts\"",
+    "test": "node --test \"src/*.test.ts\" \"scripts/*.test.ts\" \"site/*.test.ts\"",
     "lint": "eslint --config ./eslint.config.ts",
-    "tscheck": "tsc --noEmit",
+    "tscheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "smoke": "pnpm run build && node scripts/smoke.ts",
     "ts-only": "node src/cli.ts",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "build:site": "rm -rf _site && tsc -p tsconfig.site.json && node scripts/build-site.ts"
   },
   "publishConfig": {
     "access": "public"
@@ -46,9 +47,12 @@
     "eslint-plugin-sonarjs": "^4.2.3",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
+    "markdown-it": "^15.0.3",
     "prettier": "^3.9.10",
+    "shiki": "^4.6.1",
     "typescript": "^5.0.0",
-    "typescript-eslint": "^8.32.1"
+    "typescript-eslint": "^8.32.1",
+    "yaml": "^2.9.1"
   },
   "packageManager": "pnpm@12.21.0"
 }

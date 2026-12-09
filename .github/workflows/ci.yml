@@ -20,6 +20,7 @@ jobs:
       - run: pnpm run tscheck
       - run: pnpm test
       - run: pnpm run smoke
+      - run: pnpm run build:site
 
   ts-only:
     runs-on: ubuntu-latest

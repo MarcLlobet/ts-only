@@ -1,0 +1,62 @@
+// Builds the website into _site/: the landing page, the documentation, and the
+// search index. The scripts are compiled before this runs (see "build:site").
+import fs from "node:fs";
+import path from "node:path";
+import {
+  createRenderer,
+  parseFrontMatter,
+  relativeUrl,
+} from "../site/docs-build.ts";
+import { allLinks, pageUrl } from "../site/docs-config.ts";
+import { redirectDocument, renderDocument } from "../site/docs-template.ts";
+
+const OUT = "_site";
+
+const write = (file: string, content: string): void => {
+  fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true });
+  fs.writeFileSync(path.join(OUT, file), content);
+};
+
+const render = await createRenderer();
+
+const pages = allLinks.map(({ path: docPath }) => {
+  const source = fs.readFileSync(`docs${docPath}.md`, "utf8");
+  const { data, body } = parseFrontMatter(source);
+  const rendered = render(body, pageUrl(docPath));
+  return {
+    title: data.title ?? docPath,
+    description: data.description ?? "",
+    path: docPath,
+    ...rendered,
+  };
+});
+
+pages.forEach((page) =>
+  write(`docs${page.path}/index.html`, renderDocument(page)),
+);
+
+const [first] = pages;
+write(
+  "docs/index.html",
+  redirectDocument(
+    relativeUrl("/docs/", pageUrl((first as (typeof pages)[number]).path)),
+  ),
+);
+
+write(
+  "search-index.json",
+  JSON.stringify(
+    pages.flatMap(({ title, path: docPath, sections }) =>
+      sections.map(({ heading, id, text }) => ({
+        title,
+        heading,
+        url: `${pageUrl(docPath)}${id ? `#${id}` : ""}`,
+        text: text.slice(0, 400),
+      })),
+    ),
+  ),
+);
+
+["index.html", "base.css", "landing.css", "docs.css"].forEach((file) =>
+  fs.copyFileSync(`site/${file}`, `${OUT}/${file}`),
+);

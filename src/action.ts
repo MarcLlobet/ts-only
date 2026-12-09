@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import process from "node:process";
-import { countLabel, findJavaScript, suggestion } from "./ts-only.ts";
+import {
+  annotation,
+  countLabel,
+  findJavaScript,
+  suggestion,
+} from "./ts-only.ts";
 
 const { GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, INPUT_PATH } = process.env;
 
@@ -28,7 +33,7 @@ ${rows.join("\n")}
 const report = (files: string[]): void => {
   files.forEach((file) =>
     console.log(
-      `::error file=${escape(file)},title=JavaScript file::${file} is JavaScript. ${suggestion(file)}`,
+      `::error file=${escape(file)},title=JavaScript file::${annotation(file)}`,
     ),
   );
   if (GITHUB_OUTPUT) {

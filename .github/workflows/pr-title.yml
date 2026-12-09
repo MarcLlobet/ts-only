@@ -12,7 +12,7 @@ jobs:
       - env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
-          [[ "$TITLE" =~ ^(patch|minor|major):\ .+ ]] || {
-            echo '::error::Start the title with "patch: ", "minor: " or "major: ". It becomes the release note.'
+          [[ "$TITLE" =~ ^(patch|minor|major|skip):\ .+ ]] || {
+            echo '::error::Start the title with "patch: ", "minor: " or "major: " (it becomes the release note), or "skip: " for a change that should not release.'
             exit 1
           }
