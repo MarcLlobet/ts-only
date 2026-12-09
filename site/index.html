@@ -88,8 +88,9 @@
         <p class="section-lead">
           This is a pretend repository. It already has a JavaScript file, so the
           check fails. Fix it however you would in real life, or add another
-          file and watch it fail again. What you read in the terminal is what
-          the real tool prints.
+          file and watch it fail again. Try ignoring a file and then converting
+          it: the line left in <code>.tsonlyignore</code> becomes an error too.
+          What you read in the terminal is what the real tool prints.
         </p>
 
         <div class="demo-grid">
@@ -137,7 +138,7 @@
 
             <div class="ignore" id="ignore-box" hidden>
               <h4><code>.tsonlyignore</code></h4>
-              <pre id="ignore-file"></pre>
+              <ul id="ignore-lines" class="ignore-lines"></ul>
             </div>
 
             <button id="reset" class="link" type="button">

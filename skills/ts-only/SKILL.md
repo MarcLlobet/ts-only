@@ -49,6 +49,7 @@ Generated or vendored files that must stay JavaScript (for example `public/mockS
 Rules:
 
 - Never edit `.tsonlyignore` only to make a failure go away.
+- Do delete the lines ts-only reports as unused (`.tsonlyignore:3: ... matches no JavaScript file`): they point at files that were converted, renamed or removed. When you convert a file, delete its line in the same change.
 - Ask the user before ignoring hand-written code. Generated or vendored files you may ignore, and say so in your summary.
 - Prefer converting. Ignoring is for files that cannot be TypeScript.
 

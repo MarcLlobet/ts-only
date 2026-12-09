@@ -41,7 +41,7 @@ Rename a file, fix what the compiler tells you, and delete its line from `.tsonl
 git mv src/legacy.js src/legacy.ts
 ```
 
-Each rename shrinks the list. The lines left in `.tsonlyignore` are the work that remains.
+Each rename shrinks the list. The lines left in `.tsonlyignore` are the work that remains. If you forget to delete a line, ts-only reminds you: a line that matches no JavaScript file is reported as an error.
 
 ## Files that can't be converted
 

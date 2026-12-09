@@ -118,4 +118,4 @@ legacy/*
 !legacy/router.js
 ```
 
-**Migrating a JavaScript codebase?** `npx ts-only --init` writes a `.tsonlyignore` with every JavaScript file there is today. Delete lines as you convert them. New JavaScript files will fail from day one.
+**Migrating a JavaScript codebase?** `npx ts-only --init` writes a `.tsonlyignore` with every JavaScript file there is today. Delete lines as you convert them: a line that matches no JavaScript file is reported as an error, so the list stays honest. New JavaScript files will fail from day one.
