@@ -27,12 +27,7 @@
           "markdownDescription": "Component context fields made available for interpolation with `$[[ component.<field-name> ]]`. [Learn More](https://docs.gitlab.com/ci/yaml/#speccomponent).",
           "items": {
             "type": "string",
-            "enum": [
-              "name",
-              "sha",
-              "version",
-              "reference"
-            ]
+            "enum": ["name", "sha", "version", "reference"]
           },
           "uniqueItems": true
         },
@@ -126,11 +121,7 @@
     "stages": {
       "type": "array",
       "markdownDescription": "Groups jobs into stages. All jobs in one stage must complete before next stage is executed. Defaults to ['build', 'test', 'deploy']. [Learn More](https://docs.gitlab.com/ci/yaml/#stages).",
-      "default": [
-        "build",
-        "test",
-        "deploy"
-      ],
+      "default": ["build", "test", "deploy"],
       "items": {
         "anyOf": [
           {
@@ -207,10 +198,7 @@
               "when": {
                 "markdownDescription": "Controls whether the pipeline is created when the rule matches. Can only be `always` or `never`. [Learn More](https://docs.gitlab.com/ci/yaml/#when).",
                 "type": "string",
-                "enum": [
-                  "always",
-                  "never"
-                ]
+                "enum": ["always", "never"]
               },
               "auto_cancel": {
                 "$ref": "#/definitions/workflowAutoCancel"
@@ -240,23 +228,16 @@
   },
   "definitions": {
     "artifacts": {
-      "type": [
-        "object",
-        "null"
-      ],
+      "type": ["object", "null"],
       "markdownDescription": "Used to specify a list of files and directories that should be attached to the job if it succeeds. Artifacts are sent to GitLab where they can be downloaded. [Learn More](https://docs.gitlab.com/ci/yaml/#artifacts).",
       "additionalProperties": false,
       "if": {
         "type": "object",
-        "required": [
-          "access"
-        ]
+        "required": ["access"]
       },
       "then": {
         "not": {
-          "required": [
-            "public"
-          ]
+          "required": ["public"]
         }
       },
       "properties": {
@@ -293,22 +274,13 @@
           "markdownDescription": "Configure when artifacts are uploaded depended on job status. [Learn More](https://docs.gitlab.com/ci/yaml/#artifactswhen).",
           "default": "on_success",
           "type": "string",
-          "enum": [
-            "on_success",
-            "on_failure",
-            "always"
-          ]
+          "enum": ["on_success", "on_failure", "always"]
         },
         "access": {
           "markdownDescription": "Configure who can access the artifacts. [Learn More](https://docs.gitlab.com/ci/yaml/#artifactsaccess).",
           "default": "all",
           "type": "string",
-          "enum": [
-            "none",
-            "developer",
-            "maintainer",
-            "all"
-          ]
+          "enum": ["none", "developer", "maintainer", "all"]
         },
         "public": {
           "type": "boolean",
@@ -359,18 +331,12 @@
               "description": "Path to a single file with browser performance metric report(s)."
             },
             "coverage_report": {
-              "type": [
-                "object",
-                "null"
-              ],
+              "type": ["object", "null"],
               "description": "Used to collect coverage reports from the job.",
               "properties": {
                 "coverage_format": {
                   "description": "Code coverage format used by the test framework.",
-                  "enum": [
-                    "cobertura",
-                    "jacoco"
-                  ]
+                  "enum": ["cobertura", "jacoco"]
                 },
                 "path": {
                   "description": "Path to the coverage report file that should be parsed.",
@@ -474,12 +440,7 @@
         "type": {
           "type": "string",
           "markdownDescription": "Input type. Defaults to 'string' when not specified.",
-          "enum": [
-            "array",
-            "boolean",
-            "number",
-            "string"
-          ],
+          "enum": ["array", "boolean", "number", "string"],
           "default": "string"
         },
         "description": {
@@ -532,9 +493,7 @@
                       "items": {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": [
-                          "default"
-                        ],
+                        "required": ["default"],
                         "properties": {
                           "if": {
                             "type": "string",
@@ -568,22 +527,16 @@
                 },
                 {
                   "if": {
-                    "required": [
-                      "rules"
-                    ]
+                    "required": ["rules"]
                   },
                   "then": {
                     "not": {
                       "anyOf": [
                         {
-                          "required": [
-                            "options"
-                          ]
+                          "required": ["options"]
                         },
                         {
-                          "required": [
-                            "default"
-                          ]
+                          "required": ["default"]
                         }
                       ]
                     }
@@ -595,22 +548,15 @@
                       "if": {
                         "properties": {
                           "type": {
-                            "enum": [
-                              "string"
-                            ]
+                            "enum": ["string"]
                           }
                         },
-                        "required": [
-                          "type"
-                        ]
+                        "required": ["type"]
                       },
                       "then": {
                         "properties": {
                           "default": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
+                            "type": ["string", "null"]
                           }
                         }
                       }
@@ -619,22 +565,15 @@
                       "if": {
                         "properties": {
                           "type": {
-                            "enum": [
-                              "number"
-                            ]
+                            "enum": ["number"]
                           }
                         },
-                        "required": [
-                          "type"
-                        ]
+                        "required": ["type"]
                       },
                       "then": {
                         "properties": {
                           "default": {
-                            "type": [
-                              "number",
-                              "null"
-                            ]
+                            "type": ["number", "null"]
                           }
                         }
                       }
@@ -643,22 +582,15 @@
                       "if": {
                         "properties": {
                           "type": {
-                            "enum": [
-                              "boolean"
-                            ]
+                            "enum": ["boolean"]
                           }
                         },
-                        "required": [
-                          "type"
-                        ]
+                        "required": ["type"]
                       },
                       "then": {
                         "properties": {
                           "default": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
+                            "type": ["boolean", "null"]
                           }
                         }
                       }
@@ -667,14 +599,10 @@
                       "if": {
                         "properties": {
                           "type": {
-                            "enum": [
-                              "array"
-                            ]
+                            "enum": ["array"]
                           }
                         },
-                        "required": [
-                          "type"
-                        ]
+                        "required": ["type"]
                       },
                       "then": {
                         "properties": {
@@ -694,18 +622,13 @@
                     {
                       "if": {
                         "not": {
-                          "required": [
-                            "type"
-                          ]
+                          "required": ["type"]
                         }
                       },
                       "then": {
                         "properties": {
                           "default": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
+                            "type": ["string", "null"]
                           }
                         }
                       }
@@ -732,9 +655,7 @@
               "$ref": "#/definitions/baseInput"
             },
             {
-              "required": [
-                "default"
-              ]
+              "required": ["default"]
             },
             {
               "allOf": [
@@ -742,14 +663,10 @@
                   "if": {
                     "properties": {
                       "type": {
-                        "enum": [
-                          "string"
-                        ]
+                        "enum": ["string"]
                       }
                     },
-                    "required": [
-                      "type"
-                    ]
+                    "required": ["type"]
                   },
                   "then": {
                     "properties": {
@@ -763,14 +680,10 @@
                   "if": {
                     "properties": {
                       "type": {
-                        "enum": [
-                          "number"
-                        ]
+                        "enum": ["number"]
                       }
                     },
-                    "required": [
-                      "type"
-                    ]
+                    "required": ["type"]
                   },
                   "then": {
                     "properties": {
@@ -784,14 +697,10 @@
                   "if": {
                     "properties": {
                       "type": {
-                        "enum": [
-                          "boolean"
-                        ]
+                        "enum": ["boolean"]
                       }
                     },
-                    "required": [
-                      "type"
-                    ]
+                    "required": ["type"]
                   },
                   "then": {
                     "properties": {
@@ -805,14 +714,10 @@
                   "if": {
                     "properties": {
                       "type": {
-                        "enum": [
-                          "array"
-                        ]
+                        "enum": ["array"]
                       }
                     },
-                    "required": [
-                      "type"
-                    ]
+                    "required": ["type"]
                   },
                   "then": {
                     "properties": {
@@ -825,9 +730,7 @@
                 {
                   "if": {
                     "not": {
-                      "required": [
-                        "type"
-                      ]
+                      "required": ["type"]
                     }
                   },
                   "then": {
@@ -879,9 +782,7 @@
               "$ref": "#/definitions/inputs"
             }
           },
-          "required": [
-            "local"
-          ]
+          "required": ["local"]
         },
         {
           "type": "object",
@@ -920,10 +821,7 @@
               "$ref": "#/definitions/inputs"
             }
           },
-          "required": [
-            "project",
-            "file"
-          ]
+          "required": ["project", "file"]
         },
         {
           "type": "object",
@@ -942,9 +840,7 @@
               "$ref": "#/definitions/inputs"
             }
           },
-          "required": [
-            "template"
-          ]
+          "required": ["template"]
         },
         {
           "type": "object",
@@ -962,9 +858,7 @@
               "$ref": "#/definitions/inputs"
             }
           },
-          "required": [
-            "component"
-          ]
+          "required": ["component"]
         },
         {
           "type": "object",
@@ -991,9 +885,7 @@
               "$ref": "#/definitions/inputs"
             }
           },
-          "required": [
-            "remote"
-          ]
+          "required": ["remote"]
         }
       ]
     },
@@ -1025,9 +917,7 @@
               "pattern": "\\.ya?ml$"
             }
           },
-          "required": [
-            "local"
-          ]
+          "required": ["local"]
         },
         {
           "type": "object",
@@ -1060,10 +950,7 @@
               ]
             }
           },
-          "required": [
-            "project",
-            "file"
-          ]
+          "required": ["project", "file"]
         },
         {
           "type": "object",
@@ -1084,9 +971,7 @@
               "$ref": "#/definitions/include_cache"
             }
           },
-          "required": [
-            "remote"
-          ]
+          "required": ["remote"]
         }
       ]
     },
@@ -1143,10 +1028,7 @@
               "additionalProperties": false,
               "properties": {
                 "user": {
-                  "type": [
-                    "string",
-                    "integer"
-                  ],
+                  "type": ["string", "integer"],
                   "minLength": 1,
                   "maxLength": 255,
                   "description": "Username or UID to use for the container. It also supports the UID:GID format."
@@ -1159,21 +1041,13 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "enum": [
-                    "always",
-                    "never",
-                    "if-not-present"
-                  ]
+                  "enum": ["always", "never", "if-not-present"]
                 },
                 {
                   "type": "array",
                   "items": {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      "never",
-                      "if-not-present"
-                    ]
+                    "enum": ["always", "never", "if-not-present"]
                   },
                   "minItems": 1,
                   "uniqueItems": true
@@ -1181,9 +1055,7 @@
               ]
             }
           },
-          "required": [
-            "name"
-          ]
+          "required": ["name"]
         }
       ],
       "markdownDescription": "Specifies the docker image to use for the job or globally for all jobs. Job configuration takes precedence over global setting. Requires a certain kind of GitLab runner executor. [Learn More](https://docs.gitlab.com/ci/yaml/#image)."
@@ -1240,10 +1112,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "user": {
-                    "type": [
-                      "string",
-                      "integer"
-                    ],
+                    "type": ["string", "integer"],
                     "minLength": 1,
                     "maxLength": 255,
                     "description": "Username or UID to use for the container. It also supports the UID:GID format."
@@ -1256,21 +1125,13 @@
                 "oneOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      "never",
-                      "if-not-present"
-                    ]
+                    "enum": ["always", "never", "if-not-present"]
                   },
                   {
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": [
-                        "always",
-                        "never",
-                        "if-not-present"
-                      ]
+                      "enum": ["always", "never", "if-not-present"]
                     },
                     "minItems": 1,
                     "uniqueItems": true
@@ -1291,9 +1152,7 @@
                 "markdownDescription": "Additional environment variables that are passed exclusively to the service. Service variables cannot reference themselves. [Learn More](https://docs.gitlab.com/ci/services/#available-settings-for-services)"
               }
             },
-            "required": [
-              "name"
-            ]
+            "required": ["name"]
           }
         ]
       }
@@ -1327,9 +1186,7 @@
               "maxLength": 255
             }
           },
-          "required": [
-            "aud"
-          ],
+          "required": ["aud"],
           "additionalProperties": false
         }
       }
@@ -1337,9 +1194,7 @@
     "identity": {
       "type": "string",
       "markdownDescription": "Sets a workload identity (experimental), allowing automatic authentication with the external system. [Learn More](https://docs.gitlab.com/ci/yaml/#identity).",
-      "enum": [
-        "google_cloud"
-      ]
+      "enum": ["google_cloud"]
     },
     "dast_configuration": {
       "type": "object",
@@ -1382,10 +1237,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "name",
-                        "path"
-                      ]
+                      "required": ["name", "path"]
                     },
                     "path": {
                       "type": "string"
@@ -1394,11 +1246,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "engine",
-                    "path",
-                    "field"
-                  ],
+                  "required": ["engine", "path", "field"],
                   "additionalProperties": false
                 }
               ]
@@ -1422,9 +1270,7 @@
                   "default": "version"
                 }
               },
-              "required": [
-                "name"
-              ],
+              "required": ["name"],
               "additionalProperties": false
             },
             "azure_key_vault": {
@@ -1437,9 +1283,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "name"
-              ],
+              "required": ["name"],
               "additionalProperties": false
             },
             "aws_secrets_manager": {
@@ -1481,9 +1325,7 @@
                       "description": "The name of the field to retrieve from the secret. If not specified, the entire secret is retrieved."
                     }
                   },
-                  "required": [
-                    "secret_id"
-                  ],
+                  "required": ["secret_id"],
                   "additionalProperties": false
                 }
               ]
@@ -1501,9 +1343,7 @@
                   "description": "Source of the secret. Defaults to the current project if not given. For fetching a secret from a group, provide group/<full_path_of_the_group>"
                 }
               },
-              "required": [
-                "name"
-              ],
+              "required": ["name"],
               "additionalProperties": false
             },
             "file": {
@@ -1518,35 +1358,23 @@
           },
           "anyOf": [
             {
-              "required": [
-                "vault"
-              ]
+              "required": ["vault"]
             },
             {
-              "required": [
-                "azure_key_vault"
-              ]
+              "required": ["azure_key_vault"]
             },
             {
-              "required": [
-                "gcp_secret_manager"
-              ]
+              "required": ["gcp_secret_manager"]
             },
             {
-              "required": [
-                "aws_secrets_manager"
-              ]
+              "required": ["aws_secrets_manager"]
             },
             {
-              "required": [
-                "gitlab_secrets_manager"
-              ]
+              "required": ["gitlab_secrets_manager"]
             }
           ],
           "dependencies": {
-            "gcp_secret_manager": [
-              "token"
-            ]
+            "gcp_secret_manager": ["token"]
           },
           "additionalProperties": false
         }
@@ -1615,10 +1443,7 @@
       "markdownDescription": "Defines scripts that should run *after* the job. Can be set globally or per job. [Learn More](https://docs.gitlab.com/ci/yaml/#after_script)."
     },
     "rules": {
-      "type": [
-        "array",
-        "null"
-      ],
+      "type": ["array", "null"],
       "markdownDescription": "Rules allows for an array of individual rule objects to be evaluated in order, until one matches and dynamically provides attributes to the job. [Learn More](https://docs.gitlab.com/ci/yaml/#rules).",
       "items": {
         "anyOf": [
@@ -1670,10 +1495,7 @@
       }
     },
     "includeRules": {
-      "type": [
-        "array",
-        "null"
-      ],
+      "type": ["array", "null"],
       "markdownDescription": "You can use rules to conditionally include other configuration files. [Learn More](https://docs.gitlab.com/ci/yaml/includes/#use-rules-with-include).",
       "items": {
         "anyOf": [
@@ -1695,10 +1517,7 @@
                 "oneOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "never",
-                      "always"
-                    ]
+                    "enum": ["never", "always"]
                   },
                   {
                     "type": "null"
@@ -1736,19 +1555,12 @@
           "markdownDescription": "Define which jobs to stop after a job fails.",
           "default": "none",
           "type": "string",
-          "enum": [
-            "none",
-            "all"
-          ]
+          "enum": ["none", "all"]
         },
         "on_new_commit": {
           "markdownDescription": "Configure the behavior of the auto-cancel redundant pipelines feature. [Learn More](https://docs.gitlab.com/ci/yaml/#workflowauto_cancelon_new_commit)",
           "type": "string",
-          "enum": [
-            "conservative",
-            "interruptible",
-            "none"
-          ]
+          "enum": ["conservative", "interruptible", "none"]
         }
       }
     },
@@ -1759,11 +1571,7 @@
         ".*": {
           "oneOf": [
             {
-              "type": [
-                "boolean",
-                "number",
-                "string"
-              ]
+              "type": ["boolean", "number", "string"]
             },
             {
               "type": "object",
@@ -1803,11 +1611,7 @@
         ".*": {
           "oneOf": [
             {
-              "type": [
-                "boolean",
-                "number",
-                "string"
-              ]
+              "type": ["boolean", "number", "string"]
             },
             {
               "type": "object",
@@ -1831,11 +1635,7 @@
       "type": "object",
       "patternProperties": {
         ".*": {
-          "type": [
-            "boolean",
-            "number",
-            "string"
-          ]
+          "type": ["boolean", "number", "string"]
         }
       }
     },
@@ -1851,14 +1651,10 @@
           "additionalProperties": false,
           "oneOf": [
             {
-              "required": [
-                "paths"
-              ]
+              "required": ["paths"]
             },
             {
-              "required": [
-                "regexp"
-              ]
+              "required": ["regexp"]
             }
           ],
           "properties": {
@@ -1902,14 +1698,10 @@
           "additionalProperties": false,
           "oneOf": [
             {
-              "required": [
-                "paths"
-              ]
+              "required": ["paths"]
             },
             {
-              "required": [
-                "regexp"
-              ]
+              "required": ["regexp"]
             }
           ],
           "properties": {
@@ -1934,19 +1726,13 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "project"
-          ],
+          "required": ["project"],
           "oneOf": [
             {
-              "required": [
-                "paths"
-              ]
+              "required": ["paths"]
             },
             {
-              "required": [
-                "regexp"
-              ]
+              "required": ["regexp"]
             }
           ],
           "properties": {
@@ -2010,9 +1796,7 @@
                 "description": "Whether the job needs to be present in the pipeline to run ahead of the current job."
               }
             },
-            "required": [
-              "job"
-            ]
+            "required": ["job"]
           }
         ]
       }
@@ -2029,9 +1813,7 @@
           "description": "Exit code that are not considered failure. The job fails for any other exit code.",
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "exit_codes"
-          ],
+          "required": ["exit_codes"],
           "properties": {
             "exit_codes": {
               "type": "integer"
@@ -2042,9 +1824,7 @@
           "description": "You can list which exit codes are not considered failures. The job fails for any other exit code.",
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "exit_codes"
-          ],
+          "required": ["exit_codes"],
           "properties": {
             "exit_codes": {
               "type": "array",
@@ -2083,20 +1863,14 @@
                 "type": "object",
                 "description": "Defines the variables for a specific job.",
                 "additionalProperties": {
-                  "type": [
-                    "string",
-                    "number",
-                    "array"
-                  ]
+                  "type": ["string", "number", "array"]
                 }
               },
               "maxItems": 200
             }
           },
           "additionalProperties": false,
-          "required": [
-            "matrix"
-          ]
+          "required": ["matrix"]
         }
       ]
     },
@@ -2113,20 +1887,14 @@
                 "type": "object",
                 "description": "Defines the variables for a specific job.",
                 "additionalProperties": {
-                  "type": [
-                    "string",
-                    "number",
-                    "array"
-                  ]
+                  "type": ["string", "number", "array"]
                 }
               },
               "maxItems": 200
             }
           },
           "additionalProperties": false,
-          "required": [
-            "matrix"
-          ]
+          "required": ["matrix"]
         }
       ]
     },
@@ -2233,11 +2001,7 @@
           "type": "string",
           "markdownDescription": "Defines when to save the cache, based on the status of the job. [Learn More](https://docs.gitlab.com/ci/yaml/#cachewhen).",
           "default": "on_success",
-          "enum": [
-            "on_success",
-            "on_failure",
-            "always"
-          ]
+          "enum": ["on_success", "on_failure", "always"]
         },
         "fallback_keys": {
           "type": "array",
@@ -2257,57 +2021,39 @@
           {
             "oneOf": [
               {
-                "enum": [
-                  "branches"
-                ],
+                "enum": ["branches"],
                 "description": "When a branch is pushed."
               },
               {
-                "enum": [
-                  "tags"
-                ],
+                "enum": ["tags"],
                 "description": "When a tag is pushed."
               },
               {
-                "enum": [
-                  "api"
-                ],
+                "enum": ["api"],
                 "description": "When a pipeline has been triggered by a second pipelines API (not triggers API)."
               },
               {
-                "enum": [
-                  "external"
-                ],
+                "enum": ["external"],
                 "description": "When using CI services other than GitLab"
               },
               {
-                "enum": [
-                  "pipelines"
-                ],
+                "enum": ["pipelines"],
                 "description": "For multi-project triggers, created using the API with 'CI_JOB_TOKEN'."
               },
               {
-                "enum": [
-                  "pushes"
-                ],
+                "enum": ["pushes"],
                 "description": "Pipeline is triggered by a `git push` by the user"
               },
               {
-                "enum": [
-                  "schedules"
-                ],
+                "enum": ["schedules"],
                 "description": "For scheduled pipelines."
               },
               {
-                "enum": [
-                  "triggers"
-                ],
+                "enum": ["triggers"],
                 "description": "For pipelines created using a trigger token."
               },
               {
-                "enum": [
-                  "web"
-                ],
+                "enum": ["web"],
                 "description": "For pipelines created using *Run pipeline* button in GitLab UI (under your project's *Pipelines*)."
               }
             ]
@@ -2335,9 +2081,7 @@
               "$ref": "#/definitions/filter_refs"
             },
             "kubernetes": {
-              "enum": [
-                "active"
-              ],
+              "enum": ["active"],
               "description": "Filter job based on if Kubernetes integration is active."
             },
             "variables": {
@@ -2684,9 +2428,7 @@
                     "$ref": "#/definitions/parallel_matrix"
                   }
                 },
-                "required": [
-                  "job"
-                ]
+                "required": ["job"]
               },
               {
                 "type": "object",
@@ -2708,10 +2450,7 @@
                     "$ref": "#/definitions/parallel_matrix"
                   }
                 },
-                "required": [
-                  "job",
-                  "pipeline"
-                ]
+                "required": ["job", "pipeline"]
               },
               {
                 "type": "object",
@@ -2733,11 +2472,7 @@
                     "$ref": "#/definitions/parallel_matrix"
                   }
                 },
-                "required": [
-                  "job",
-                  "project",
-                  "ref"
-                ]
+                "required": ["job", "project", "ref"]
               },
               {
                 "$ref": "#/definitions/!reference"
@@ -2803,13 +2538,7 @@
                   "description": "The name of a job to execute when the environment is about to be stopped."
                 },
                 "action": {
-                  "enum": [
-                    "start",
-                    "prepare",
-                    "stop",
-                    "verify",
-                    "access"
-                  ],
+                  "enum": ["start", "prepare", "stop", "verify", "access"],
                   "description": "Specifies what this job will do. 'start' (default) indicates the job will start the deployment. 'prepare'/'verify'/'access' indicates this will not affect the deployment. 'stop' indicates this will stop the deployment.",
                   "default": "start"
                 },
@@ -2867,9 +2596,7 @@
                   "description": "Explicitly specifies the tier of the deployment environment if non-standard environment name is used."
                 }
               },
-              "required": [
-                "name"
-              ]
+              "required": ["name"]
             }
           ]
         },
@@ -2941,31 +2668,18 @@
                       "link_type": {
                         "type": "string",
                         "description": "The content kind of what users can download via url.",
-                        "enum": [
-                          "runbook",
-                          "package",
-                          "image",
-                          "other"
-                        ]
+                        "enum": ["runbook", "package", "image", "other"]
                       }
                     },
-                    "required": [
-                      "name",
-                      "url"
-                    ]
+                    "required": ["name", "url"]
                   },
                   "minItems": 1
                 }
               },
-              "required": [
-                "links"
-              ]
+              "required": ["links"]
             }
           },
-          "required": [
-            "tag_name",
-            "description"
-          ]
+          "required": ["tag_name", "description"]
         },
         "coverage": {
           "type": "string",
@@ -3011,10 +2725,7 @@
                 "strategy": {
                   "description": "You can mirror or depend on the pipeline status from the triggered pipeline to the source bridge job by using strategy: `depend` or `mirror`",
                   "type": "string",
-                  "enum": [
-                    "depend",
-                    "mirror"
-                  ]
+                  "enum": ["depend", "mirror"]
                 },
                 "inputs": {
                   "$ref": "#/definitions/inputs"
@@ -3037,13 +2748,9 @@
                   }
                 }
               },
-              "required": [
-                "project"
-              ],
+              "required": ["project"],
               "dependencies": {
-                "branch": [
-                  "project"
-                ]
+                "branch": ["project"]
               }
             },
             {
@@ -3079,9 +2786,7 @@
                                 "$ref": "#/definitions/inputs"
                               }
                             },
-                            "required": [
-                              "local"
-                            ]
+                            "required": ["local"]
                           },
                           {
                             "type": "object",
@@ -3097,9 +2802,7 @@
                                 "$ref": "#/definitions/inputs"
                               }
                             },
-                            "required": [
-                              "template"
-                            ]
+                            "required": ["template"]
                           },
                           {
                             "type": "object",
@@ -3119,10 +2822,7 @@
                                 "$ref": "#/definitions/inputs"
                               }
                             },
-                            "required": [
-                              "artifact",
-                              "job"
-                            ]
+                            "required": ["artifact", "job"]
                           },
                           {
                             "type": "object",
@@ -3148,10 +2848,7 @@
                                 "$ref": "#/definitions/inputs"
                               }
                             },
-                            "required": [
-                              "project",
-                              "file"
-                            ]
+                            "required": ["project", "file"]
                           },
                           {
                             "type": "object",
@@ -3166,9 +2863,7 @@
                                 "$ref": "#/definitions/inputs"
                               }
                             },
-                            "required": [
-                              "component"
-                            ]
+                            "required": ["component"]
                           },
                           {
                             "type": "object",
@@ -3184,9 +2879,7 @@
                                 "$ref": "#/definitions/inputs"
                               }
                             },
-                            "required": [
-                              "remote"
-                            ]
+                            "required": ["remote"]
                           }
                         ]
                       }
@@ -3196,10 +2889,7 @@
                 "strategy": {
                   "description": "You can mirror or depend on the pipeline status from the triggered pipeline to the source bridge job by using strategy: `depend` or `mirror`",
                   "type": "string",
-                  "enum": [
-                    "depend",
-                    "mirror"
-                  ]
+                  "enum": ["depend", "mirror"]
                 },
                 "forward": {
                   "description": "Specify what to forward to the downstream pipeline.",
@@ -3310,23 +3000,16 @@
         {
           "properties": {
             "when": {
-              "enum": [
-                "delayed"
-              ]
+              "enum": ["delayed"]
             }
           },
-          "required": [
-            "when",
-            "start_in"
-          ]
+          "required": ["when", "start_in"]
         },
         {
           "properties": {
             "when": {
               "not": {
-                "enum": [
-                  "delayed"
-                ]
+                "enum": ["delayed"]
               }
             }
           }
@@ -3370,28 +3053,18 @@
           "description": "Run a referenced function.",
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "name"
-          ],
+          "required": ["name"],
           "oneOf": [
             {
-              "required": [
-                "step"
-              ],
+              "required": ["step"],
               "not": {
-                "required": [
-                  "func"
-                ]
+                "required": ["func"]
               }
             },
             {
-              "required": [
-                "func"
-              ],
+              "required": ["func"],
               "not": {
-                "required": [
-                  "step"
-                ]
+                "required": ["step"]
               }
             }
           ],
@@ -3417,10 +3090,7 @@
           "description": "Run a script.",
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "name",
-            "script"
-          ],
+          "required": ["name", "script"],
           "properties": {
             "name": {
               "$ref": "#/definitions/stepName"
@@ -3453,14 +3123,7 @@
       "type": "object",
       "patternProperties": {
         "^[a-zA-Z_][a-zA-Z0-9_]*$": {
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null",
-            "array",
-            "object"
-          ]
+          "type": ["string", "number", "boolean", "null", "array", "object"]
         }
       },
       "additionalProperties": false
@@ -3469,17 +3132,12 @@
       "type": "object",
       "description": "GitReference is a reference to a function in a Git repository.",
       "additionalProperties": false,
-      "required": [
-        "git"
-      ],
+      "required": ["git"],
       "properties": {
         "git": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "url",
-            "rev"
-          ],
+          "required": ["url", "rev"],
           "properties": {
             "url": {
               "type": "string"
@@ -3501,56 +3159,37 @@
       "type": "object",
       "description": "OCIReference is a reference to a function hosted in an OCI repository.",
       "additionalProperties": false,
-      "required": [
-        "oci"
-      ],
+      "required": ["oci"],
       "properties": {
         "oci": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "registry",
-            "repository",
-            "tag"
-          ],
+          "required": ["registry", "repository", "tag"],
           "properties": {
             "registry": {
               "type": "string",
               "description": "The <host>[:<port>] of the container registry server.",
-              "examples": [
-                "registry.gitlab.com"
-              ]
+              "examples": ["registry.gitlab.com"]
             },
             "repository": {
               "type": "string",
               "description": "A path within the registry containing related OCI images. Typically the namespace, project, and image name.",
-              "examples": [
-                "my_group/my_project/image"
-              ]
+              "examples": ["my_group/my_project/image"]
             },
             "tag": {
               "type": "string",
               "description": "A pointer to the image manifest hosted in the OCI repository.",
-              "examples": [
-                "latest",
-                "1",
-                "1.5",
-                "1.5.0"
-              ]
+              "examples": ["latest", "1", "1.5", "1.5.0"]
             },
             "dir": {
               "type": "string",
               "description": "A directory inside the OCI image where the function can be found.",
-              "examples": [
-                "/my_steps/hello_world"
-              ]
+              "examples": ["/my_steps/hello_world"]
             },
             "file": {
               "type": "string",
               "description": "The name of the file that defines the function, defaults to func.yml.",
-              "examples": [
-                "func.yml"
-              ]
+              "examples": ["func.yml"]
             }
           }
         }

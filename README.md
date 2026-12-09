@@ -2,6 +2,13 @@
 
 **TypeScript-only projects, zero JS allowed!**
 
+[![CI](https://github.com/MarcLlobet/ts-only/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarcLlobet/ts-only/actions/workflows/ci.yml)
+[![Hooks](https://github.com/MarcLlobet/ts-only/actions/workflows/hooks.yml/badge.svg?branch=main)](https://github.com/MarcLlobet/ts-only/actions/workflows/hooks.yml)
+[![Providers](https://github.com/MarcLlobet/ts-only/actions/workflows/providers.yml/badge.svg?branch=main)](https://github.com/MarcLlobet/ts-only/actions/workflows/providers.yml)
+[![npm](https://img.shields.io/npm/v/ts-only)](https://www.npmjs.com/package/ts-only)
+[![Node](https://img.shields.io/node/v/ts-only)](https://www.npmjs.com/package/ts-only)
+[![License](https://img.shields.io/npm/l/ts-only)](https://www.npmjs.com/package/ts-only)
+
 [Documentation](https://marcllobet.github.io/ts-only/docs/) · [Live demo](https://marcllobet.github.io/ts-only/#demo)
 
 ts-only fails when a JavaScript file (`.js`, `.jsx`, `.mjs`, `.cjs`) appears in your repository, and tells you how to fix it:
@@ -14,6 +21,14 @@ $ npx ts-only
 ```
 
 It only checks files tracked by git, so `node_modules`, build output and anything else you don't commit never counts.
+
+## Works with
+
+- **CI:** GitHub Actions, GitLab CI, CircleCI, Bitbucket Pipelines, Azure Pipelines, Jenkins.
+- **Git hooks:** Husky, lint-staged, Lefthook, simple-git-hooks, pre-commit.
+- **Package managers:** npm, pnpm, Yarn, Bun.
+
+Each one is tested, most of them by running the real tool. The [compatibility page](https://marcllobet.github.io/ts-only/docs/reference/compatibility/) says how every tool is verified, and the badges above show the latest runs.
 
 ## In GitHub Actions
 

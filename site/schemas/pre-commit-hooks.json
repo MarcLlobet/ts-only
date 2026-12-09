@@ -329,12 +329,7 @@
   },
   "items": {
     "type": "object",
-    "required": [
-      "id",
-      "name",
-      "entry",
-      "language"
-    ],
+    "required": ["id", "name", "entry", "language"],
     "additionalProperties": false,
     "properties": {
       "id": {
@@ -370,9 +365,7 @@
       "types": {
         "$ref": "#/definitions/file_types",
         "description": "(optional) list of file types to run on (AND).",
-        "default": [
-          "file"
-        ]
+        "default": ["file"]
       },
       "types_or": {
         "$ref": "#/definitions/file_types",

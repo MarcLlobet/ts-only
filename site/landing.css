@@ -447,3 +447,35 @@ h3 {
 .foot p {
   margin: 0;
 }
+
+/* Works with */
+.works {
+  text-align: center;
+}
+
+.works-list {
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+  max-width: 46rem;
+  margin: 1.25rem auto;
+  padding: 0;
+}
+
+.works-list li {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.works-list strong {
+  display: block;
+  color: var(--text);
+}
+
+.works .section-lead {
+  margin-left: auto;
+  margin-right: auto;
+}

@@ -6,11 +6,7 @@
   "definitions": {
     "architecture": {
       "type": "string",
-      "enum": [
-        "ARM32",
-        "x64",
-        "x86"
-      ]
+      "enum": ["ARM32", "x64", "x86"]
     },
     "branch": {
       "$comment": "https://help.github.com/en/github/automating-your-workflow-with-github-actions/workflow-syntax-for-github-actions#onpushpull_requestbranchestags",
@@ -21,12 +17,7 @@
       "$comment": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#cache-mode",
       "description": "Controls the level of GitHub Actions cache access granted to a workflow or job.",
       "type": "string",
-      "enum": [
-        "read",
-        "write",
-        "write-only",
-        "none"
-      ]
+      "enum": ["read", "write", "write-only", "none"]
     },
     "concurrency": {
       "type": "object",
@@ -52,16 +43,11 @@
           "$comment": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#example-queueing-multiple-pending-runs",
           "description": "Controls how pending jobs or workflow runs are queued within a concurrency group. With the default `single`, at most one run can be pending — additional pending runs cancel the previous one. With `max`, up to 100 runs can be pending and are processed in FIFO order. The combination of `queue: max` and `cancel-in-progress: true` is not allowed.",
           "type": "string",
-          "enum": [
-            "single",
-            "max"
-          ],
+          "enum": ["single", "max"],
           "default": "single"
         }
       },
-      "required": [
-        "group"
-      ],
+      "required": ["group"],
       "additionalProperties": false
     },
     "configuration": {
@@ -146,9 +132,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "image"
-      ],
+      "required": ["image"],
       "additionalProperties": false
     },
     "serviceContainer": {
@@ -218,9 +202,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "image"
-      ],
+      "required": ["image"],
       "additionalProperties": false
     },
     "defaults": {
@@ -249,10 +231,7 @@
       "oneOf": [
         {
           "type": "string",
-          "enum": [
-            "read-all",
-            "write-all"
-          ]
+          "enum": ["read-all", "write-all"]
         },
         {
           "$ref": "#/definitions/permissions-event"
@@ -289,20 +268,14 @@
         },
         "id-token": {
           "type": "string",
-          "enum": [
-            "write",
-            "none"
-          ]
+          "enum": ["write", "none"]
         },
         "issues": {
           "$ref": "#/definitions/permissions-level"
         },
         "models": {
           "type": "string",
-          "enum": [
-            "read",
-            "none"
-          ]
+          "enum": ["read", "none"]
         },
         "packages": {
           "$ref": "#/definitions/permissions-level"
@@ -324,26 +297,17 @@
         },
         "vulnerability-alerts": {
           "type": "string",
-          "enum": [
-            "read",
-            "none"
-          ]
+          "enum": ["read", "none"]
         },
         "copilot-requests": {
           "type": "string",
-          "enum": [
-            "write"
-          ]
+          "enum": ["write"]
         }
       }
     },
     "permissions-level": {
       "type": "string",
-      "enum": [
-        "read",
-        "write",
-        "none"
-      ]
+      "enum": ["read", "write", "none"]
     },
     "env": {
       "$comment": "https://docs.github.com/en/actions/learn-github-actions/environment-variables",
@@ -399,9 +363,7 @@
           "default": true
         }
       },
-      "required": [
-        "name"
-      ],
+      "required": ["name"],
       "additionalProperties": false
     },
     "event": {
@@ -476,11 +438,7 @@
     },
     "machine": {
       "type": "string",
-      "enum": [
-        "linux",
-        "macos",
-        "windows"
-      ]
+      "enum": ["linux", "macos", "windows"]
     },
     "name": {
       "type": "string",
@@ -501,14 +459,7 @@
         {
           "$comment": "https://help.github.com/en/actions/reference/workflow-syntax-for-github-actions#custom-shell",
           "type": "string",
-          "enum": [
-            "bash",
-            "pwsh",
-            "python",
-            "sh",
-            "cmd",
-            "powershell"
-          ]
+          "enum": ["bash", "pwsh", "python", "sh", "cmd", "powershell"]
         }
       ]
     },
@@ -536,9 +487,7 @@
               "pattern": "^\\d+(\\.\\d+|\\*)?$"
             }
           },
-          "required": [
-            "image-name"
-          ]
+          "required": ["image-name"]
         }
       ]
     },
@@ -546,12 +495,8 @@
       "type": "object",
       "additionalProperties": false,
       "dependencies": {
-        "working-directory": [
-          "run"
-        ],
-        "shell": [
-          "run"
-        ]
+        "working-directory": ["run"],
+        "shell": ["run"]
       },
       "oneOf": [
         {
@@ -559,54 +504,42 @@
           "properties": {
             "uses": true
           },
-          "required": [
-            "uses"
-          ]
+          "required": ["uses"]
         },
         {
           "type": "object",
           "properties": {
             "run": true
           },
-          "required": [
-            "run"
-          ]
+          "required": ["run"]
         },
         {
           "type": "object",
           "properties": {
             "wait": true
           },
-          "required": [
-            "wait"
-          ]
+          "required": ["wait"]
         },
         {
           "type": "object",
           "properties": {
             "wait-all": true
           },
-          "required": [
-            "wait-all"
-          ]
+          "required": ["wait-all"]
         },
         {
           "type": "object",
           "properties": {
             "cancel": true
           },
-          "required": [
-            "cancel"
-          ]
+          "required": ["cancel"]
         },
         {
           "type": "object",
           "properties": {
             "parallel": true
           },
-          "required": [
-            "parallel"
-          ]
+          "required": ["parallel"]
         }
       ],
       "properties": {
@@ -888,9 +821,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "inherit"
-              ]
+              "enum": ["inherit"]
             }
           ]
         },
@@ -928,9 +859,7 @@
               ]
             }
           },
-          "required": [
-            "matrix"
-          ],
+          "required": ["matrix"],
           "additionalProperties": false
         },
         "concurrency": {
@@ -946,9 +875,7 @@
           ]
         }
       },
-      "required": [
-        "uses"
-      ],
+      "required": ["uses"],
       "additionalProperties": false
     },
     "normalJob": {
@@ -1125,9 +1052,7 @@
               ]
             }
           },
-          "required": [
-            "matrix"
-          ],
+          "required": ["matrix"],
           "additionalProperties": false
         },
         "continue-on-error": {
@@ -1182,9 +1107,7 @@
           ]
         }
       },
-      "required": [
-        "runs-on"
-      ],
+      "required": ["runs-on"],
       "additionalProperties": false
     },
     "workflowDispatchInput": {
@@ -1214,13 +1137,7 @@
           "$comment": "https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#onworkflow_dispatchinputsinput_idtype",
           "description": "A string representing the type of the input.",
           "type": "string",
-          "enum": [
-            "string",
-            "choice",
-            "boolean",
-            "number",
-            "environment"
-          ]
+          "enum": ["string", "choice", "boolean", "number", "environment"]
         },
         "options": {
           "$comment": "https://github.blog/changelog/2021-11-10-github-actions-input-types-for-manual-workflows",
@@ -1243,9 +1160,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "type"
-          ]
+          "required": ["type"]
         },
         {
           "type": "object",
@@ -1257,9 +1172,7 @@
               "type": "boolean"
             }
           },
-          "required": [
-            "type"
-          ]
+          "required": ["type"]
         },
         {
           "type": "object",
@@ -1271,9 +1184,7 @@
               "type": "number"
             }
           },
-          "required": [
-            "type"
-          ]
+          "required": ["type"]
         },
         {
           "type": "object",
@@ -1285,9 +1196,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "type"
-          ]
+          "required": ["type"]
         },
         {
           "type": "object",
@@ -1299,10 +1208,7 @@
               "$ref": "#/definitions/workflowDispatchInput/properties/options"
             }
           },
-          "required": [
-            "type",
-            "options"
-          ]
+          "required": ["type", "options"]
         }
       ],
       "additionalProperties": false
@@ -1347,17 +1253,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "created",
-                          "edited",
-                          "deleted"
-                        ]
+                        "enum": ["created", "edited", "deleted"]
                       },
-                      "default": [
-                        "created",
-                        "edited",
-                        "deleted"
-                      ]
+                      "default": ["created", "edited", "deleted"]
                     }
                   }
                 }
@@ -1413,17 +1311,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "completed",
-                          "requested",
-                          "rerequested"
-                        ]
+                        "enum": ["completed", "requested", "rerequested"]
                       },
-                      "default": [
-                        "completed",
-                        "requested",
-                        "rerequested"
-                      ]
+                      "default": ["completed", "requested", "rerequested"]
                     }
                   }
                 }
@@ -1517,17 +1407,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "created",
-                          "edited",
-                          "deleted"
-                        ]
+                        "enum": ["created", "edited", "deleted"]
                       },
-                      "default": [
-                        "created",
-                        "edited",
-                        "deleted"
-                      ]
+                      "default": ["created", "edited", "deleted"]
                     }
                   }
                 }
@@ -1591,17 +1473,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "created",
-                          "edited",
-                          "deleted"
-                        ]
+                        "enum": ["created", "edited", "deleted"]
                       },
-                      "default": [
-                        "created",
-                        "edited",
-                        "deleted"
-                      ]
+                      "default": ["created", "edited", "deleted"]
                     }
                   }
                 }
@@ -1691,17 +1565,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "created",
-                          "edited",
-                          "deleted"
-                        ]
+                        "enum": ["created", "edited", "deleted"]
                       },
-                      "default": [
-                        "created",
-                        "edited",
-                        "deleted"
-                      ]
+                      "default": ["created", "edited", "deleted"]
                     }
                   }
                 }
@@ -1723,13 +1589,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "checks_requested"
-                        ]
+                        "enum": ["checks_requested"]
                       },
-                      "default": [
-                        "checks_requested"
-                      ]
+                      "default": ["checks_requested"]
                     }
                   }
                 }
@@ -1866,19 +1728,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "created",
-                          "updated",
-                          "moved",
-                          "deleted"
-                        ]
+                        "enum": ["created", "updated", "moved", "deleted"]
                       },
-                      "default": [
-                        "created",
-                        "updated",
-                        "moved",
-                        "deleted"
-                      ]
+                      "default": ["created", "updated", "moved", "deleted"]
                     }
                   }
                 }
@@ -1930,11 +1782,7 @@
                               "dequeued"
                             ]
                           },
-                          "default": [
-                            "opened",
-                            "synchronize",
-                            "reopened"
-                          ]
+                          "default": ["opened", "synchronize", "reopened"]
                         },
                         "branches": {
                           "$ref": "#/definitions/branch"
@@ -1960,28 +1808,19 @@
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "branches",
-                          "branches-ignore"
-                        ]
+                        "required": ["branches", "branches-ignore"]
                       }
                     },
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "tags",
-                          "tags-ignore"
-                        ]
+                        "required": ["tags", "tags-ignore"]
                       }
                     },
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "paths",
-                          "paths-ignore"
-                        ]
+                        "required": ["paths", "paths-ignore"]
                       }
                     }
                   ]
@@ -2004,17 +1843,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "submitted",
-                          "edited",
-                          "dismissed"
-                        ]
+                        "enum": ["submitted", "edited", "dismissed"]
                       },
-                      "default": [
-                        "submitted",
-                        "edited",
-                        "dismissed"
-                      ]
+                      "default": ["submitted", "edited", "dismissed"]
                     }
                   }
                 }
@@ -2036,17 +1867,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "created",
-                          "edited",
-                          "deleted"
-                        ]
+                        "enum": ["created", "edited", "deleted"]
                       },
-                      "default": [
-                        "created",
-                        "edited",
-                        "deleted"
-                      ]
+                      "default": ["created", "edited", "deleted"]
                     }
                   }
                 }
@@ -2093,11 +1916,7 @@
                               "dequeued"
                             ]
                           },
-                          "default": [
-                            "opened",
-                            "synchronize",
-                            "reopened"
-                          ]
+                          "default": ["opened", "synchronize", "reopened"]
                         },
                         "branches": {
                           "$ref": "#/definitions/branch"
@@ -2123,28 +1942,19 @@
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "branches",
-                          "branches-ignore"
-                        ]
+                        "required": ["branches", "branches-ignore"]
                       }
                     },
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "tags",
-                          "tags-ignore"
-                        ]
+                        "required": ["tags", "tags-ignore"]
                       }
                     },
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "paths",
-                          "paths-ignore"
-                        ]
+                        "required": ["paths", "paths-ignore"]
                       }
                     }
                   ]
@@ -2187,28 +1997,19 @@
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "branches",
-                          "branches-ignore"
-                        ]
+                        "required": ["branches", "branches-ignore"]
                       }
                     },
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "tags",
-                          "tags-ignore"
-                        ]
+                        "required": ["tags", "tags-ignore"]
                       }
                     },
                     {
                       "not": {
                         "type": "object",
-                        "required": [
-                          "paths",
-                          "paths-ignore"
-                        ]
+                        "required": ["paths", "paths-ignore"]
                       }
                     }
                   ]
@@ -2231,15 +2032,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "published",
-                          "updated"
-                        ]
+                        "enum": ["published", "updated"]
                       },
-                      "default": [
-                        "published",
-                        "updated"
-                      ]
+                      "default": ["published", "updated"]
                     }
                   }
                 }
@@ -2329,11 +2124,7 @@
                               "$comment": "https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#onworkflow_callinput_idtype",
                               "description": "Required if input is defined for the on.workflow_call keyword. The value of this parameter is a string specifying the data type of the input. This must be one of: boolean, number, or string.",
                               "type": "string",
-                              "enum": [
-                                "boolean",
-                                "number",
-                                "string"
-                              ]
+                              "enum": ["boolean", "number", "string"]
                             },
                             "default": {
                               "$comment": "https://help.github.com/en/github/automating-your-workflow-with-github-actions/metadata-syntax-for-github-actions#inputsinput_iddefault",
@@ -2351,9 +2142,7 @@
                               ]
                             }
                           },
-                          "required": [
-                            "type"
-                          ],
+                          "required": ["type"],
                           "additionalProperties": false
                         }
                       },
@@ -2380,9 +2169,7 @@
                               "type": "string"
                             }
                           },
-                          "required": [
-                            "value"
-                          ],
+                          "required": ["value"],
                           "additionalProperties": false
                         }
                       },
@@ -2460,16 +2247,9 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": [
-                          "requested",
-                          "completed",
-                          "in_progress"
-                        ]
+                        "enum": ["requested", "completed", "in_progress"]
                       },
-                      "default": [
-                        "requested",
-                        "completed"
-                      ]
+                      "default": ["requested", "completed"]
                     },
                     "workflows": {
                       "type": "array",
@@ -2506,9 +2286,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "cron"
-                ],
+                "required": ["cron"],
                 "additionalProperties": false
               },
               "minItems": 1
@@ -2571,9 +2349,6 @@
       "$ref": "#/definitions/permissions"
     }
   },
-  "required": [
-    "on",
-    "jobs"
-  ],
+  "required": ["on", "jobs"],
   "type": "object"
 }

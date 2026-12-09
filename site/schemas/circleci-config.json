@@ -3,11 +3,7 @@
   "title": "CircleCI Config",
   "definitions": {
     "stepWhen": {
-      "enum": [
-        "always",
-        "on_success",
-        "on_fail"
-      ],
+      "enum": ["always", "on_success", "on_fail"],
       "markdownDescription": "Specify when to enable or disable the step. Takes the following values: `always`, `on_success`, `on_fail` (default: `on_success`)"
     },
     "stringOrList": {
@@ -51,9 +47,7 @@
             }
           },
           "if": {
-            "required": [
-              "type"
-            ],
+            "required": ["type"],
             "properties": {
               "type": {
                 "const": "release"
@@ -62,9 +56,7 @@
           },
           "then": {
             "markdownDescription": "https://circleci.com/docs/reference/configuration-reference/#job-type\n\nRelease job.",
-            "required": [
-              "plan_name"
-            ],
+            "required": ["plan_name"],
             "properties": {
               "plan_name": {
                 "type": "string",
@@ -126,29 +118,19 @@
           },
           "else": {
             "if": {
-              "required": [
-                "type"
-              ],
+              "required": ["type"],
               "properties": {
                 "type": {
-                  "enum": [
-                    "lock",
-                    "unlock"
-                  ]
+                  "enum": ["lock", "unlock"]
                 }
               }
             },
             "then": {
               "markdownDescription": "https://circleci.com/docs/reference/configuration-reference/#job-type\n\nA lock/unlock job",
-              "required": [
-                "key"
-              ],
+              "required": ["key"],
               "properties": {
                 "type": {
-                  "enum": [
-                    "lock",
-                    "unlock"
-                  ]
+                  "enum": ["lock", "unlock"]
                 },
                 "key": {
                   "markdownDescription": "Required key for lock/unlock jobs. At most 512 characters: letters, digits, `.`, `:`, `/`, `_` and `-`.",
@@ -172,15 +154,10 @@
             },
             "else": {
               "if": {
-                "required": [
-                  "type"
-                ],
+                "required": ["type"],
                 "properties": {
                   "type": {
-                    "enum": [
-                      "approval",
-                      "no-op"
-                    ]
+                    "enum": ["approval", "no-op"]
                   }
                 }
               },
@@ -194,15 +171,11 @@
                   "anyOf": [
                     {
                       "not": {
-                        "required": [
-                          "type"
-                        ]
+                        "required": ["type"]
                       }
                     },
                     {
-                      "required": [
-                        "type"
-                      ],
+                      "required": ["type"],
                       "properties": {
                         "type": {
                           "const": "build"
@@ -239,10 +212,7 @@
                       "type": "object",
                       "properties": {
                         "xcode": {
-                          "type": [
-                            "string",
-                            "number"
-                          ]
+                          "type": ["string", "number"]
                         },
                         "resource_class": {
                           "type": "string"
@@ -270,9 +240,7 @@
                           "markdownDescription": "Names of the code signing bundles the job may install with the `install_signing_bundle` step"
                         }
                       },
-                      "required": [
-                        "xcode"
-                      ],
+                      "required": ["xcode"],
                       "additionalProperties": false
                     },
                     "resource_class": {
@@ -324,10 +292,7 @@
                             "oneOf": [
                               {
                                 "markdownDescription": "A map of environment variable names and values.",
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
+                                "type": ["string", "null"]
                               },
                               {
                                 "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -375,9 +340,7 @@
                                     "type": "string"
                                   }
                                 },
-                                "required": [
-                                  "oidc_role_arn"
-                                ],
+                                "required": ["oidc_role_arn"],
                                 "additionalProperties": false
                               }
                             ]
@@ -413,10 +376,7 @@
                                 "type": "string"
                               }
                             },
-                            "required": [
-                              "username",
-                              "password"
-                            ],
+                            "required": ["username", "password"],
                             "additionalProperties": false
                           },
                           "prefer_same_region": {
@@ -425,9 +385,7 @@
                             "markdownDescription": "Set this to `true` to pull this image from a registry mirror in the same region as the job where possible. If the pull fails, CircleCI falls back to the image's original registry"
                           }
                         },
-                        "required": [
-                          "image"
-                        ],
+                        "required": ["image"],
                         "additionalProperties": false
                       }
                     },
@@ -547,10 +505,7 @@
                       "oneOf": [
                         {
                           "markdownDescription": "A map of environment variable names and values.",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
+                          "type": ["string", "null"]
                         },
                         {
                           "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -563,12 +518,7 @@
                           "type": "object",
                           "markdownDescription": "The value should be a string, but we allow null, boolean and numbers too. Examples: `FOO: true` and `BAR: 2` `BAZ:`",
                           "additionalProperties": {
-                            "type": [
-                              "string",
-                              "boolean",
-                              "number",
-                              "null"
-                            ]
+                            "type": ["string", "boolean", "number", "null"]
                           }
                         }
                       ]
@@ -590,9 +540,7 @@
                               "type": "string"
                             }
                           },
-                          "required": [
-                            "name"
-                          ]
+                          "required": ["name"]
                         }
                       ]
                     },
@@ -614,37 +562,27 @@
                       "$ref": "#/definitions/jobParameters"
                     }
                   },
-                  "required": [
-                    "steps"
-                  ],
+                  "required": ["steps"],
                   "additionalProperties": false,
                   "anyOf": [
                     {
                       "markdownDescription": "A job that uses an executor defined elsewhere in the configuration.",
                       "type": "object",
-                      "required": [
-                        "executor"
-                      ]
+                      "required": ["executor"]
                     },
                     {
                       "oneOf": [
                         {
                           "type": "object",
-                          "required": [
-                            "machine"
-                          ]
+                          "required": ["machine"]
                         },
                         {
                           "type": "object",
-                          "required": [
-                            "docker"
-                          ]
+                          "required": ["docker"]
                         },
                         {
                           "type": "object",
-                          "required": [
-                            "macos"
-                          ]
+                          "required": ["macos"]
                         }
                       ]
                     }
@@ -737,9 +675,7 @@
                             }
                           },
                           "additionalProperties": false,
-                          "required": [
-                            "type"
-                          ]
+                          "required": ["type"]
                         },
                         "minProperties": 1
                       },
@@ -751,9 +687,7 @@
                         "minItems": 1
                       }
                     },
-                    "required": [
-                      "steps"
-                    ],
+                    "required": ["steps"],
                     "additionalProperties": false
                   },
                   {
@@ -780,10 +714,7 @@
                         "type": "object",
                         "properties": {
                           "xcode": {
-                            "type": [
-                              "string",
-                              "number"
-                            ]
+                            "type": ["string", "number"]
                           },
                           "resource_class": {
                             "type": "string"
@@ -811,9 +742,7 @@
                             "markdownDescription": "Names of the code signing bundles the job may install with the `install_signing_bundle` step"
                           }
                         },
-                        "required": [
-                          "xcode"
-                        ],
+                        "required": ["xcode"],
                         "additionalProperties": false
                       },
                       "resource_class": {
@@ -864,10 +793,7 @@
                               "oneOf": [
                                 {
                                   "markdownDescription": "A map of environment variable names and values.",
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
+                                  "type": ["string", "null"]
                                 },
                                 {
                                   "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -915,9 +841,7 @@
                                       "type": "string"
                                     }
                                   },
-                                  "required": [
-                                    "oidc_role_arn"
-                                  ],
+                                  "required": ["oidc_role_arn"],
                                   "additionalProperties": false
                                 }
                               ]
@@ -953,10 +877,7 @@
                                   "type": "string"
                                 }
                               },
-                              "required": [
-                                "username",
-                                "password"
-                              ],
+                              "required": ["username", "password"],
                               "additionalProperties": false
                             },
                             "prefer_same_region": {
@@ -965,9 +886,7 @@
                               "markdownDescription": "Set this to `true` to pull this image from a registry mirror in the same region as the job where possible. If the pull fails, CircleCI falls back to the image's original registry"
                             }
                           },
-                          "required": [
-                            "image"
-                          ],
+                          "required": ["image"],
                           "additionalProperties": false
                         }
                       },
@@ -1057,10 +976,7 @@
                         "oneOf": [
                           {
                             "markdownDescription": "A map of environment variable names and values.",
-                            "type": [
-                              "string",
-                              "null"
-                            ]
+                            "type": ["string", "null"]
                           },
                           {
                             "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -1073,12 +989,7 @@
                             "type": "object",
                             "markdownDescription": "The value should be a string, but we allow null, boolean and numbers too. Examples: `FOO: true` and `BAR: 2` `BAZ:`",
                             "additionalProperties": {
-                              "type": [
-                                "string",
-                                "boolean",
-                                "number",
-                                "null"
-                              ]
+                              "type": ["string", "boolean", "number", "null"]
                             }
                           }
                         ]
@@ -1144,9 +1055,7 @@
                             }
                           },
                           "additionalProperties": false,
-                          "required": [
-                            "type"
-                          ]
+                          "required": ["type"]
                         },
                         "minProperties": 1
                       }
@@ -1171,10 +1080,7 @@
       "oneOf": [
         {
           "markdownDescription": "A map of environment variable names and values.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         },
         {
           "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -1187,12 +1093,7 @@
           "type": "object",
           "markdownDescription": "The value should be a string, but we allow null, boolean and numbers too. Examples: `FOO: true` and `BAR: 2` `BAZ:`",
           "additionalProperties": {
-            "type": [
-              "string",
-              "boolean",
-              "number",
-              "null"
-            ]
+            "type": ["string", "boolean", "number", "null"]
           }
         }
       ]
@@ -1266,10 +1167,7 @@
                   "markdownDescription": "Value to test against the pattern"
                 }
               },
-              "required": [
-                "pattern",
-                "value"
-              ]
+              "required": ["pattern", "value"]
             }
           }
         },
@@ -1396,9 +1294,7 @@
                               },
                               {
                                 "type": "object",
-                                "required": [
-                                  "command"
-                                ],
+                                "required": ["command"],
                                 "properties": {
                                   "command": {
                                     "type": "string",
@@ -1412,9 +1308,7 @@
                                     "$ref": "#/definitions/stepWhen"
                                   },
                                   "background": {
-                                    "enum": [
-                                      false
-                                    ],
+                                    "enum": [false],
                                     "markdownDescription": "A teardown step can't run in the background: it would be cancelled as soon as it started."
                                   },
                                   "max_auto_reruns": {
@@ -1442,19 +1336,13 @@
                                   }
                                 },
                                 "not": {
-                                  "required": [
-                                    "teardown"
-                                  ]
+                                  "required": ["teardown"]
                                 },
                                 "if": {
-                                  "required": [
-                                    "auto_rerun_delay"
-                                  ]
+                                  "required": ["auto_rerun_delay"]
                                 },
                                 "then": {
-                                  "required": [
-                                    "max_auto_reruns"
-                                  ]
+                                  "required": ["max_auto_reruns"]
                                 }
                               }
                             ]
@@ -1462,10 +1350,7 @@
                           "save_cache": {
                             "markdownDescription": "https://circleci.com/docs/configuration-reference#save_cache\n\nGenerates and stores a cache of a file or directory of files such as dependencies or source code in our object storage. Later jobs can restore this cache using the `restore_cache` step.",
                             "type": "object",
-                            "required": [
-                              "paths",
-                              "key"
-                            ],
+                            "required": ["paths", "key"],
                             "properties": {
                               "paths": {
                                 "$ref": "#/definitions/stringOrList",
@@ -1489,19 +1374,13 @@
                           "persist_to_workspace": {
                             "markdownDescription": "https://circleci.com/docs/configuration-reference#persist_to_workspace\n\nSpecial step used to persist a temporary file to be used by another job in the workflow",
                             "type": "object",
-                            "required": [
-                              "root"
-                            ],
+                            "required": ["root"],
                             "oneOf": [
                               {
-                                "required": [
-                                  "paths"
-                                ]
+                                "required": ["paths"]
                               },
                               {
-                                "required": [
-                                  "path"
-                                ]
+                                "required": ["path"]
                               }
                             ],
                             "properties": {
@@ -1530,9 +1409,7 @@
                           "store_artifacts": {
                             "markdownDescription": "https://circleci.com/docs/configuration-reference#store_artifacts\n\nStep to store artifacts (for example logs, binaries, etc) to be available in the web app or through the API.",
                             "type": "object",
-                            "required": [
-                              "path"
-                            ],
+                            "required": ["path"],
                             "properties": {
                               "path": {
                                 "type": "string",
@@ -1555,9 +1432,7 @@
                           "store_test_results": {
                             "markdownDescription": "https://circleci.com/docs/configuration-reference#storetestresults\n\nSpecial step used to upload test results so they display in builds' Test Summary section and can be used for timing analysis. To also see test result as build artifacts, please use the `store_artifacts` step.",
                             "type": "object",
-                            "required": [
-                              "path"
-                            ],
+                            "required": ["path"],
                             "properties": {
                               "path": {
                                 "type": "string",
@@ -1583,21 +1458,15 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "command"
-                  ],
+                  "required": ["command"],
                   "if": {
                     "properties": {
                       "auto_rerun_delay": true
                     },
-                    "required": [
-                      "auto_rerun_delay"
-                    ]
+                    "required": ["auto_rerun_delay"]
                   },
                   "then": {
-                    "required": [
-                      "max_auto_reruns"
-                    ]
+                    "required": ["max_auto_reruns"]
                   },
                   "additionalProperties": false
                 }
@@ -1612,9 +1481,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "enum": [
-                    "checkout"
-                  ]
+                  "enum": ["checkout"]
                 },
                 {
                   "type": "object",
@@ -1625,11 +1492,7 @@
                     },
                     "method": {
                       "type": "string",
-                      "enum": [
-                        "blobless",
-                        "full",
-                        "shallow"
-                      ],
+                      "enum": ["blobless", "full", "shallow"],
                       "markdownDescription": "The checkout method to be used ('blobless', 'full', or 'shallow', default 'full'). When using 'shallow', a positive `depth` value is required."
                     },
                     "depth": {
@@ -1650,9 +1513,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "enum": [
-                    "setup_remote_docker"
-                  ]
+                  "enum": ["setup_remote_docker"]
                 },
                 {
                   "type": "object",
@@ -1672,9 +1533,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "default"
-                          ]
+                          "enum": ["default"]
                         },
                         {
                           "type": "string"
@@ -1696,10 +1555,7 @@
             "save_cache": {
               "markdownDescription": "https://circleci.com/docs/configuration-reference#save_cache\n\nGenerates and stores a cache of a file or directory of files such as dependencies or source code in our object storage. Later jobs can restore this cache using the `restore_cache` step.",
               "type": "object",
-              "required": [
-                "paths",
-                "key"
-              ],
+              "required": ["paths", "key"],
               "properties": {
                 "paths": {
                   "$ref": "#/definitions/stringOrList",
@@ -1725,9 +1581,7 @@
               "oneOf": [
                 {
                   "type": "object",
-                  "required": [
-                    "key"
-                  ],
+                  "required": ["key"],
                   "properties": {
                     "key": {
                       "type": "string",
@@ -1745,9 +1599,7 @@
                 },
                 {
                   "type": "object",
-                  "required": [
-                    "keys"
-                  ],
+                  "required": ["keys"],
                   "properties": {
                     "keys": {
                       "$ref": "#/definitions/stringOrList",
@@ -1768,9 +1620,7 @@
             "store_artifacts": {
               "markdownDescription": "https://circleci.com/docs/configuration-reference#store_artifacts\n\nStep to store artifacts (for example logs, binaries, etc) to be available in the web app or through the API.",
               "type": "object",
-              "required": [
-                "path"
-              ],
+              "required": ["path"],
               "properties": {
                 "path": {
                   "type": "string",
@@ -1793,9 +1643,7 @@
             "store_test_results": {
               "markdownDescription": "https://circleci.com/docs/configuration-reference#storetestresults\n\nSpecial step used to upload test results so they display in builds' Test Summary section and can be used for timing analysis. To also see test result as build artifacts, please use the `store_artifacts` step.",
               "type": "object",
-              "required": [
-                "path"
-              ],
+              "required": ["path"],
               "properties": {
                 "path": {
                   "type": "string",
@@ -1814,19 +1662,13 @@
             "persist_to_workspace": {
               "markdownDescription": "https://circleci.com/docs/configuration-reference#persist_to_workspace\n\nSpecial step used to persist a temporary file to be used by another job in the workflow",
               "type": "object",
-              "required": [
-                "root"
-              ],
+              "required": ["root"],
               "oneOf": [
                 {
-                  "required": [
-                    "paths"
-                  ]
+                  "required": ["paths"]
                 },
                 {
-                  "required": [
-                    "path"
-                  ]
+                  "required": ["path"]
                 }
               ],
               "properties": {
@@ -1855,9 +1697,7 @@
             "attach_workspace": {
               "markdownDescription": "https://circleci.com/docs/configuration-reference#attach_workspace\n\nSpecial step used to attach the workflow's workspace to the current container. The full contents of the workspace are downloaded and copied into the directory the workspace is being attached at.",
               "type": "object",
-              "required": [
-                "at"
-              ],
+              "required": ["at"],
               "properties": {
                 "at": {
                   "type": "string",
@@ -1878,9 +1718,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "enum": [
-                    "add_ssh_keys"
-                  ]
+                  "enum": ["add_ssh_keys"]
                 },
                 {
                   "type": "object",
@@ -1899,26 +1737,15 @@
             },
             "install_signing_bundle": {
               "markdownDescription": "Installs the code signing bundles named in the executor's `code_signing` list. macOS and machine executors only.",
-              "type": [
-                "object",
-                "null"
-              ]
+              "type": ["object", "null"]
             },
             "with_tool_cache": {
               "markdownDescription": "Runs `steps` with a cache kept for `tool` (beta).",
               "type": "object",
-              "required": [
-                "tool",
-                "steps"
-              ],
+              "required": ["tool", "steps"],
               "properties": {
                 "tool": {
-                  "enum": [
-                    "gradle",
-                    "bazel",
-                    "turborepo",
-                    "xcode"
-                  ],
+                  "enum": ["gradle", "bazel", "turborepo", "xcode"],
                   "markdownDescription": "The tool whose cache is kept"
                 },
                 "steps": {
@@ -1934,10 +1761,7 @@
             }
           },
           "additionalProperties": {
-            "type": [
-              "object",
-              "string"
-            ]
+            "type": ["object", "string"]
           }
         },
         {
@@ -1950,10 +1774,7 @@
             "when": {
               "type": "object",
               "markdownDescription": "https://circleci.com/docs/configuration-reference#the-when-step-requires-version-21\n\nConditional step to run on custom conditions (determined at config-compile time) that are checked before a workflow runs",
-              "required": [
-                "condition",
-                "steps"
-              ],
+              "required": ["condition", "steps"],
               "properties": {
                 "condition": {
                   "$ref": "#/definitions/logic",
@@ -1968,10 +1789,7 @@
             "unless": {
               "type": "object",
               "markdownDescription": "https://circleci.com/docs/configuration-reference#the-when-step-requires-version-21\n\nConditional step to run when custom conditions aren't met (determined at config-compile time) that are checked before a workflow runs",
-              "required": [
-                "condition",
-                "steps"
-              ],
+              "required": ["condition", "steps"],
               "properties": {
                 "condition": {
                   "$ref": "#/definitions/logic",
@@ -2218,9 +2036,7 @@
               },
               "matrix": {
                 "type": "object",
-                "required": [
-                  "parameters"
-                ],
+                "required": ["parameters"],
                 "properties": {
                   "parameters": {
                     "type": "object",
@@ -2307,9 +2123,7 @@
           }
         },
         "additionalProperties": false,
-        "required": [
-          "type"
-        ]
+        "required": ["type"]
       },
       "minProperties": 1
     },
@@ -2376,10 +2190,7 @@
   "type": "object",
   "properties": {
     "executors": {
-      "type": [
-        "object",
-        "null"
-      ],
+      "type": ["object", "null"],
       "markdownDescription": "Executors define the environment in which the steps of a job will be run, allowing you to reuse a single executor definition across multiple jobs.",
       "propertyNames": {
         "pattern": "^[a-z][a-z\\d_-]*$"
@@ -2397,10 +2208,7 @@
                 "markdownDescription": "Options for the [macOS executor](https://circleci.com/docs/configuration-reference#macos)",
                 "properties": {
                   "xcode": {
-                    "type": [
-                      "string",
-                      "number"
-                    ],
+                    "type": ["string", "number"],
                     "markdownDescription": "The version of Xcode that is installed on the virtual machine, see the [Supported Xcode Versions section of the Testing iOS](https://circleci.com/docs/testing-ios#supported-xcode-versions) document for the complete list."
                   },
                   "resource_class": {
@@ -2429,9 +2237,7 @@
                     "markdownDescription": "Names of the code signing bundles the job may install with the `install_signing_bundle` step"
                   }
                 },
-                "required": [
-                  "xcode"
-                ],
+                "required": ["xcode"],
                 "additionalProperties": false
               },
               "resource_class": {
@@ -2488,10 +2294,7 @@
                       "oneOf": [
                         {
                           "markdownDescription": "A map of environment variable names and values.",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
+                          "type": ["string", "null"]
                         },
                         {
                           "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -2504,12 +2307,7 @@
                           "type": "object",
                           "markdownDescription": "The value should be a string, but we allow null, boolean and numbers too. Examples: `FOO: true` and `BAR: 2` `BAZ:`",
                           "additionalProperties": {
-                            "type": [
-                              "string",
-                              "boolean",
-                              "number",
-                              "null"
-                            ]
+                            "type": ["string", "boolean", "number", "null"]
                           }
                         }
                       ]
@@ -2539,9 +2337,7 @@
                               "type": "string"
                             }
                           },
-                          "required": [
-                            "oidc_role_arn"
-                          ],
+                          "required": ["oidc_role_arn"],
                           "additionalProperties": false
                         }
                       ],
@@ -2578,10 +2374,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "username",
-                        "password"
-                      ],
+                      "required": ["username", "password"],
                       "additionalProperties": false,
                       "markdownDescription": "Authentication for registries using standard `docker login` credentials"
                     },
@@ -2591,9 +2384,7 @@
                       "markdownDescription": "Set this to `true` to pull this image from a registry mirror in the same region as the job where possible. If the pull fails, CircleCI falls back to the image's original registry"
                     }
                   },
-                  "required": [
-                    "image"
-                  ],
+                  "required": ["image"],
                   "additionalProperties": false
                 }
               },
@@ -2685,10 +2476,7 @@
                 "oneOf": [
                   {
                     "markdownDescription": "A map of environment variable names and values.",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   {
                     "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -2701,12 +2489,7 @@
                     "type": "object",
                     "markdownDescription": "The value should be a string, but we allow null, boolean and numbers too. Examples: `FOO: true` and `BAR: 2` `BAZ:`",
                     "additionalProperties": {
-                      "type": [
-                        "string",
-                        "boolean",
-                        "number",
-                        "null"
-                      ]
+                      "type": ["string", "boolean", "number", "null"]
                     }
                   }
                 ]
@@ -2773,9 +2556,7 @@
                     }
                   },
                   "additionalProperties": false,
-                  "required": [
-                    "type"
-                  ]
+                  "required": ["type"]
                 },
                 "minProperties": 1
               }
@@ -2831,9 +2612,7 @@
               "additionalProperties": false
             }
           },
-          "required": [
-            "branches"
-          ],
+          "required": ["branches"],
           "additionalProperties": false
         },
         "observability": {
@@ -2846,10 +2625,7 @@
       "type": "object",
       "properties": {
         "version": {
-          "type": [
-            "number",
-            "string"
-          ],
+          "type": ["number", "string"],
           "markdownDescription": "The Workflows `version` field is used to issue warnings for deprecation or breaking changes during v2 Beta. It is deprecated as of CircleCI v2.1"
         }
       },
@@ -2950,21 +2726,15 @@
             }
           }
         },
-        "required": [
-          "jobs"
-        ],
+        "required": ["jobs"],
         "not": {
           "markdownDescription": "https://circleci.com/docs/configuration-reference#logic-statements \n\nLogical not: true when statement is false",
           "allOf": [
             {
-              "required": [
-                "when"
-              ]
+              "required": ["when"]
             },
             {
-              "required": [
-                "unless"
-              ]
+              "required": ["unless"]
             }
           ]
         }
@@ -2991,9 +2761,7 @@
       },
       "additionalProperties": {
         "type": "object",
-        "required": [
-          "jobs"
-        ],
+        "required": ["jobs"],
         "properties": {
           "jobs": {
             "type": "array",
@@ -3007,10 +2775,7 @@
       }
     },
     "orbs": {
-      "type": [
-        "object",
-        "null"
-      ],
+      "type": ["object", "null"],
       "markdownDescription": "https://circleci.com/docs/configuration-reference#orbs-requires-version-21\n\nOrbs are reusable packages of CircleCI configuration that you may share across projects, enabling you to create encapsulated, parameterized commands, jobs, and executors that can be used across multiple projects.",
       "additionalProperties": {
         "markdownDescription": "An orb reference can be specified in multiple ways:\n\n**String with semantic version:**\n- `namespace/orb-name@1.2.3` - specific version\n- `namespace/orb-name@1.2` - latest patch version of 1.2.x\n- `namespace/orb-name@1` - latest minor and patch of 1.x.x\n- `namespace/orb-name@volatile` - most recent release\n- `namespace/orb-name@dev:branch-name` - development version\n\n**String with parameter substitution:**\n- `namespace/orb-name@<<parameters.version>>`\n- `namespace/orb-name@<<pipeline.parameters.version>>`\n- `namespace/orb-name@dev:<<pipeline.git.revision>>` - development version of the commit being built\n\n**Inline orb object:** Define jobs, commands, and executors directly in this configuration.\n\n**URL orb:** A HTTPS URL to a YAML file containing the orb definition, for example in a GitHub repository.\n\nSee [Orb Concepts](https://circleci.com/docs/orbs/author/orb-concepts/#semantic-versioning) and [Creating Inline Orbs](https://circleci.com/docs/reference/reusing-config/#writing-inline-orbs) for more details.",
@@ -3105,9 +2870,7 @@
                               }
                             },
                             "additionalProperties": false,
-                            "required": [
-                              "type"
-                            ]
+                            "required": ["type"]
                           },
                           "minProperties": 1
                         },
@@ -3120,9 +2883,7 @@
                           "markdownDescription": "A sequence of steps run inside the calling job of the command."
                         }
                       },
-                      "required": [
-                        "steps"
-                      ],
+                      "required": ["steps"],
                       "additionalProperties": false
                     },
                     {
@@ -3150,10 +2911,7 @@
                           "type": "object",
                           "properties": {
                             "xcode": {
-                              "type": [
-                                "string",
-                                "number"
-                              ]
+                              "type": ["string", "number"]
                             },
                             "resource_class": {
                               "type": "string"
@@ -3181,9 +2939,7 @@
                               "markdownDescription": "Names of the code signing bundles the job may install with the `install_signing_bundle` step"
                             }
                           },
-                          "required": [
-                            "xcode"
-                          ],
+                          "required": ["xcode"],
                           "additionalProperties": false
                         },
                         "resource_class": {
@@ -3234,10 +2990,7 @@
                                 "oneOf": [
                                   {
                                     "markdownDescription": "A map of environment variable names and values.",
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ]
+                                    "type": ["string", "null"]
                                   },
                                   {
                                     "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -3285,9 +3038,7 @@
                                         "type": "string"
                                       }
                                     },
-                                    "required": [
-                                      "oidc_role_arn"
-                                    ],
+                                    "required": ["oidc_role_arn"],
                                     "additionalProperties": false
                                   }
                                 ]
@@ -3323,10 +3074,7 @@
                                     "type": "string"
                                   }
                                 },
-                                "required": [
-                                  "username",
-                                  "password"
-                                ],
+                                "required": ["username", "password"],
                                 "additionalProperties": false
                               },
                               "prefer_same_region": {
@@ -3335,9 +3083,7 @@
                                 "markdownDescription": "Set this to `true` to pull this image from a registry mirror in the same region as the job where possible. If the pull fails, CircleCI falls back to the image's original registry"
                               }
                             },
-                            "required": [
-                              "image"
-                            ],
+                            "required": ["image"],
                             "additionalProperties": false
                           }
                         },
@@ -3427,10 +3173,7 @@
                           "oneOf": [
                             {
                               "markdownDescription": "A map of environment variable names and values.",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": ["string", "null"]
                             },
                             {
                               "markdownDescription": "An array of strings in the form KEY=VALUE",
@@ -3443,12 +3186,7 @@
                               "type": "object",
                               "markdownDescription": "The value should be a string, but we allow null, boolean and numbers too. Examples: `FOO: true` and `BAR: 2` `BAZ:`",
                               "additionalProperties": {
-                                "type": [
-                                  "string",
-                                  "boolean",
-                                  "number",
-                                  "null"
-                                ]
+                                "type": ["string", "boolean", "number", "null"]
                               }
                             }
                           ]
@@ -3514,9 +3252,7 @@
                               }
                             },
                             "additionalProperties": false,
-                            "required": [
-                              "type"
-                            ]
+                            "required": ["type"]
                           },
                           "minProperties": 1
                         }
@@ -3539,10 +3275,7 @@
       }
     },
     "commands": {
-      "type": [
-        "object",
-        "null"
-      ],
+      "type": ["object", "null"],
       "markdownDescription": "https://circleci.com/docs/configuration-reference#commands-requires-version-21\n\nA command definition defines a sequence of steps as a map to be executed in a job, enabling you to reuse a single command definition across multiple jobs.",
       "propertyNames": {
         "pattern": "^[a-z][a-z\\d_-]*$"
@@ -3603,9 +3336,7 @@
                     }
                   },
                   "additionalProperties": false,
-                  "required": [
-                    "type"
-                  ]
+                  "required": ["type"]
                 },
                 "minProperties": 1
               },
@@ -3618,9 +3349,7 @@
                 "markdownDescription": "A sequence of steps run inside the calling job of the command."
               }
             },
-            "required": [
-              "steps"
-            ],
+            "required": ["steps"],
             "additionalProperties": false
           },
           {
@@ -3648,9 +3377,7 @@
             "type": "object"
           }
         },
-        "required": [
-          "usage"
-        ],
+        "required": ["usage"],
         "additionalProperties": false
       }
     },
@@ -3666,10 +3393,7 @@
       }
     },
     "version": {
-      "enum": [
-        "2.1",
-        2.1
-      ],
+      "enum": ["2.1", 2.1],
       "markdownDescription": "The version field is intended to be used in order to issue warnings for deprecation or breaking changes."
     },
     "setup": {
@@ -3683,21 +3407,13 @@
       }
     },
     "parameters": {
-      "type": [
-        "object",
-        "null"
-      ],
+      "type": ["object", "null"],
       "additionalProperties": {
         "type": "object",
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "boolean",
-              "string",
-              "enum",
-              "integer"
-            ]
+            "enum": ["boolean", "string", "enum", "integer"]
           },
           "default": {
             "oneOf": [
@@ -3723,14 +3439,9 @@
           }
         },
         "additionalProperties": false,
-        "required": [
-          "default",
-          "type"
-        ]
+        "required": ["default", "type"]
       }
     }
   },
-  "required": [
-    "version"
-  ]
+  "required": ["version"]
 }

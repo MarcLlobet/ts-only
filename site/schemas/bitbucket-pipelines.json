@@ -6,10 +6,7 @@
     "agent_channel": {
       "default": "stable",
       "description": "Release channel of the agent installer image. A value set on an agent task overrides the value from the referenced agent definition. When neither the agent task nor its agent definition sets a channel, the stable channel applies.",
-      "enum": [
-        "beta",
-        "stable"
-      ],
+      "enum": ["beta", "stable"],
       "title": "Agent Channel",
       "type": "string"
     },
@@ -58,9 +55,7 @@
           "$ref": "#/definitions/agent_use_legacy_mcp"
         }
       },
-      "required": [
-        "prompt"
-      ],
+      "required": ["prompt"],
       "title": "Agent Definition",
       "type": "object"
     },
@@ -75,10 +70,7 @@
       "type": "object"
     },
     "agent_permissions_mode": {
-      "enum": [
-        "allow",
-        "deny"
-      ],
+      "enum": ["allow", "deny"],
       "title": "Permission Mode",
       "type": "string"
     },
@@ -126,11 +118,7 @@
     },
     "agent_provider": {
       "description": "Agent provider used to run the task.",
-      "enum": [
-        "rovodev",
-        "claude",
-        "codex"
-      ],
+      "enum": ["rovodev", "claude", "codex"],
       "title": "Agent Provider",
       "type": "string"
     },
@@ -181,9 +169,7 @@
           "$ref": "#/definitions/agent_use_legacy_mcp"
         }
       },
-      "required": [
-        "agent"
-      ],
+      "required": ["agent"],
       "title": "Agent Task",
       "type": "object"
     },
@@ -259,11 +245,7 @@
       "properties": {
         "capture-on": {
           "description": "The capture on field for the artifact.",
-          "enum": [
-            "success",
-            "failed",
-            "always"
-          ],
+          "enum": ["success", "failed", "always"],
           "title": "Artifact Capture On",
           "type": "string"
         },
@@ -294,19 +276,12 @@
         "type": {
           "default": "shared",
           "description": "The type of the artifact.",
-          "enum": [
-            "shared",
-            "scoped",
-            "test-reports"
-          ],
+          "enum": ["shared", "scoped", "test-reports"],
           "title": "Artifact Type",
           "type": "string"
         }
       },
-      "required": [
-        "name",
-        "paths"
-      ],
+      "required": ["name", "paths"],
       "title": "Artifact Upload object",
       "type": "object"
     },
@@ -334,9 +309,7 @@
               "type": "array"
             }
           },
-          "required": [
-            "files"
-          ],
+          "required": ["files"],
           "title": "Cache Key",
           "type": "object"
         },
@@ -344,9 +317,7 @@
           "$ref": "#/definitions/cache_path"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "Cache",
       "type": "object"
     },
@@ -368,9 +339,7 @@
               "type": "integer"
             },
             {
-              "enum": [
-                "full"
-              ],
+              "enum": ["full"],
               "type": "string"
             }
           ],
@@ -401,10 +370,7 @@
         "arch": {
           "default": "x86",
           "description": "Architecture type used to run the step.",
-          "enum": [
-            "x86",
-            "arm"
-          ],
+          "enum": ["x86", "arm"],
           "type": "string"
         },
         "atlassian-ip-ranges": {
@@ -419,10 +385,7 @@
         "platform": {
           "default": "linux",
           "description": "Platform type used to run the step.",
-          "enum": [
-            "linux",
-            "windows"
-          ],
+          "enum": ["linux", "windows"],
           "type": "string"
         },
         "version": {
@@ -504,23 +467,13 @@
           "type": "string"
         }
       },
-      "required": [
-        "key",
-        "value",
-        "scope"
-      ],
+      "required": ["key", "value", "scope"],
       "title": "Dynamic Pipeline Variable",
       "type": "object"
     },
     "dynamic_pipeline_variable_scope": {
       "description": "The scope at which the variable is defined:\n* `PIPELINE` - pipeline level.\n* `REPOSITORY` - repository level.\n* `WORKSPACE` - workspace level.\n* `STEP` - step level.\n* `DEPLOYMENT` - deployment environment level.\n",
-      "enum": [
-        "PIPELINE",
-        "REPOSITORY",
-        "WORKSPACE",
-        "STEP",
-        "DEPLOYMENT"
-      ],
+      "enum": ["PIPELINE", "REPOSITORY", "WORKSPACE", "STEP", "DEPLOYMENT"],
       "title": "Dynamic Pipeline Variable Scope",
       "type": "string"
     },
@@ -554,9 +507,7 @@
             },
             "trigger": {
               "description": "The final step always runs automatically. Manual trigger is not supported.",
-              "enum": [
-                "automatic"
-              ],
+              "enum": ["automatic"],
               "type": "string"
             }
           },
@@ -603,10 +554,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "access-key",
-                    "secret-key"
-                  ],
+                  "required": ["access-key", "secret-key"],
                   "type": "object"
                 },
                 {
@@ -617,17 +565,13 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "oidc-role"
-                  ],
+                  "required": ["oidc-role"],
                   "type": "object"
                 }
               ]
             }
           },
-          "required": [
-            "aws"
-          ],
+          "required": ["aws"],
           "type": "object"
         }
       ]
@@ -645,9 +589,7 @@
           "type": "integer"
         }
       },
-      "required": [
-        "name"
-      ],
+      "required": ["name"],
       "title": "Docker Image Configuration",
       "type": "object"
     },
@@ -669,10 +611,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "username",
-            "password"
-          ],
+          "required": ["username", "password"],
           "type": "object"
         }
       ]
@@ -717,9 +656,7 @@
           "$ref": "#/definitions/pipeline_variables"
         }
       },
-      "required": [
-        "import"
-      ],
+      "required": ["import"],
       "type": "object"
     },
     "import_pipeline": {
@@ -742,9 +679,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "import"
-      ],
+      "required": ["import"],
       "type": "object"
     },
     "import_source_pipeline": {
@@ -760,9 +695,7 @@
           "$ref": "#/definitions/pipeline_variables"
         }
       },
-      "required": [
-        "import"
-      ],
+      "required": ["import"],
       "type": "object"
     },
     "items": {
@@ -836,9 +769,7 @@
           "$ref": "#/definitions/parallel_steps"
         }
       },
-      "required": [
-        "steps"
-      ],
+      "required": ["steps"],
       "type": "object"
     },
     "parallel_item": {
@@ -864,10 +795,7 @@
       "example": {
         "pipe": "atlassian/test-pipe:2.2.0",
         "variables": {
-          "BAZ": [
-            "QUX",
-            "QUZ"
-          ],
+          "BAZ": ["QUX", "QUZ"],
           "FOO": "BAR"
         }
       },
@@ -897,9 +825,7 @@
           "type": "object"
         }
       },
-      "required": [
-        "pipe"
-      ],
+      "required": ["pipe"],
       "title": "Pipe",
       "type": "object"
     },
@@ -941,9 +867,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "name"
-        ],
+        "required": ["name"],
         "title": "Custom Pipeline Variable",
         "type": "object"
       },
@@ -1096,73 +1020,55 @@
             "deployment-completed": [
               {
                 "condition": "BITBUCKET_TRIGGER_DEPLOYMENT_STATUS == \"FAILED\"",
-                "pipelines": [
-                  "pipeline2"
-                ]
+                "pipelines": ["pipeline2"]
               }
             ],
             "pipeline-completed": [
               {
                 "condition": "BITBUCKET_TRIGGER_PIPELINE_STATUS == \"FAILED\"",
-                "pipelines": [
-                  "pipeline1"
-                ]
+                "pipelines": ["pipeline1"]
               }
             ],
             "pullrequest-created": [
               {
                 "condition": "glob(BITBUCKET_BRANCH, \"feature/*\")",
-                "pipelines": [
-                  "pipeline1"
-                ]
+                "pipelines": ["pipeline1"]
               }
             ],
             "pullrequest-fulfilled": [
               {
                 "condition": "glob(BITBUCKET_BRANCH, \"feature/*\")",
-                "pipelines": [
-                  "pipeline2"
-                ]
+                "pipelines": ["pipeline2"]
               }
             ],
             "pullrequest-push": [
               {
                 "condition": "BITBUCKET_PR_DESTINATION_BRANCH == \"main\"",
-                "pipelines": [
-                  "pipeline2"
-                ]
+                "pipelines": ["pipeline2"]
               }
             ],
             "pullrequest-rejected": [
               {
                 "condition": "glob(BITBUCKET_BRANCH, \"feature/*\")",
-                "pipelines": [
-                  "pipeline1"
-                ]
+                "pipelines": ["pipeline1"]
               }
             ],
             "pullrequest-reviewer-status-updated": [
               {
                 "condition": "glob(BITBUCKET_BRANCH, \"feature/*\")",
-                "pipelines": [
-                  "pipeline1"
-                ]
+                "pipelines": ["pipeline1"]
               }
             ],
             "pullrequest-updated": [
               {
                 "condition": "glob(BITBUCKET_BRANCH, \"feature/*\")",
-                "pipelines": [
-                  "pipeline2"
-                ]
+                "pipelines": ["pipeline2"]
               }
             ],
             "repository-push": [
               {
                 "condition": "BITBUCKET_BRANCH == \"main\"",
-                "pipelines": [
-                  "pipeline1"
-                ]
+                "pipelines": ["pipeline1"]
               }
             ]
           },
@@ -1192,25 +1098,17 @@
               "type": "integer"
             },
             "type": {
-              "enum": [
-                "http"
-              ],
+              "enum": ["http"],
               "title": "Remote Access Type",
               "type": "string"
             }
           },
-          "required": [
-            "name",
-            "port",
-            "type"
-          ],
+          "required": ["name", "port", "type"],
           "title": "Remote Access Configuration",
           "type": "object"
         }
       },
-      "required": [
-        "remote-access"
-      ],
+      "required": ["remote-access"],
       "title": "Remote Access",
       "type": "object"
     },
@@ -1226,10 +1124,7 @@
     },
     "runs_on_expanded": {
       "description": "Required labels of a runner to run the step.",
-      "example": [
-        "self.hosted",
-        "linux"
-      ],
+      "example": ["self.hosted", "linux"],
       "items": {
         "$ref": "#/definitions/runs_on_item"
       },
@@ -1301,9 +1196,7 @@
                   "$ref": "#/definitions/storage_gcp_auth"
                 }
               },
-              "required": [
-                "gcp"
-              ],
+              "required": ["gcp"],
               "type": "object"
             },
             {
@@ -1312,9 +1205,7 @@
                   "$ref": "#/definitions/storage_aws_auth"
                 }
               },
-              "required": [
-                "aws"
-              ],
+              "required": ["aws"],
               "type": "object"
             }
           ]
@@ -1349,9 +1240,7 @@
         },
         "type": {
           "description": "Specifies Docker service container (to run Docker-in-Docker).",
-          "enum": [
-            "docker"
-          ],
+          "enum": ["docker"],
           "type": "string"
         },
         "variables": {
@@ -1372,14 +1261,7 @@
     "size": {
       "default": "1x",
       "description": "The size of the step, sets the amount of resources allocated.",
-      "enum": [
-        "1x",
-        "2x",
-        "4x",
-        "8x",
-        "16x",
-        "32x"
-      ],
+      "enum": ["1x", "2x", "4x", "8x", "16x", "32x"],
       "title": "Step Size",
       "type": "string"
     },
@@ -1437,9 +1319,7 @@
           "title": "Stage Trigger"
         }
       },
-      "required": [
-        "steps"
-      ],
+      "required": ["steps"],
       "type": "object"
     },
     "stage_item": {
@@ -1614,10 +1494,7 @@
         "type": {
           "default": "shared",
           "description": "The type of the step.",
-          "enum": [
-            "inline",
-            "pipeline"
-          ],
+          "enum": ["inline", "pipeline"],
           "title": "Step Type",
           "type": "string"
         }
@@ -1638,15 +1515,10 @@
       "description": "Amazon web services self hosted storage",
       "oneOf": [
         {
-          "required": [
-            "access-key",
-            "secret-key"
-          ]
+          "required": ["access-key", "secret-key"]
         },
         {
-          "required": [
-            "oidc-role"
-          ]
+          "required": ["oidc-role"]
         }
       ],
       "properties": {
@@ -1671,10 +1543,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "bucket",
-        "region"
-      ],
+      "required": ["bucket", "region"],
       "title": "Custom aws self hosted storage",
       "type": "object"
     },
@@ -1690,19 +1559,13 @@
           "type": "string"
         }
       },
-      "required": [
-        "bucket",
-        "key-file"
-      ],
+      "required": ["bucket", "key-file"],
       "title": "Custom GCP self hosted storage",
       "type": "object"
     },
     "trigger": {
       "default": "automatic",
-      "enum": [
-        "automatic",
-        "manual"
-      ],
+      "enum": ["automatic", "manual"],
       "type": "string"
     },
     "trigger_configuration": {
@@ -1726,10 +1589,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "condition",
-        "pipelines"
-      ],
+      "required": ["condition", "pipelines"],
       "title": "Trigger Configuration",
       "type": "object"
     },
@@ -1765,9 +1625,7 @@
         },
         "type": {
           "description": "The type of trigger that started the pipeline.",
-          "enum": [
-            "parent_step"
-          ],
+          "enum": ["parent_step"],
           "title": "Pipeline Trigger",
           "type": "string"
         }
@@ -1805,9 +1663,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "name"
-            ],
+            "required": ["name"],
             "title": "Custom Pipeline Variable",
             "type": "object"
           },

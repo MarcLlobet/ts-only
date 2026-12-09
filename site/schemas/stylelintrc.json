@@ -104,11 +104,7 @@
         },
         {
           "type": "string",
-          "enum": [
-            "always",
-            "always-multi-line",
-            []
-          ]
+          "enum": ["always", "always-multi-line", []]
         },
         {
           "type": "array",
@@ -119,11 +115,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "always",
-                  "always-multi-line",
-                  {}
-                ]
+                "enum": ["always", "always-multi-line", {}]
               },
               {
                 "$ref": "#/definitions/coreRule"
@@ -140,11 +132,7 @@
         },
         {
           "type": "string",
-          "enum": [
-            "always",
-            "never",
-            []
-          ]
+          "enum": ["always", "never", []]
         },
         {
           "type": "array",
@@ -155,11 +143,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "always",
-                  "never",
-                  {}
-                ]
+                "enum": ["always", "never", {}]
               },
               {
                 "$ref": "#/definitions/coreRule"
@@ -189,10 +173,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  [],
-                  {}
-                ]
+                "enum": [[], {}]
               },
               {
                 "$ref": "#/definitions/simpleArrayStringRule"
@@ -248,10 +229,7 @@
         "severity": {
           "description": "Message status",
           "type": "string",
-          "enum": [
-            "warning",
-            "error"
-          ]
+          "enum": ["warning", "error"]
         },
         "url": {
           "type": "string",
@@ -280,9 +258,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "enum": [
-                  {}
-                ]
+                "enum": [{}]
               },
               {
                 "$ref": "#/definitions/coreRule"
@@ -299,11 +275,7 @@
         },
         {
           "type": "string",
-          "enum": [
-            "lower",
-            "upper",
-            []
-          ]
+          "enum": ["lower", "upper", []]
         },
         {
           "type": "array",
@@ -314,11 +286,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "lower",
-                  "upper",
-                  {}
-                ]
+                "enum": ["lower", "upper", {}]
               },
               {
                 "$ref": "#/definitions/coreRule"
@@ -335,12 +303,7 @@
         },
         {
           "type": "string",
-          "enum": [
-            "always",
-            "always-multi-line",
-            "never-multi-line",
-            []
-          ]
+          "enum": ["always", "always-multi-line", "never-multi-line", []]
         },
         {
           "type": "array",
@@ -351,12 +314,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "always",
-                  "always-multi-line",
-                  "never-multi-line",
-                  {}
-                ]
+                "enum": ["always", "always-multi-line", "never-multi-line", {}]
               },
               {
                 "$ref": "#/definitions/coreRule"
@@ -516,11 +474,7 @@
         },
         {
           "type": "string",
-          "enum": [
-            "single",
-            "double",
-            []
-          ]
+          "enum": ["single", "double", []]
         },
         {
           "type": "array",
@@ -531,11 +485,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "single",
-                  "double",
-                  {}
-                ]
+                "enum": ["single", "double", {}]
               },
               {
                 "$ref": "#/definitions/coreRule"
@@ -775,11 +725,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always",
-                "never",
-                []
-              ]
+              "enum": ["always", "never", []]
             },
             {
               "type": "array",
@@ -790,11 +736,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      "never",
-                      {}
-                    ]
+                    "enum": ["always", "never", {}]
                   },
                   {
                     "type": "object",
@@ -863,11 +805,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always",
-                "always-single-line",
-                []
-              ]
+              "enum": ["always", "always-single-line", []]
             },
             {
               "type": "array",
@@ -878,11 +816,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      "always-single-line",
-                      {}
-                    ]
+                    "enum": ["always", "always-single-line", {}]
                   },
                   {
                     "$ref": "#/definitions/coreRule"
@@ -901,10 +835,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -915,10 +846,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -950,10 +878,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always",
-                []
-              ]
+              "enum": ["always", []]
             },
             {
               "type": "array",
@@ -964,10 +889,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      {}
-                    ]
+                    "enum": ["always", {}]
                   },
                   {
                     "$ref": "#/definitions/coreRule"
@@ -999,11 +921,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always-multi-line",
-                "never",
-                []
-              ]
+              "enum": ["always-multi-line", "never", []]
             },
             {
               "type": "array",
@@ -1014,11 +932,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always-multi-line",
-                      "never",
-                      {}
-                    ]
+                    "enum": ["always-multi-line", "never", {}]
                   },
                   {
                     "$ref": "#/definitions/coreRule"
@@ -1134,11 +1048,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "short",
-                "long",
-                []
-              ]
+              "enum": ["short", "long", []]
             },
             {
               "type": "array",
@@ -1149,11 +1059,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "short",
-                      "long",
-                      {}
-                    ]
+                    "enum": ["short", "long", {}]
                   },
                   {
                     "$ref": "#/definitions/coreRule"
@@ -1171,11 +1077,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always-where-possible",
-                "never",
-                []
-              ]
+              "enum": ["always-where-possible", "never", []]
             },
             {
               "type": "array",
@@ -1186,11 +1088,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always-where-possible",
-                      "never",
-                      {}
-                    ]
+                    "enum": ["always-where-possible", "never", {}]
                   },
                   {
                     "type": "object",
@@ -1231,11 +1129,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always",
-                "never",
-                []
-              ]
+              "enum": ["always", "never", []]
             },
             {
               "type": "array",
@@ -1246,11 +1140,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      "never",
-                      {}
-                    ]
+                    "enum": ["always", "never", {}]
                   },
                   {
                     "type": "object",
@@ -1267,9 +1157,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "first-nested"
-                          ]
+                          "enum": ["first-nested"]
                         }
                       },
                       "ignore": {
@@ -1385,11 +1273,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always",
-                "never",
-                []
-              ]
+              "enum": ["always", "never", []]
             },
             {
               "type": "array",
@@ -1400,11 +1284,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      "never",
-                      {}
-                    ]
+                    "enum": ["always", "never", {}]
                   },
                   {
                     "type": "object",
@@ -1544,12 +1424,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always",
-                "never",
-                "always-single-line",
-                []
-              ]
+              "enum": ["always", "never", "always-single-line", []]
             },
             {
               "type": "array",
@@ -1560,12 +1435,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      "never",
-                      "always-single-line",
-                      {}
-                    ]
+                    "enum": ["always", "never", "always-single-line", {}]
                   },
                   {
                     "$ref": "#/definitions/coreRule"
@@ -1589,11 +1459,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always",
-                "never",
-                []
-              ]
+              "enum": ["always", "never", []]
             },
             {
               "type": "array",
@@ -1604,11 +1470,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always",
-                      "never",
-                      {}
-                    ]
+                    "enum": ["always", "never", {}]
                   },
                   {
                     "type": "object",
@@ -1829,10 +1691,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -1843,10 +1702,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -1892,10 +1748,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -1906,10 +1759,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -1941,10 +1791,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "alphabetical",
-                []
-              ]
+              "enum": ["alphabetical", []]
             },
             {
               "type": "array",
@@ -1954,11 +1801,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "alphabetical",
-                      [],
-                      {}
-                    ]
+                    "enum": ["alphabetical", [], {}]
                   },
                   {
                     "type": "string"
@@ -1974,12 +1817,8 @@
                       }
                     ],
                     "dependencies": {
-                      "order": [
-                        "properties"
-                      ],
-                      "properties": [
-                        "order"
-                      ]
+                      "order": ["properties"],
+                      "properties": ["order"]
                     },
                     "properties": {
                       "unspecified": {
@@ -1994,10 +1833,7 @@
                       },
                       "order": {
                         "type": "string",
-                        "enum": [
-                          "strict",
-                          "flexible"
-                        ]
+                        "enum": ["strict", "flexible"]
                       },
                       "properties": {
                         "$ref": "#/definitions/simpleArrayStringRule"
@@ -2090,11 +1926,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "numeric",
-                "named-where-possible",
-                []
-              ]
+              "enum": ["numeric", "named-where-possible", []]
             },
             {
               "type": "array",
@@ -2105,11 +1937,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "numeric",
-                      "named-where-possible",
-                      {}
-                    ]
+                    "enum": ["numeric", "named-where-possible", {}]
                   },
                   {
                     "type": "object",
@@ -2125,9 +1953,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "relative"
-                          ]
+                          "enum": ["relative"]
                         }
                       }
                     }
@@ -2187,11 +2013,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "lower",
-                "upper",
-                []
-              ]
+              "enum": ["lower", "upper", []]
             },
             {
               "type": "array",
@@ -2202,11 +2024,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "lower",
-                      "upper",
-                      {}
-                    ]
+                    "enum": ["lower", "upper", {}]
                   },
                   {
                     "type": "object",
@@ -2282,10 +2100,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "tab",
-                []
-              ]
+              "enum": ["tab", []]
             },
             {
               "type": "array",
@@ -2307,10 +2122,7 @@
                   },
                   {
                     "type": "string",
-                    "enum": [
-                      "tab",
-                      {}
-                    ]
+                    "enum": ["tab", {}]
                   },
                   {
                     "type": "object",
@@ -2323,10 +2135,7 @@
                       "indentInsideParens": {
                         "description": "If `true`, the closing brace of a block (rule or at-rule) will be expected at the same indentation level as the block's inner nodes",
                         "type": "string",
-                        "enum": [
-                          "twice",
-                          "once-at-root-twice-in-block"
-                        ]
+                        "enum": ["twice", "once-at-root-twice-in-block"]
                       },
                       "except": {
                         "description": "Do not indent for these things",
@@ -2335,11 +2144,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "block",
-                            "param",
-                            "value"
-                          ]
+                          "enum": ["block", "param", "value"]
                         }
                       },
                       "ignore": {
@@ -2349,11 +2154,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "inside-parens",
-                            "param",
-                            "value"
-                          ]
+                          "enum": ["inside-parens", "param", "value"]
                         }
                       }
                     }
@@ -2408,10 +2209,7 @@
                         "anyOf": [
                           {
                             "type": "string",
-                            "enum": [
-                              "non-comments",
-                              "comments"
-                            ]
+                            "enum": ["non-comments", "comments"]
                           },
                           {
                             "type": "array",
@@ -2419,10 +2217,7 @@
                             "minItems": 1,
                             "items": {
                               "type": "string",
-                              "enum": [
-                                "non-comments",
-                                "comments"
-                              ]
+                              "enum": ["non-comments", "comments"]
                             }
                           }
                         ]
@@ -2497,10 +2292,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -2511,10 +2303,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -2558,10 +2347,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -2572,10 +2358,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -2591,9 +2374,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "empty-lines"
-                          ]
+                          "enum": ["empty-lines"]
                         }
                       }
                     }
@@ -2617,10 +2398,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -2631,10 +2409,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -2695,10 +2470,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -2709,10 +2481,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -2764,10 +2533,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "enum": [
-                    "percentage",
-                    "number"
-                  ]
+                  "enum": ["percentage", "number"]
                 },
                 {
                   "type": "null"
@@ -2783,10 +2549,7 @@
                       "oneOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "percentage",
-                            "number"
-                          ]
+                          "enum": ["percentage", "number"]
                         },
                         {
                           "type": "null"
@@ -2803,10 +2566,7 @@
                       "oneOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "percentage",
-                            "number"
-                          ]
+                          "enum": ["percentage", "number"]
                         },
                         {
                           "type": "null"
@@ -2855,10 +2615,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -2869,10 +2626,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -3064,10 +2818,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "enum": [
-                    "prefix",
-                    "context"
-                  ]
+                  "enum": ["prefix", "context"]
                 },
                 {
                   "type": "null"
@@ -3083,10 +2834,7 @@
                       "oneOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "prefix",
-                            "context"
-                          ]
+                          "enum": ["prefix", "context"]
                         },
                         {
                           "type": "null"
@@ -3103,10 +2851,7 @@
                       "oneOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "prefix",
-                            "context"
-                          ]
+                          "enum": ["prefix", "context"]
                         },
                         {
                           "type": "null"
@@ -3265,10 +3010,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -3279,10 +3021,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -3376,9 +3115,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "first-nested"
-                          ]
+                          "enum": ["first-nested"]
                         }
                       },
                       "ignore": {
@@ -3388,9 +3125,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "after-comment"
-                          ]
+                          "enum": ["after-comment"]
                         }
                       }
                     }
@@ -3448,9 +3183,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "after-single-line-comment"
-                          ]
+                          "enum": ["after-single-line-comment"]
                         }
                       },
                       "ignore": {
@@ -3460,9 +3193,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "after-comment"
-                          ]
+                          "enum": ["after-comment"]
                         }
                       }
                     }
@@ -3655,10 +3386,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -3669,10 +3397,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -3688,11 +3413,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "attribute",
-                            "class",
-                            "id"
-                          ]
+                          "enum": ["attribute", "class", "id"]
                         }
                       }
                     }
@@ -3710,10 +3431,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -3724,10 +3442,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -3743,10 +3458,7 @@
                         "minItems": 1,
                         "items": {
                           "type": "string",
-                          "enum": [
-                            "compounded",
-                            "descendant"
-                          ]
+                          "enum": ["compounded", "descendant"]
                         }
                       },
                       "ignoreTypes": {
@@ -3780,10 +3492,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -3794,10 +3503,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -3843,10 +3549,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -3857,10 +3560,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -3896,10 +3596,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -3910,10 +3607,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -3999,11 +3693,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "always-before",
-                "always-after",
-                []
-              ]
+              "enum": ["always-before", "always-after", []]
             },
             {
               "type": "array",
@@ -4014,11 +3704,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "always-before",
-                      "always-after",
-                      {}
-                    ]
+                    "enum": ["always-before", "always-after", {}]
                   },
                   {
                     "$ref": "#/definitions/coreRule"
@@ -4059,10 +3745,7 @@
             },
             {
               "type": "boolean",
-              "enum": [
-                true,
-                []
-              ]
+              "enum": [true, []]
             },
             {
               "type": "array",
@@ -4073,10 +3756,7 @@
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "enum": [
-                      true,
-                      {}
-                    ]
+                    "enum": [true, {}]
                   },
                   {
                     "type": "object",
@@ -4113,11 +3793,7 @@
             },
             {
               "type": "string",
-              "enum": [
-                "lower",
-                "upper",
-                []
-              ]
+              "enum": ["lower", "upper", []]
             },
             {
               "type": "array",
@@ -4128,11 +3804,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "enum": [
-                      "lower",
-                      "upper",
-                      {}
-                    ]
+                    "enum": ["lower", "upper", {}]
                   },
                   {
                     "type": "object",
@@ -4211,9 +3883,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "files"
-          ]
+          "required": ["files"]
         }
       ]
     },
@@ -4313,10 +3983,7 @@
               "$ref": "#/definitions/directionality"
             }
           },
-          "required": [
-            "block",
-            "inline"
-          ]
+          "required": ["block", "inline"]
         }
       }
     }
@@ -4417,10 +4084,7 @@
     "defaultSeverity": {
       "description": "The default severity level for all rules that do not have a severity specified in their secondary options",
       "type": "string",
-      "enum": [
-        "warning",
-        "error"
-      ]
+      "enum": ["warning", "error"]
     },
     "reportDescriptionlessDisables": {
       "$ref": "#/definitions/booleanRule",
@@ -4459,14 +4123,7 @@
       "anyOf": [
         {
           "type": "string",
-          "enum": [
-            "compact",
-            "json",
-            "string",
-            "tap",
-            "unix",
-            "verbose"
-          ]
+          "enum": ["compact", "json", "string", "tap", "unix", "verbose"]
         },
         {
           "type": "string"

@@ -353,10 +353,7 @@
           "type": "boolean"
         },
         {
-          "enum": [
-            "blind",
-            "consistent"
-          ]
+          "enum": ["blind", "consistent"]
         }
       ]
     },
@@ -457,11 +454,7 @@
       "description": "ignore code blocks matching these regular expressions"
     },
     "mode": {
-      "enum": [
-        "mild",
-        "strict",
-        "weak"
-      ],
+      "enum": ["mild", "strict", "weak"],
       "default": "mild",
       "description": "mode of detection quality; see https://github.com/kucherenko/jscpd/blob/master/packages/jscpd/README.md#mode"
     },
@@ -490,10 +483,7 @@
     "store": {
       "anyOf": [
         {
-          "enum": [
-            "leveldb",
-            "redis"
-          ]
+          "enum": ["leveldb", "redis"]
         },
         {
           "type": "string",
@@ -507,9 +497,7 @@
       "items": {
         "$ref": "#/definitions/reporter"
       },
-      "default": [
-        "console"
-      ],
+      "default": ["console"],
       "description": "a list of reporters to use to output information about duplication; built-ins include console, consoleFull/console-full, json, xml, csv, html, markdown, badge, sarif, ai, xcode, threshold, and silent; third-party reporters are also supported"
     },
     "blame": {
@@ -584,10 +572,7 @@
               "description": "badge color (name or RGB code without #, default: green if beneath threshold, red if above threshold, grey if threshold not set); see https://github.com/badgen/badgen/blob/master/src/color-presets.ts"
             },
             "style": {
-              "enum": [
-                "flat",
-                "classic"
-              ],
+              "enum": ["flat", "classic"],
               "default": "classic",
               "description": "badge look: flat or classic"
             },
@@ -785,14 +770,7 @@
     "kind": {
       "type": "array",
       "items": {
-        "enum": [
-          "ast",
-          "exact",
-          "gap",
-          "renamed",
-          "semantic",
-          "similar"
-        ]
+        "enum": ["ast", "exact", "gap", "renamed", "semantic", "similar"]
       },
       "description": "report only clones of these kinds (default: all); see https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#filtering-by-kind-with---kind"
     },
@@ -848,12 +826,7 @@
       "description": "number of entries in each summary top list"
     },
     "summaryBy": {
-      "enum": [
-        "complexity",
-        "lines",
-        "size",
-        "tokens"
-      ],
+      "enum": ["complexity", "lines", "size", "tokens"],
       "default": "tokens",
       "description": "summary sort metric"
     },

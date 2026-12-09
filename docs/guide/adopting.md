@@ -56,10 +56,10 @@ Keep those lines, and add a comment saying why.
 
 Many tools can read a TypeScript config, but only with some help. When ts-only finds a config file it adds a hint, because this is where most migrations stall:
 
-| File | What the tool needs |
-| --- | --- |
-| `eslint.config.js` | ESLint loads `eslint.config.ts` or `.mts` through [jiti](https://github.com/unjs/jiti). Install it as a development dependency. |
-| Scripts you run with `node` | Node 22.18 or later runs `.ts` and `.mts` files directly. |
-| `vite.config.js`, `vitest.config.js` | Both read `.ts` and `.mts` configs without extra setup. |
+| File                                 | What the tool needs                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `eslint.config.js`                   | ESLint loads `eslint.config.ts` or `.mts` through [jiti](https://github.com/unjs/jiti). Install it as a development dependency. |
+| Scripts you run with `node`          | Node 22.18 or later runs `.ts` and `.mts` files directly.                                                                       |
+| `vite.config.js`, `vitest.config.js` | Both read `.ts` and `.mts` configs without extra setup.                                                                         |
 
 If a tool can't load a TypeScript config yet, leave its file in `.tsonlyignore` until it can.

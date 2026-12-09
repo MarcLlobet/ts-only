@@ -52,9 +52,7 @@
         },
         "timeout": {
           "type": "string",
-          "examples": [
-            "15s"
-          ]
+          "examples": ["15s"]
         },
         "skip": {
           "oneOf": [
@@ -149,9 +147,7 @@
       },
       "additionalProperties": false,
       "type": "object",
-      "required": [
-        "run"
-      ]
+      "required": ["run"]
     },
     "Group": {
       "properties": {
@@ -173,9 +169,7 @@
       },
       "additionalProperties": false,
       "type": "object",
-      "required": [
-        "jobs"
-      ]
+      "required": ["jobs"]
     },
     "Hook": {
       "properties": {
@@ -190,16 +184,7 @@
         },
         "fail_on_changes": {
           "type": "string",
-          "enum": [
-            "true",
-            "1",
-            "0",
-            "false",
-            "never",
-            "always",
-            "ci",
-            "non-ci"
-          ]
+          "enum": ["true", "1", "0", "false", "never", "always", "ci", "non-ci"]
         },
         "fail_on_changes_diff": {
           "type": "boolean"
@@ -270,21 +255,15 @@
     "Job": {
       "oneOf": [
         {
-          "required": [
-            "run"
-          ],
+          "required": ["run"],
           "title": "Run a command"
         },
         {
-          "required": [
-            "script"
-          ],
+          "required": ["script"],
           "title": "Run a script"
         },
         {
-          "required": [
-            "group"
-          ],
+          "required": ["group"],
           "title": "Run a group"
         }
       ],
@@ -315,9 +294,7 @@
         },
         "timeout": {
           "type": "string",
-          "examples": [
-            "15s"
-          ]
+          "examples": ["15s"]
         },
         "glob": {
           "oneOf": [
@@ -422,9 +399,7 @@
           },
           "type": "array",
           "description": "An optional array of config paths from remote's root",
-          "default": [
-            "lefthook.yml"
-          ]
+          "default": ["lefthook.yml"]
         },
         "refetch": {
           "type": "boolean",
@@ -433,9 +408,7 @@
         "refetch_frequency": {
           "type": "string",
           "description": "Provide a frequency for the remotes refetches",
-          "examples": [
-            "24h"
-          ]
+          "examples": ["24h"]
         }
       },
       "additionalProperties": false,
@@ -496,9 +469,7 @@
         },
         "timeout": {
           "type": "string",
-          "examples": [
-            "15s"
-          ]
+          "examples": ["15s"]
         },
         "interactive": {
           "type": "boolean"
@@ -516,9 +487,7 @@
     "SetupInstruction": {
       "oneOf": [
         {
-          "required": [
-            "run"
-          ],
+          "required": ["run"],
           "title": "Run a command"
         }
       ],
@@ -605,10 +574,7 @@
     },
     "glob_matcher": {
       "type": "string",
-      "enum": [
-        "gobwas",
-        "doublestar"
-      ],
+      "enum": ["gobwas", "doublestar"],
       "description": "Choose the glob matching engine: 'gobwas' (default) or 'doublestar' (standard ** behavior)",
       "default": "gobwas"
     },
@@ -731,16 +697,7 @@
       },
       "fail_on_changes": {
         "type": "string",
-        "enum": [
-          "true",
-          "1",
-          "0",
-          "false",
-          "never",
-          "always",
-          "ci",
-          "non-ci"
-        ]
+        "enum": ["true", "1", "0", "false", "never", "always", "ci", "non-ci"]
       },
       "fail_on_changes_diff": {
         "type": "boolean"

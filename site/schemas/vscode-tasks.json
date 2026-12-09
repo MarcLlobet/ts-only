@@ -79,11 +79,7 @@
         },
         "type": {
           "description": "The type of a custom task. Tasks of type \"shell\" are executed\ninside a shell (e.g. bash, cmd, powershell, ...)",
-          "enum": [
-            "process",
-            "shell",
-            "npm"
-          ],
+          "enum": ["process", "shell", "npm"],
           "type": "string"
         }
       },
@@ -143,20 +139,12 @@
         },
         "panel": {
           "description": "Controls if the task panel is used for this task only (dedicated),\nshared between tasks (shared) or if a new panel is created on\nevery task execution (new). Defaults to `shared`.",
-          "enum": [
-            "dedicated",
-            "new",
-            "shared"
-          ],
+          "enum": ["dedicated", "new", "shared"],
           "type": "string"
         },
         "reveal": {
           "description": "Controls whether the task output is reveal in the user interface.\nDefaults to `always`.",
-          "enum": [
-            "always",
-            "never",
-            "silent"
-          ],
+          "enum": ["always", "never", "silent"],
           "type": "string"
         },
         "showReuseMessage": {
@@ -243,10 +231,7 @@
         },
         "kind": {
           "description": "Whether the pattern matches a problem for the whole file or for a location\ninside a file.\n\nDefaults to \"location\".",
-          "enum": [
-            "file",
-            "location"
-          ],
+          "enum": ["file", "location"],
           "type": "string"
         },
         "line": {
@@ -312,20 +297,14 @@
                   "type": "boolean"
                 },
                 "kind": {
-                  "enum": [
-                    "build",
-                    "test"
-                  ],
+                  "enum": ["build", "test"],
                   "type": "string"
                 }
               },
               "type": "object"
             },
             {
-              "enum": [
-                "build",
-                "test"
-              ],
+              "enum": ["build", "test"],
               "type": "string"
             }
           ],
@@ -373,11 +352,7 @@
         },
         "type": {
           "description": "The type of a custom task. Tasks of type \"shell\" are executed\ninside a shell (e.g. bash, cmd, powershell, ...)",
-          "enum": [
-            "process",
-            "shell",
-            "npm"
-          ],
+          "enum": ["process", "shell", "npm"],
           "type": "string"
         }
       },
@@ -449,18 +424,12 @@
     },
     "type": {
       "description": "The type of a custom task. Tasks of type \"shell\" are executed\ninside a shell (e.g. bash, cmd, powershell, ...)",
-      "enum": [
-        "process",
-        "shell",
-        "npm"
-      ],
+      "enum": ["process", "shell", "npm"],
       "type": "string"
     },
     "version": {
       "description": "The configuration's version number",
-      "enum": [
-        "2.0.0"
-      ],
+      "enum": ["2.0.0"],
       "type": "string"
     },
     "windows": {
