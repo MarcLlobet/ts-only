@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 import process from "node:process";
-import { countLabel, findJavaScript, init } from "./ts-only.ts";
+import {
+  countLabel,
+  findJavaScript,
+  findUnusedIgnoreLines,
+  init,
+} from "./ts-only.ts";
 import { report } from "./report.ts";
 
 const initCommand = (): void => {
@@ -11,7 +16,10 @@ const initCommand = (): void => {
 };
 
 const checkCommand = (paths: string[]): void => {
-  const { ok, lines } = report(findJavaScript(paths));
+  const { ok, lines } = report(
+    findJavaScript(paths),
+    findUnusedIgnoreLines(paths),
+  );
   lines.forEach((line) => (ok ? console.info(line) : console.error(line)));
   if (!ok) process.exitCode = 1;
 };

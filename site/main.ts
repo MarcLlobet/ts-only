@@ -5,7 +5,8 @@ import {
   addFile,
   annotations,
   ignoreFile,
-  ignoreFileLines,
+  removeIgnoreLine,
+  unusedLines,
   initialRepo,
   parseName,
   removeFile,
@@ -111,13 +112,8 @@ const renderPullRequest = (repo: Repo): void => {
     : node(
         "ul",
         "annotations",
-        ...failures.map(({ file, message }) =>
-          node(
-            "li",
-            "",
-            node("code", "", `JavaScript file · ${file}`),
-            message,
-          ),
+        ...failures.map(({ title, file, message }) =>
+          node("li", "", node("code", "", `${title} · ${file}`), message),
         ),
       );
   const gate = node(
@@ -129,9 +125,24 @@ const renderPullRequest = (repo: Repo): void => {
 };
 
 const renderIgnoreFile = (repo: Repo): void => {
-  const lines = ignoreFileLines(repo);
-  query<HTMLElement>("#ignore-box").hidden = lines.length === 0;
-  query("#ignore-file").textContent = lines.join("\n");
+  const unused = new Set(unusedLines(repo).map(({ pattern }) => pattern));
+  query<HTMLElement>("#ignore-box").hidden = repo.ignored.length === 0;
+  query("#ignore-lines").replaceChildren(
+    ...repo.ignored.map((file) => {
+      const pattern = `/${file}`;
+      return node(
+        "li",
+        unused.has(pattern) ? "unused" : "",
+        node("code", "", pattern),
+        button(
+          "Delete line",
+          "",
+          () => update(removeIgnoreLine(state.repo, file)),
+          `Delete the line ${pattern} from .tsonlyignore`,
+        ),
+      );
+    }),
+  );
 };
 
 const render = (): void => {

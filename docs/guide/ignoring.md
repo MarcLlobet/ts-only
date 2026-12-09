@@ -36,6 +36,21 @@ Start a pattern with `/` to anchor a single name to the folder of the `.tsonlyig
 
 You can put a `.tsonlyignore` in any folder, and its patterns apply to that folder and below. That is handy in a [monorepo](/guide/monorepos), where each package decides about its own exceptions.
 
+## Lines that match nothing
+
+A line that doesn't match any JavaScript file is a mistake waiting to happen: the file was converted, renamed or deleted, and the exception stayed. ts-only reports it as an error, and tells you which line to delete:
+
+```text
+🚨 1 unused line in .tsonlyignore:
+  .tsonlyignore:3: /src/legacy.js matches no JavaScript file. Delete the line.
+```
+
+This keeps the file honest: after [`--init`](/guide/adopting), the lines left are exactly the JavaScript that remains.
+
+- A line counts as unused when it ignores no tracked JavaScript file. A folder that now holds only TypeScript is unused too.
+- Comments, blank lines and `!` lines are not checked.
+- If you check only some folders, ts-only only looks at the `.tsonlyignore` files inside them.
+
 ## What it does not do
 
 - It only affects ts-only. It doesn't change what git tracks or what your other tools see.

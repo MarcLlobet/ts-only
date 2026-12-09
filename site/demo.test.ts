@@ -14,8 +14,10 @@ import {
   javaScriptFiles,
   parseName,
   removeFile,
+  removeIgnoreLine,
   renameToTypeScript,
   run,
+  type Repo,
 } from "./demo.ts";
 
 // A git hook exports GIT_DIR and friends, which would point the repo below at the real one.
@@ -39,6 +41,22 @@ test("removing, renaming or ignoring the file makes the check pass", () => {
   const renamed = renameToTypeScript(initialRepo, file);
   assert.equal(run(renamed).ok, true);
   assert.ok(renamed.files.includes("src/legacy.ts"));
+});
+
+test("converting a file you ignored leaves an unused line, until you delete it", () => {
+  const ignored = ignoreFile(initialRepo, "src/legacy.js");
+  const converted = renameToTypeScript(ignored, "src/legacy.js");
+  const { ok, lines } = run(converted);
+  assert.equal(ok, false);
+  assert.deepEqual(lines, [
+    "🚨 1 unused line in .tsonlyignore:",
+    "  .tsonlyignore:1: /src/legacy.js matches no JavaScript file. Delete the line.",
+  ]);
+  assert.deepEqual(
+    annotations(converted).map(({ title, file }) => [title, file]),
+    [["Unused ignore line", ".tsonlyignore:1"]],
+  );
+  assert.equal(run(removeIgnoreLine(converted, "src/legacy.js")).ok, true);
 });
 
 test("adding a file breaks it again, and config files get their hint", () => {
@@ -69,21 +87,37 @@ test("the ignore file lists anchored paths", () => {
   ]);
 });
 
-test("the demo says exactly what the real CLI says", () => {
+const sayWhatTheCliSays = (repo: Repo): string => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ts-only-demo-"));
-  const repo = addFile(initialRepo, "eslint.config.mjs");
   repo.files.forEach((file) => {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), "");
   });
+  if (repo.ignored.length) {
+    fs.writeFileSync(
+      path.join(dir, ".tsonlyignore"),
+      [...ignoreFileLines(repo), ""].join("\n"),
+    );
+  }
   execFileSync("git", ["init", "-q"], { cwd: dir });
   execFileSync("git", ["add", "-A"], { cwd: dir });
 
   const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
-  const real = spawnSync("node", [cli], {
+  const { stdout, stderr } = spawnSync("node", [cli], {
     cwd: dir,
     encoding: "utf8",
   });
+  return (stderr || stdout).trimEnd();
+};
 
-  assert.equal(real.stderr.trimEnd(), run(repo).lines.join("\n"));
+test("the demo says exactly what the real CLI says", () => {
+  const withConfig = addFile(initialRepo, "eslint.config.mjs");
+  const ignoredThenConverted = renameToTypeScript(
+    ignoreFile(withConfig, "src/legacy.js"),
+    "src/legacy.js",
+  );
+  const clean = removeFile(initialRepo, "src/legacy.js");
+  [withConfig, ignoredThenConverted, clean].forEach((repo) =>
+    assert.equal(sayWhatTheCliSays(repo), run(repo).lines.join("\n")),
+  );
 });

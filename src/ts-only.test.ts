@@ -5,7 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { findJavaScript, init, suggestion } from "./ts-only.ts";
+import {
+  findJavaScript,
+  findUnusedIgnoreLines,
+  init,
+  suggestion,
+} from "./ts-only.ts";
+import { report } from "./report.ts";
 
 // A git hook exports GIT_DIR, GIT_INDEX_FILE and friends, which would make the
 // throwaway repos below point at the repository being committed to.
@@ -126,6 +132,7 @@ test("the Action annotates each file and writes the outputs", () => {
     fs.readFileSync(output, "utf8"),
     `count=1
 files=["src/c.jsx"]
+unused=0
 `,
   );
 });
@@ -196,4 +203,120 @@ test("explains what a config file needs", () => {
     suggestion("scripts/check.mjs"),
     /^Rename it to check\.mts, or add it to \.tsonlyignore if it has to stay JavaScript\.$/,
   );
+});
+
+const withIgnore = () =>
+  repo({
+    ".tsonlyignore": `# Kept on purpose
+/a.js
+/gone.js
+legacy/
+!legacy/keep.js
+/c.ts
+pkg/x.js   
+`,
+    "a.js": "",
+    "c.ts": "",
+    "legacy/x.js": "",
+    "legacy/keep.js": "",
+    "pkg/x.js": "",
+    "pkg/y.js": "",
+    "src/.tsonlyignore": `old/
+/missing.js
+`,
+    "src/old/d.js": "",
+  });
+
+test("reports the lines of a .tsonlyignore that match no JavaScript file", () => {
+  const unused = inRepo(withIgnore(), () => findUnusedIgnoreLines());
+  assert.deepEqual(unused, [
+    { file: ".tsonlyignore", line: 3, pattern: "/gone.js" },
+    { file: ".tsonlyignore", line: 6, pattern: "/c.ts" },
+    { file: "src/.tsonlyignore", line: 2, pattern: "/missing.js" },
+  ]);
+});
+
+test("a folder that now holds only TypeScript is unused too", () => {
+  const dir = repo({
+    ".tsonlyignore": "legacy/\n",
+    "legacy/x.ts": "",
+  });
+  assert.deepEqual(
+    inRepo(dir, () => findUnusedIgnoreLines()).map(({ pattern }) => pattern),
+    ["legacy/"],
+  );
+});
+
+test("only looks at the .tsonlyignore files inside the paths it is given", () => {
+  const dir = withIgnore();
+  assert.deepEqual(
+    inRepo(dir, () => findUnusedIgnoreLines("src")).map(({ file }) => file),
+    ["src/.tsonlyignore"],
+  );
+  assert.deepEqual(
+    inRepo(dir, () => findUnusedIgnoreLines("pkg")),
+    [],
+  );
+});
+
+test("the report lists JavaScript files and unused lines together", () => {
+  const { ok, lines } = report(
+    ["a.js"],
+    [{ file: ".tsonlyignore", line: 3, pattern: "/gone.js" }],
+  );
+  assert.equal(ok, false);
+  assert.deepEqual(lines, [
+    "🚨 1 JavaScript file found:",
+    `  a.js: ${suggestion("a.js")}`,
+    "🚨 1 unused line in .tsonlyignore:",
+    "  .tsonlyignore:3: /gone.js matches no JavaScript file. Delete the line.",
+  ]);
+});
+
+test("the CLI fails on an unused line, and passes once it is deleted", () => {
+  const dir = repo({
+    ".tsonlyignore": `/legacy.js
+/converted.js
+`,
+    "legacy.js": "",
+    "converted.ts": "",
+  });
+  const failing = run("./cli.ts", [], dir);
+  assert.equal(failing.status, 1);
+  assert.match(failing.stderr, /1 unused line in \.tsonlyignore/);
+  assert.match(
+    failing.stderr,
+    /\.tsonlyignore:2: \/converted\.js matches no JavaScript file\. Delete the line\./,
+  );
+
+  fs.writeFileSync(path.join(dir, ".tsonlyignore"), "/legacy.js\n");
+  assert.equal(run("./cli.ts", [], dir).status, 0);
+});
+
+test("--init writes lines that are all in use", () => {
+  const dir = repo({ "a.js": "", "src/b.mjs": "" });
+  assert.equal(run("./cli.ts", ["--init"], dir).status, 0);
+  assert.equal(run("./cli.ts", [], dir).status, 0);
+  fs.rmSync(path.join(dir, "a.js"));
+  execFileSync("git", ["add", "-A"], { cwd: dir });
+  const afterDelete = run("./cli.ts", [], dir);
+  assert.equal(afterDelete.status, 1);
+  assert.match(afterDelete.stderr, /\/a\.js matches no JavaScript file/);
+});
+
+test("the Action annotates the unused line and counts it", () => {
+  const dir = repo({
+    ".tsonlyignore": `/a.js
+/gone.js
+`,
+    "a.js": "",
+  });
+  const output = path.join(dir, ".output");
+  const result = run("./action.ts", [], dir, { GITHUB_OUTPUT: output });
+  assert.equal(result.status, 1);
+  assert.match(
+    result.stdout,
+    /^::error file=\.tsonlyignore,line=2,title=Unused ignore line::\/gone\.js matches no JavaScript file\. Delete the line\.$/m,
+  );
+  assert.match(fs.readFileSync(output, "utf8"), /^unused=1$/m);
 });

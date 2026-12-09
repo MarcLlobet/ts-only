@@ -244,14 +244,45 @@ h3 {
   color: var(--muted);
 }
 
-.ignore pre {
+.ignore-lines {
+  list-style: none;
   margin: 0;
-  padding: 0.6rem 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ignore-lines li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
   border-radius: 8px;
   background: var(--term-bg);
   color: var(--term-text);
-  font-size: 0.85rem;
-  overflow-x: auto;
+  font: 0.85rem var(--mono);
+}
+
+.ignore-lines li.unused {
+  outline: 2px solid var(--bad);
+}
+
+.ignore-lines button {
+  min-height: 1.9rem;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: #161b22;
+  color: #e6edf3;
+  font: 0.75rem var(--sans);
+  cursor: pointer;
+}
+
+.ignore-lines li.unused button {
+  border-color: var(--term-ok);
+  color: var(--term-ok);
+  font-weight: 600;
 }
 
 .link {

@@ -41,6 +41,12 @@ A path you passed doesn't exist. Check the spelling, and where you run the comma
 
 `--init` only creates the first file, so it never overwrites yours. To keep a new file as JavaScript, add its path to the existing one. To start over, delete it and run `npx ts-only --init` again.
 
+## unused line in .tsonlyignore
+
+A line of a `.tsonlyignore` matches no JavaScript file git tracks, usually because the file was converted, renamed or deleted. The message gives the file and the line number: delete that line.
+
+If you expected the line to match something, check that the file is tracked (`git add` it) and that the pattern is anchored where you think. See [Patterns](/guide/ignoring#patterns).
+
 ## A file is not reported
 
 - It is not tracked by git yet. Run `git add` on it.

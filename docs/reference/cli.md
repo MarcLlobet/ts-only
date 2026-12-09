@@ -59,12 +59,19 @@ When it finds something, it prints to the standard error:
   vite.config.mjs: Rename it to vite.config.mts, or add it to .tsonlyignore if it has to stay JavaScript.
 ```
 
+If a `.tsonlyignore` has lines that match no JavaScript file, they are reported too, with the file and the line number (see [Lines that match nothing](/guide/ignoring#lines-that-match-nothing)):
+
+```text
+🚨 1 unused line in .tsonlyignore:
+  .tsonlyignore:3: /src/legacy.js matches no JavaScript file. Delete the line.
+```
+
 ## Exit codes
 
 | Code | Meaning                                                                                                                                            |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0`  | No JavaScript files were found (or `--init` succeeded).                                                                                            |
-| `1`  | At least one JavaScript file was found.                                                                                                            |
+| `1`  | At least one JavaScript file, or one unused line in a `.tsonlyignore`, was found.                                                                  |
 | `2`  | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, or `--init` found a `.tsonlyignore` already. |
 
 Errors that stop it from running print `ts-only: ` followed by the reason. See [Troubleshooting](/guide/troubleshooting).
