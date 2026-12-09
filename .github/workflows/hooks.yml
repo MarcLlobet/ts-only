@@ -1,0 +1,83 @@
+name: Hooks
+
+# Installs the real Git hook tools and commits, using the configuration the
+# documentation shows. Runs weekly too, to catch changes in the tools.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  husky:
+    name: Husky (${{ matrix.pm }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pm: [npm, pnpm, yarn, bun]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: oven-sh/setup-bun@v2
+        if: matrix.pm == 'bun'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: node --test integrations/hooks/husky.test.ts
+        env:
+          HOOKS_PM: ${{ matrix.pm }}
+
+  tools:
+    name: ${{ matrix.tool }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [lint-staged, lefthook, simple-git-hooks, pre-commit, script]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-python@v6
+        if: matrix.tool == 'pre-commit'
+        with:
+          python-version: "3.13"
+      - run: pip install pre-commit
+        if: matrix.tool == 'pre-commit'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: node --test "integrations/hooks/${{ matrix.tool == 'lint-staged' && 'lint-staged' || 'others' }}.test.ts"
+        env:
+          HOOKS_TOOL: ${{ matrix.tool }}
+
+  workspaces:
+    name: Workspaces (${{ matrix.pm }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pm: [npm, pnpm, yarn]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: node --test integrations/hooks/monorepo.test.ts
+        env:
+          HOOKS_PM: ${{ matrix.pm }}
