@@ -30,6 +30,7 @@
     "test": "node --test \"src/*.test.ts\" \"scripts/*.test.ts\" \"site/*.test.ts\"",
     "lint": "eslint --config ./eslint.config.ts",
     "tscheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
+    "test:hooks": "pnpm run build && node --test \"integrations/hooks/*.test.ts\"",
     "smoke": "pnpm run build && node scripts/smoke.ts",
     "ts-only": "node src/cli.ts",
     "prepare": "husky || true",
