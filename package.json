@@ -29,6 +29,7 @@
     "build": "rm -rf dist && tsc",
     "test": "node --test \"src/*.test.ts\" \"scripts/*.test.ts\" \"site/*.test.ts\"",
     "lint": "eslint --config ./eslint.config.ts",
+    "test:providers": "node --test --test-concurrency=1 \"integrations/providers/*.test.ts\"",
     "tscheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "test:hooks": "pnpm run build && node --test \"integrations/hooks/*.test.ts\"",
     "smoke": "pnpm run build && node scripts/smoke.ts",
