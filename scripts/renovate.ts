@@ -92,7 +92,7 @@ export const renovateConfig = (): Record<string, unknown> => ({
 });
 
 export const renovateJson = (): string =>
-  `${JSON.stringify(renovateConfig(), null, 2)}\n`;
+  [JSON.stringify(renovateConfig(), null, 2), ""].join("\n");
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.writeFileSync(RENOVATE_FILE, renovateJson());

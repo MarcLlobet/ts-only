@@ -31,8 +31,8 @@ test("Renovate reads every pinned version in site/tools.ts, and only those", () 
   const pins = INTEGRATIONS.flatMap(({ check }) => check.pins ?? []);
   const read = found(pinsManager.matchStrings, fs.readFileSync("site/tools.ts", "utf8"));
   assert.deepEqual(
-    read.map(({ datasource, depName, currentValue }) => `${datasource} ${depName} ${currentValue}`).sort(),
-    pins.map(({ datasource, name, version }) => `${datasource} ${name} ${version}`).sort(),
+    [...read.map(({ datasource, depName, currentValue }) => `${datasource} ${depName} ${currentValue}`)].sort(),
+    [...pins.map(({ datasource, name, version }) => `${datasource} ${name} ${version}`)].sort(),
   );
 });
 
@@ -63,8 +63,8 @@ test("Renovate reads the image of every documented configuration that names one"
 });
 
 test("every update is labelled with each integration it touches", () => {
-  const labels = (file: string, dep?: string) =>
-    packageRules
+  const labels = (file: string, dep?: string) => [
+    ...packageRules
       .filter(
         ({ matchFileNames, matchDepNames }) =>
           matchFileNames.some((pattern) =>
@@ -72,8 +72,8 @@ test("every update is labelled with each integration it touches", () => {
           ) &&
           (!matchDepNames || (dep !== undefined && matchDepNames.includes(dep))),
       )
-      .flatMap(({ addLabels }) => addLabels)
-      .sort();
+      .flatMap(({ addLabels }) => addLabels),
+  ].sort();
   assert.deepEqual(labels("site/tools.ts", "husky"), ["integration:husky", "integration:lint-staged"]);
   assert.deepEqual(labels("site/tools.ts", "pre-commit"), ["integration:pre-commit"]);
   assert.deepEqual(labels("docs/snippets/bitbucket/bitbucket-pipelines.yml"), ["integration:bitbucket"]);
