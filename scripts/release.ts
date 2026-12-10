@@ -16,24 +16,38 @@ const HEADINGS: Record<Kind, string> = {
   skip: "Other changes",
 };
 
+/** A commit's message: for a merged pull request, its title and number. */
+const messageOf = (subject: string, body: string): string => {
+  const [, mergedPr] = subject.match(/^Merge pull request #(\d+)/) ?? [];
+  const [firstLine] = body.trim().split("\n");
+  return mergedPr ? `${firstLine} (#${mergedPr})` : subject;
+};
+
+/** A sentence in the changelog, however the pull request's title began. */
+const sentence = (title: string): string => {
+  const [first = "", ...rest] = title;
+  return first.toUpperCase() + rest.join("");
+};
+
+const linkTo = (repo: string, sha: string, pr?: string): string =>
+  pr
+    ? `[#${pr}](https://github.com/${repo}/pull/${pr})`
+    : `[${sha.slice(0, 7)}](https://github.com/${repo}/commit/${sha})`;
+
 export const parseLog = (log: string, repo: string): Change[] =>
   log.split("\x1e").flatMap((entry) => {
     const [sha = "", subject = "", body = ""] = entry.trim().split("\x1f");
-    const [, mergedPr] = subject.match(/^Merge pull request #(\d+)/) ?? [];
-    const [firstLine] = body.trim().split("\n");
-    const message = mergedPr ? `${firstLine} (#${mergedPr})` : subject;
-    const match = message.match(
+    const match = messageOf(subject, body).match(
       /^(patch|minor|major|skip):\s*(.+?)(?:\s*\(#(\d+)\))?$/i,
     );
     if (!match) return [];
-    const [, bump, lowercase = "", pr] = match;
-    // A sentence in the changelog, however the pull request's title began.
-    const [first = "", ...rest] = lowercase;
-    const title = first.toUpperCase() + rest.join("");
-    const link = pr
-      ? `[#${pr}](https://github.com/${repo}/pull/${pr})`
-      : `[${sha.slice(0, 7)}](https://github.com/${repo}/commit/${sha})`;
-    return [{ bump: bump.toLowerCase() as Kind, line: `- ${title} (${link})` }];
+    const [, bump = "", title = "", pr] = match;
+    return [
+      {
+        bump: bump.toLowerCase() as Kind,
+        line: `- ${sentence(title)} (${linkTo(repo, sha, pr)})`,
+      },
+    ];
   });
 
 /**
