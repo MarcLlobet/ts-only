@@ -1,12 +1,28 @@
 name: Git compatibility
 
-# Builds older git releases from source and runs the unit tests against each,
-# to find the oldest git that ts-only works with. `migrate` needs git worktree
-# (2.5), so the releases before it run only the tests of the check and `ignore`.
+# Builds the oldest git releases ts-only supports from source and runs the unit
+# tests against them, so a change cannot quietly need a newer git. The check and
+# `ignore` work from git 2.0; `migrate` needs git worktree, from 2.5. Older
+# releases were tried and fail (docs/reference/compatibility.md says how).
 on:
+  pull_request:
+    paths:
+      - "src/**"
+      - ".github/workflows/git-compat.yml"
   push:
-    branches: [git-compat]
+    # git-compat: only to try this workflow before it is merged; drop it then.
+    branches: [main, git-compat]
+    paths:
+      - "src/**"
+      - ".github/workflows/git-compat.yml"
   workflow_dispatch:
+
+env:
+  # actions/checkout runs `git init`, which prints a hint about the default
+  # branch name unless one is configured. This sets it for every git in the job.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 jobs:
   test:
@@ -15,15 +31,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        git: [v2.5.0, v2.9.0, v2.13.0, v2.17.0, v2.22.0, v2.25.0, system]
-        tests: ["src/*.test.ts"]
         include:
-          - { git: v1.7.10, tests: "src/ts-only.test.ts" }
-          - { git: v1.8.2, tests: "src/ts-only.test.ts" }
-          - { git: v1.8.5, tests: "src/ts-only.test.ts" }
-          - { git: v1.9.0, tests: "src/ts-only.test.ts" }
+          # The oldest git for the check and `ignore`: their tests only.
           - { git: v2.0.0, tests: "src/ts-only.test.ts" }
-          - { git: v2.3.0, tests: "src/ts-only.test.ts" }
+          # The oldest git for everything, `migrate` included.
+          - { git: v2.5.0, tests: "src/*.test.ts" }
+          # The runner's own, the newest.
+          - { git: system, tests: "src/*.test.ts" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,7 +46,7 @@ jobs:
 
       - if: matrix.git != 'system'
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/git
           key: git-${{ matrix.git }}-${{ runner.os }}-v2
