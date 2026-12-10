@@ -58,7 +58,7 @@ export const findJavaScript = (target: string | string[] = "."): string[] => {
     gitFiles(targets, "--ignored", `--exclude-per-directory=${IGNORE_FILE}`),
   );
   return gitFiles(targets).filter(
-    (file) => isJavaScript(file) && !ignored.has(file) && fs.existsSync(file),
+    (file) => isJavaScript(file) && !ignored.has(file),
   );
 };
 
@@ -136,12 +136,12 @@ export const findUnusedIgnoreLines = (
   const ignoreFiles = gitFiles(["."], "--others", "--exclude-standard").filter(
     (file) =>
       path.posix.basename(file) === IGNORE_FILE &&
-      targets.some((item) => isInside(file, item)),
+      targets.some((item) => isInside(file, item)) &&
+      // A list of exceptions that isn't there makes no exceptions, and has no lines to check.
+      fs.existsSync(file),
   );
   if (!ignoreFiles.length) return [];
-  const javaScript = gitFiles(["."]).filter(
-    (file) => isJavaScript(file) && fs.existsSync(file),
-  );
+  const javaScript = gitFiles(["."]).filter(isJavaScript);
   return ignoreFiles.flatMap((file) => unusedIn(file, javaScript));
 };
 
