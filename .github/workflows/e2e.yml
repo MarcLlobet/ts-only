@@ -34,6 +34,11 @@ permissions:
   contents: read
 
 env:
+  # actions/checkout runs `git init`, which prints a hint about the default
+  # branch name unless one is configured. This sets it for every git in the job.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
   # Pull requests and manual runs test their own checkout; after a release, the default branch.
   REF: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || github.ref }}
 
@@ -94,9 +99,9 @@ jobs:
         with:
           ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.14"
       - run: pip install pre-commit
       - run: pnpm run build
       - run: env HOOKS_TOOL=pre-commit node --test e2e/hooks/others.test.ts
