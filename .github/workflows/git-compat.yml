@@ -1,0 +1,47 @@
+name: Git compatibility
+
+# Builds older git releases from source and runs the unit tests against each,
+# to find the oldest git that ts-only works with.
+on:
+  push:
+    branches: [git-compat]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: git ${{ matrix.git }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        git: [v2.5.0, v2.9.0, v2.13.0, v2.17.0, v2.22.0, v2.25.0, system]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - if: matrix.git != 'system'
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/git
+          key: git-${{ matrix.git }}-${{ runner.os }}-v1
+
+      - if: matrix.git != 'system' && steps.cache.outputs.cache-hit != 'true'
+        name: Build git ${{ matrix.git }}
+        run: |
+          sudo apt-get install -y --no-install-recommends zlib1g-dev
+          git clone --quiet --depth 1 -b ${{ matrix.git }} https://github.com/git/git /tmp/git-src
+          # -fcommon: releases before 2020 do not link with GCC 10+ without it.
+          make -C /tmp/git-src -j4 prefix=/tmp/git \
+            NO_OPENSSL=1 NO_CURL=1 NO_EXPAT=1 NO_GETTEXT=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 \
+            CFLAGS="-O2 -fcommon -w" install
+
+      - if: matrix.git != 'system'
+        run: echo /tmp/git/bin >> "$GITHUB_PATH"
+
+      - run: git --version
+
+      # The src tests need no dependencies, so nothing is installed.
+      - run: node --test "src/*.test.ts"
