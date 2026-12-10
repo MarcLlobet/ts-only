@@ -6,11 +6,23 @@
 
 - Leave the unused dist/action.js out of the npm package ([#28](https://github.com/MarcLlobet/ts-only/pull/28))
 
+### Other changes
+
+- Show the package size, measured on every site build ([#30](https://github.com/MarcLlobet/ts-only/pull/30))
+- Pick your tool on the landing; test the CLI on Node 18–26 ([#27](https://github.com/MarcLlobet/ts-only/pull/27))
+
 ## v2.2.0 (2026-12-09)
 
 ### Features
 
 - Fail when a .tsonlyignore line matches no JavaScript file ([#26](https://github.com/MarcLlobet/ts-only/pull/26))
+
+### Other changes
+
+- A skill, llms.txt and a docs page for AI agents ([#22](https://github.com/MarcLlobet/ts-only/pull/22))
+- Show which tools are supported, and how each one is verified ([#24](https://github.com/MarcLlobet/ts-only/pull/24))
+- End-to-end tests for the documented integrations, split from pnpm test ([#23](https://github.com/MarcLlobet/ts-only/pull/23))
+- Website with a live demo and full documentation ([#16](https://github.com/MarcLlobet/ts-only/pull/16))
 
 ## v2.1.0 (2026-12-09)
 
