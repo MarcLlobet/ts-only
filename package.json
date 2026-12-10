@@ -38,7 +38,7 @@
     "smoke": "pnpm run build && node scripts/smoke.ts",
     "ts-only": "node src/cli.ts",
     "prepare": "husky || true",
-    "build:site": "rm -rf _site && tsc -p tsconfig.site.json && node scripts/build-site.ts",
+    "build:site": "pnpm run build && rm -rf _site && tsc -p tsconfig.site.json && node scripts/build-site.ts",
     "schemas:update": "node e2e/schemas/update.ts"
   },
   "publishConfig": {
