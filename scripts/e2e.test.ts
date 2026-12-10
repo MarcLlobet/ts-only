@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { INTEGRATIONS, lastRun, type Results } from "../site/tools.ts";
+import { INTEGRATIONS, lastRun, pinnedVersion, type Results } from "../site/tools.ts";
 import { e2eMatrix, e2eResults } from "./e2e.ts";
 
 test("without labels, every integration runs, and the shared claims", () => {
@@ -11,14 +11,13 @@ test("without labels, every integration runs, and the shared claims", () => {
 
 test("a pull request labelled integration:<id> runs only those", () => {
   const { include } = e2eMatrix(["dependencies", "integration:husky"]);
-  const [{ versions: { husky = "" } } = { versions: {} }] = include;
   assert.deepEqual(include, [
     {
       id: "husky",
       name: "Husky",
       files: "e2e/hooks/husky.test.ts",
       setup: ["bun"],
-      versions: { husky },
+      versions: { husky: pinnedVersion("husky") },
     },
   ]);
   assert.throws(() => e2eMatrix(["integration:nope"]), /No integration nope/);
