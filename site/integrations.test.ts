@@ -192,14 +192,15 @@ test("every documented command is accepted by the CLI", () => {
       fs.writeFileSync(path.join(dir, file), "");
     },
   );
-  execFileSync("git", ["init", "-q"], { cwd: dir });
-  execFileSync("git", ["add", "-A"], { cwd: dir });
-  // A repository with a commit, like a user's: `ts-only migrate` starts from it.
-  execFileSync(
-    "git",
-    ["-c", "user.name=Docs", "-c", "user.email=docs@example.com", "commit", "-q", "-m", "start"],
-    { cwd: dir },
-  );
+  // A repository with a commit and an author, like a user's: `ts-only migrate`
+  // starts from the last commit and commits its renames.
+  [
+    ["init", "-q"],
+    ["config", "user.name", "Docs"],
+    ["config", "user.email", "docs@example.com"],
+    ["add", "-A"],
+    ["commit", "-q", "-m", "start"],
+  ].forEach((args) => execFileSync("git", args, { cwd: dir }));
 
   const unique = new Map(
     documentedArguments().map((args) => [args.join(" "), args]),
