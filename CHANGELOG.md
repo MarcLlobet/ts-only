@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.3.3 (2026-12-10)
+
+### Fixes
+
+- install the agent skill from a CRLF SKILL.md ([#40](https://github.com/MarcLlobet/ts-only/pull/40))
+
+### Other changes
+
+- newest setup-python and Python, and quiet checkout's hint ([#39](https://github.com/MarcLlobet/ts-only/pull/39))
+- Configure Renovate ([#38](https://github.com/MarcLlobet/ts-only/pull/38))
+
 ## v2.3.2 (2026-12-10)
 
 ### Fixes
