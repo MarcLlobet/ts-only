@@ -1,5 +1,5 @@
 // `ts-only migrate` renames every JavaScript file to its TypeScript name, on a
-// new branch checked out in its own folder (a git worktree). The user's folder
+// new branch, named after the current one plus -ts-only, checked out in its own folder (a git worktree). The user's folder
 // and branch are never touched, nothing is pushed, and nothing is type-checked:
 // the branch is a first step, and fixing what the compiler reports is theirs.
 import { execFileSync } from "node:child_process";
@@ -15,7 +15,6 @@ import {
   type UnusedLine,
 } from "./ts-only.ts";
 
-export const DEFAULT_BRANCH = "ts-only/migrate";
 
 const git = (cwd: string, args: string[], input?: string): string => {
   try {
@@ -39,6 +38,17 @@ const succeeds = (cwd: string, args: string[]): boolean => {
   } catch {
     return false;
   }
+};
+
+/**
+ * The branch to create: the current one plus `-ts-only`, so `main` becomes
+ * `main-ts-only`. On a detached HEAD there is no branch, so the commit names it.
+ */
+export const defaultBranch = (cwd = process.cwd()): string => {
+  const current =
+    git(cwd, ["branch", "--show-current"]) ||
+    git(cwd, ["rev-parse", "--short", "HEAD"]);
+  return `${current}-ts-only`;
 };
 
 /** Runs `fn` with `dir` as the current folder, which the git helpers read from. */
@@ -90,7 +100,7 @@ export type Migration = {
  */
 export const migrate = (
   paths: string[],
-  { branch = DEFAULT_BRANCH, dir }: { branch?: string; dir?: string } = {},
+  options: { branch?: string; dir?: string } = {},
 ): Migration | undefined => {
   const files = findAllJavaScript(paths);
   if (!files.length) return undefined;
@@ -98,6 +108,8 @@ export const migrate = (
   const top = git(here, ["rev-parse", "--show-toplevel"]);
   if (!succeeds(here, ["rev-parse", "--verify", "--quiet", "HEAD"]))
     throw new Error("migrate starts from your last commit, and there is none yet");
+  const branch = options.branch ?? defaultBranch(here);
+  const { dir } = options;
   if (succeeds(here, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]))
     throw new Error(
       `the branch ${branch} already exists. Delete it (git worktree remove, then git branch -D ${branch}) or pass --branch <name>`,
@@ -142,7 +154,7 @@ export const migrate = (
 
 /** `ts-only migrate [paths...] [--branch <name>] [--dir <folder>]` */
 export const run = (args: string[]): void => {
-  const branch = option(args, "--branch", DEFAULT_BRANCH);
+  const branch = option(args, "--branch", "main-ts-only");
   const dir = option(args, "--dir", "../my-app-migrate");
   // Everything else is a path, except the value that follows --branch or --dir.
   const paths = args.filter(

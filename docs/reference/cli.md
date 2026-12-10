@@ -56,7 +56,7 @@ If a `.tsonlyignore` exists, `ts-only ignore` changes nothing and exits with `2`
 npx ts-only migrate
 ```
 
-Renames every JavaScript file git tracks to its TypeScript name (`.js` to `.ts`, `.jsx` to `.tsx`, `.mjs` to `.mts`, `.cjs` to `.cts`) on a new branch, `ts-only/migrate`, and commits. The branch is checked out in its own folder next to the repository (a [git worktree](https://git-scm.com/docs/git-worktree)), so your folder, your branch and your uncommitted changes are left as they are. Nothing is pushed.
+Renames every JavaScript file git tracks to its TypeScript name (`.js` to `.ts`, `.jsx` to `.tsx`, `.mjs` to `.mts`, `.cjs` to `.cts`) on a new branch named after the current one plus `-ts-only` (`main` becomes `main-ts-only`), and commits. The branch is checked out in its own folder next to the repository (a [git worktree](https://git-scm.com/docs/git-worktree)), so your folder, your branch and your uncommitted changes are left as they are. Nothing is pushed.
 
 The files listed in a `.tsonlyignore` are renamed too, and their lines are deleted from it. Pass folders or files to rename only those. A file whose TypeScript name already exists is left alone and listed.
 
@@ -64,7 +64,7 @@ The files are only renamed: the code is not changed and not type-checked, so the
 
 | Option            | What it does                                                    |
 | ----------------- | --------------------------------------------------------------- |
-| `--branch <name>` | Creates this branch instead of `ts-only/migrate`.               |
+| `--branch <name>` | Creates this branch instead of `<current branch>-ts-only`.      |
 | `--dir <folder>`  | Checks it out in this folder instead of next to the repository. |
 
 It exits with `2` and creates nothing if the branch or the folder already exists, or if the repository has no commit yet.

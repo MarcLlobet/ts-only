@@ -19,7 +19,7 @@ Commands:
   ts-only [check] [paths...]   Fail if git tracks JavaScript files (the default)
   ts-only ignore               Write a .tsonlyignore listing today's JavaScript, so only new files fail
   ts-only migrate [paths...]   Rename the JavaScript files to TypeScript on a new branch, in its own folder
-      --branch <name>          Branch to create (default: ts-only/migrate)
+      --branch <name>          Branch to create (default: <current branch>-ts-only)
       --dir <folder>           Folder to check it out in (default: next to the repository)
   ts-only skill                Install the agent skill in .claude/skills
       --global                 In ~/.claude/skills, for every project

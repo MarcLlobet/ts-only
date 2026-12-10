@@ -28,7 +28,7 @@ const committed = (files: Record<string, string>): string => {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), content);
   });
-  git(dir, "init", "-q");
+  git(dir, "init", "-q", "-b", "main");
   git(dir, "config", "user.name", "Test");
   git(dir, "config", "user.email", "test@example.com");
   git(dir, "add", "-A");
@@ -51,16 +51,16 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
   });
   const result = run(dir, "migrate");
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Renamed 5 JavaScript files to TypeScript on the branch ts-only\/migrate/);
+  assert.match(result.stdout, /Renamed 5 JavaScript files to TypeScript on the branch main-ts-only/);
   assert.match(result.stdout, /taken\.js/);
-  assert.match(result.stdout, /\.\.\/app-ts-only-migrate/);
+  assert.match(result.stdout, /\.\.\/app-main-ts-only/);
 
   // The user's folder and branch are untouched.
   assert.ok(fs.existsSync(path.join(dir, "a.js")));
   assert.equal(git(dir, "status", "--porcelain"), "");
-  assert.notEqual(git(dir, "branch", "--show-current"), "ts-only/migrate");
+  assert.notEqual(git(dir, "branch", "--show-current"), "main-ts-only");
 
-  const worktree = path.join(path.dirname(dir), "app-ts-only-migrate");
+  const worktree = path.join(path.dirname(dir), "app-main-ts-only");
   assert.deepEqual(git(worktree, "ls-files").split("\n").sort(), [
     ".tsonlyignore",
     "a.ts",
@@ -80,12 +80,12 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
   );
   assert.equal(git(worktree, "status", "--porcelain"), "");
   assert.match(git(worktree, "log", "-1", "--format=%s"), /rename 5 JavaScript files/);
-  assert.match(git(dir, "diff", "--name-status", "-M", "HEAD...ts-only/migrate"), /R100\ta\.js\ta\.ts/);
+  assert.match(git(dir, "diff", "--name-status", "-M", "HEAD...main-ts-only"), /R100\ta\.js\ta\.ts/);
 
   // Running it again does not overwrite the branch.
   const again = run(dir, "migrate");
   assert.equal(again.status, 2);
-  assert.match(again.stderr, /ts-only\/migrate already exists/);
+  assert.match(again.stderr, /main-ts-only already exists/);
 });
 
 test("migrate takes paths, a branch and a folder", () => {
@@ -102,7 +102,7 @@ test("migrate creates nothing when there is no JavaScript", () => {
   const result = run(dir, "migrate");
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /No JavaScript files to migrate/);
-  assert.equal(git(dir, "branch", "--list", "ts-only/migrate"), "");
+  assert.equal(git(dir, "branch", "--list", "main-ts-only"), "");
 });
 
 test("help lists every command, and a folder named like one is still checked", () => {
@@ -116,4 +116,18 @@ test("help lists every command, and a folder named like one is still checked", (
   });
   assert.equal(run(dir, "./migrate").status, 1);
   assert.equal(run(dir, "check", "migrate").status, 1);
+});
+
+test("the branch is named after the current one, or the commit without one", () => {
+  const dir = committed({ "a.js": "" });
+  git(dir, "switch", "-q", "-c", "feature/login");
+  assert.equal(run(dir, "migrate").status, 0);
+  assert.ok(git(dir, "rev-parse", "--verify", "refs/heads/feature/login-ts-only"));
+  assert.ok(fs.existsSync(path.join(path.dirname(dir), "app-feature-login-ts-only")));
+
+  git(dir, "switch", "-q", "--detach");
+  const sha = git(dir, "rev-parse", "--short", "HEAD");
+  const detached = run(dir, "migrate");
+  assert.equal(detached.status, 0, detached.stderr);
+  assert.match(detached.stdout, new RegExp(`branch ${sha}-ts-only`));
 });
