@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { gitArgs } from "./git.ts";
 import { isJavaScript, type UnusedLine } from "./report.ts";
 
 export {
@@ -27,16 +28,14 @@ const gitError = (error: unknown, targets: string[]): Error => {
 };
 
 const gitFiles = (targets: string[], ...options: string[]): string[] => {
+  // Outside the try: a git too old or missing explains itself.
+  const args = [...gitArgs("listFiles"), ...options, "--", ...targets];
   try {
-    return execFileSync(
-      "git",
-      ["ls-files", "-z", "--cached", ...options, "--", ...targets],
-      {
-        encoding: "utf8",
-        maxBuffer: 1024 * 1024 * 1024,
-        stdio: ["ignore", "pipe", "pipe"],
-      },
-    )
+    return execFileSync("git", args, {
+      encoding: "utf8",
+      maxBuffer: 1024 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "pipe"],
+    })
       .split("\0")
       .filter(Boolean);
   } catch (error) {
@@ -80,9 +79,9 @@ const patternLines = (content: string): { line: number; pattern: string }[] =>
 const decidingLines = (ignoreFile: string, files: string[]): Set<number> => {
   if (!files.length) return new Set();
   const directory = path.resolve(path.dirname(ignoreFile));
-  // `--git-dir` is relative to the current folder; `--absolute-git-dir` would need git 2.13.
+  // The old form of gitDir may print a relative path; resolving the new one changes nothing.
   const gitDir = path.resolve(
-    execFileSync("git", ["rev-parse", "--git-dir"], { encoding: "utf8" }).trim(),
+    execFileSync("git", gitArgs("gitDir"), { encoding: "utf8" }).trim(),
   );
   const { stdout, status, stderr } = spawnSync(
     "git",
@@ -91,11 +90,7 @@ const decidingLines = (ignoreFile: string, files: string[]): Set<number> => {
       `core.excludesFile=${path.resolve(ignoreFile)}`,
       `--git-dir=${gitDir}`,
       `--work-tree=${directory}`,
-      "check-ignore",
-      "--verbose",
-      "-z",
-      "--no-index",
-      "--stdin",
+      ...gitArgs("checkIgnore"),
     ],
     { encoding: "utf8", input: `${files.join("\0")}\0`, maxBuffer: 1 << 30 },
   );

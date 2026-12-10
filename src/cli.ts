@@ -2,6 +2,7 @@
 // The check is what runs on every commit, so it is the only code loaded up
 // front. Every other command is a module imported when it is asked for.
 import process from "node:process";
+import { COMMAND_NEEDS, requireGit, type GitCommand } from "./git.ts";
 import { findJavaScript, findUnusedIgnoreLines } from "./ts-only.ts";
 import { report } from "./report.ts";
 
@@ -66,8 +67,14 @@ const [command, args] = parse(process.argv.slice(2));
 try {
   const load = COMMANDS[command];
   if (command === "help") console.info(HELP);
-  else if (load) await (await load()).run(args);
-  else check(args);
+  else if (load) {
+    // Before it starts: a git too old fails here, naming the git it needs.
+    requireGit(`ts-only ${command}`, COMMAND_NEEDS[command as GitCommand]);
+    await (await load()).run(args);
+  } else {
+    requireGit("ts-only", COMMAND_NEEDS.check);
+    check(args);
+  }
 } catch (error) {
   console.error(`ts-only: ${(error as Error).message}`);
   process.exitCode = 2;

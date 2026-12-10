@@ -25,11 +25,21 @@ const handWritten = (dir: string, content: string): void => {
 };
 
 test("the packaged skill has no version: the installer adds it", () => {
-  assert.equal(stampedVersion(packaged), undefined);
-  const stamped = stamp(packaged, "2.3.0");
+  // Whatever line endings this checkout has (CRLF on Windows), test both.
+  const lf = packaged.replace(/\r\n/g, "\n");
+  assert.equal(stampedVersion(lf), undefined);
+  const stamped = stamp(lf, "2.3.0");
   assert.equal(stampedVersion(stamped), "2.3.0");
   assert.match(stamped, /^---\nname: ts-only\n/);
-  assert.ok(stamped.endsWith(packaged.slice(packaged.indexOf("\n---", 4))));
+  assert.ok(stamped.endsWith(lf.slice(lf.indexOf("\n---", 4))));
+});
+
+test("stamps a CRLF skill and keeps its line endings", () => {
+  const crlf = packaged.replace(/\r?\n/g, "\r\n");
+  const stamped = stamp(crlf, "2.3.0");
+  assert.equal(stampedVersion(stamped), "2.3.0");
+  assert.match(stamped, /^---\r\nname: ts-only\r\n/);
+  assert.doesNotMatch(stamped, /[^\r]\n/);
 });
 
 test("reads the version only from metadata in the frontmatter", () => {

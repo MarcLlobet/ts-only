@@ -26,4 +26,16 @@ Releases are automatic. Start the pull request title with `patch:`, `minor:` or 
 | `test:e2e:providers` | the documented GitHub workflow (run with `act`, using this branch's Action) and GitLab job (`gitlab-ci-local`); the CircleCI, Bitbucket, Azure and Jenkins commands in the images they name, and what the docs claim about those images | Docker, `act` and `gitlab-ci-local`: practically CI-only           |
 | `test:e2e:schemas`   | the Bitbucket, Azure and VS Code tasks examples are valid for their vendor schema (vendored in `e2e/schemas/`; `pnpm run schemas:update` refreshes them); the tools with a schema are the ones marked in `site/tools.ts`                | nothing                                                            |
 
-In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`). It also installs the packed CLI on Node.js 18 to 26 (`e2e/node/check.sh`, one job per version), which is only done in CI. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), after each `Release` workflow completes on `main`, and on demand. There is no schedule.
+In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`). It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), after each `Release` workflow completes on `main`, and on demand. There is no schedule.
+
+## Git versions
+
+ts-only supports git 2.0 and later (2.5 for `ts-only migrate`); [the compatibility page](docs/reference/compatibility.md#git) says what each version can do. Every git command ts-only runs is an operation in the table in `src/git.ts`, with its forms newest first and the release that introduced each. The code asks for an operation (`gitArgs("currentBranch")`) instead of writing the command, and gets the newest form the installed git has; `git --version` is read once per run.
+
+`COMMAND_NEEDS` in `src/git.ts` lists the operations each command runs, and the CLI checks them against the installed git before the command starts. The minimum git of each command is computed from the table, never written down. To add a git command:
+
+1. Add the operation to `src/git.ts`. If its syntax changed over time, list each form with its release.
+2. Call it with `gitArgs("yourOperation")`, and add it to each command that runs it in `COMMAND_NEEDS`. `src/git.test.ts` fails until the table matches the code.
+3. If it has several forms, compare them in `src/git.test.ts`: every form of an operation must take the same input and print the same thing.
+
+The `Compatibility` workflow (`.github/workflows/compatibility.yml`) runs the unit tests on Windows, macOS and git 2.0 and 2.5, and installs the packed CLI and runs every command (`e2e/node/check.sh`) on Node.js 18 with git 2.0 and 2.5, on Windows and macOS, and on the newest Node.js. The compatibility page says why each job is there. A new command belongs in `e2e/node/check.sh` too. If a new operation raises a command's minimum git, the test of minimums and the compatibility page change with it.

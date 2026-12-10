@@ -1,12 +1,14 @@
 // `ts-only migrate` renames every JavaScript file to its TypeScript name, on a
-// new branch, named after the current one plus -ts-only, checked out in its own folder (a git worktree). The user's folder
-// and branch are never touched, nothing is pushed, and nothing is type-checked:
-// the branch is a first step, and fixing what the compiler reports is theirs.
+// new branch named after the current one plus -ts-only, checked out in its own
+// folder (a git worktree). The user's folder and branch are never touched,
+// nothing is pushed, and nothing is type-checked: the branch is a first step,
+// and fixing what the compiler reports is theirs.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { option } from "./args.ts";
+import { gitArgs } from "./git.ts";
 import { typescriptName } from "./report.ts";
 import {
   countLabel,
@@ -14,7 +16,6 @@ import {
   findUnusedIgnoreLines,
   type UnusedLine,
 } from "./ts-only.ts";
-
 
 const git = (cwd: string, args: string[], input?: string): string => {
   try {
@@ -28,7 +29,9 @@ const git = (cwd: string, args: string[], input?: string): string => {
   } catch (error) {
     const { stderr, message } = error as Error & { stderr?: string };
     const [name] = args;
-    throw new Error(`git ${name} failed: ${String(stderr ?? "").trim() || message}`);
+    throw new Error(
+      `git ${name} failed: ${String(stderr ?? "").trim() || message}`,
+    );
   }
 };
 
@@ -41,41 +44,32 @@ const succeeds = (cwd: string, args: string[]): boolean => {
   }
 };
 
+/** What git printed, or nothing if it failed. */
+const output = (cwd: string, args: string[]): string => {
+  try {
+    return execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+};
+
 /**
  * The branch to create: the current one plus `-ts-only`, so `main` becomes
  * `main-ts-only`. On a detached HEAD there is no branch, so the commit names it.
  */
 export const defaultBranch = (cwd = process.cwd()): string => {
-  // symbolic-ref fails on a detached HEAD. (`git branch --show-current` needs git 2.22.)
-  const current = succeeds(cwd, ["symbolic-ref", "--quiet", "HEAD"])
-    ? git(cwd, ["symbolic-ref", "--short", "HEAD"])
-    : git(cwd, ["rev-parse", "--short", "HEAD"]);
+  const current =
+    output(cwd, gitArgs("currentBranch")) || git(cwd, gitArgs("shortCommit"));
   return `${current}-ts-only`;
 };
 
-/** git worktree, which migrate needs, arrived in git 2.5. Everything else it uses is older. */
-const MINIMUM_GIT: [number, number] = [2, 5];
-
-const checkGitVersion = (cwd: string): void => {
-  const version = git(cwd, ["--version"]);
-  const [major = 0, minor = 0] = (version.match(/(\d+)\.(\d+)/) ?? [])
-    .slice(1)
-    .map(Number);
-  const [needMajor, needMinor] = MINIMUM_GIT;
-  if (major < needMajor || (major === needMajor && minor < needMinor))
-    throw new Error(
-      `migrate needs git ${MINIMUM_GIT.join(".")} or later, and this is ${version}`,
-    );
-};
-
-/**
- * Stages exactly these paths, added, changed or deleted. update-index reads
- * them from stdin, so there is no limit on how many (`git add
- * --pathspec-from-file` does the same, but needs git 2.25).
- */
+/** Stages exactly these paths, added, changed or deleted. */
 const stage = (cwd: string, files: string[]): void => {
-  if (files.length)
-    git(cwd, ["update-index", "--add", "--remove", "-z", "--stdin"], `${files.join("\0")}\0`);
+  if (files.length) git(cwd, gitArgs("stagePaths"), `${files.join("\0")}\0`);
 };
 
 /** Runs `fn` with `dir` as the current folder, which the git helpers read from. */
@@ -130,15 +124,14 @@ const plan = (
   here: string,
   options: Options,
 ): { branch: string; worktree: string; prefix: string } => {
-  checkGitVersion(here);
-  if (!succeeds(here, ["rev-parse", "--verify", "--quiet", "HEAD"]))
-    throw new Error("migrate starts from your last commit, and there is none yet");
-  // Relative paths from git, never its absolute ones: on Windows an absolute path
-  // from git can name the same folder differently (an 8.3 short name like
-  // RUNNER~1), and mixing the two forms leads back into the user's own folder.
-  const top = path.resolve(here, git(here, ["rev-parse", "--show-cdup"]) || ".");
+  if (!succeeds(here, [...gitArgs("refExists"), "HEAD"]))
+    throw new Error(
+      "migrate starts from your last commit, and there is none yet",
+    );
+  // From git, relative: never mix git's absolute paths with this folder's (see toRoot in src/git.ts).
+  const top = path.resolve(here, git(here, gitArgs("toRoot")) || ".");
   const branch = options.branch ?? defaultBranch(here);
-  if (succeeds(here, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]))
+  if (succeeds(here, [...gitArgs("refExists"), `refs/heads/${branch}`]))
     throw new Error(
       `the branch ${branch} already exists. Delete it (git worktree remove, then git branch -D ${branch}) or pass --branch <name>`,
     );
@@ -150,28 +143,31 @@ const plan = (
       ),
   );
   if (fs.existsSync(worktree))
-    throw new Error(`${worktree} already exists. Pass --dir <folder> to use another one`);
-  return { branch, worktree, prefix: git(here, ["rev-parse", "--show-prefix"]) };
+    throw new Error(
+      `${worktree} already exists. Pass --dir <folder> to use another one`,
+    );
+  return { branch, worktree, prefix: git(here, gitArgs("fromRoot")) };
 };
 
 /** Renames the files that can be, in `cwd`, and stages that. Returns those renamed and those left. */
 const rename = (cwd: string, files: string[]): [string[], string[]] => {
-  const taken = (file: string) => fs.existsSync(path.join(cwd, typescriptName(file)));
+  const taken = (file: string) =>
+    fs.existsSync(path.join(cwd, typescriptName(file)));
   const renamed = files.filter((file) => !taken(file));
   renamed.forEach((file) =>
     fs.renameSync(path.join(cwd, file), path.join(cwd, typescriptName(file))),
   );
-  stage(cwd, renamed.flatMap((file) => [file, typescriptName(file)]));
+  stage(
+    cwd,
+    renamed.flatMap((file) => [file, typescriptName(file)]),
+  );
   return [renamed, files.filter(taken)];
 };
 
 const commit = (cwd: string, count: number): void => {
   git(cwd, [
-    "commit",
-    "--quiet",
-    // The renamed code is not expected to compile yet, so hooks that check it would only stop the commit.
-    "--no-verify",
-    "-m",
+    // The renamed code is not expected to compile yet, so the commit skips hooks that check it.
+    ...gitArgs("commit"),
     `chore: rename ${countLabel(count)} to TypeScript
 
 Created by ts-only migrate. The files are only renamed: run the compiler to see what is left to fix.`,
@@ -191,11 +187,14 @@ export const migrate = (
   if (!files.length) return undefined;
   const here = process.cwd();
   const { branch, worktree, prefix } = plan(here, options);
-  git(here, ["worktree", "add", "-b", branch, worktree, "HEAD"]);
+  git(here, [...gitArgs("worktreeAdd"), "-b", branch, worktree, "HEAD"]);
   // The files are relative to where ts-only runs, so work from the same folder there.
   const cwd = path.join(worktree, prefix);
   const [renamed, skipped] = rename(cwd, files);
-  stage(cwd, within(cwd, () => dropLines(findUnusedIgnoreLines(paths))));
+  stage(
+    cwd,
+    within(cwd, () => dropLines(findUnusedIgnoreLines(paths))),
+  );
   if (renamed.length) commit(cwd, renamed.length);
   return { branch, dir: worktree, renamed, skipped };
 };
@@ -210,7 +209,7 @@ export const run = (args: string[]): void => {
       !arg.startsWith("--") &&
       !["--branch", "--dir"].includes(args[index - 1] ?? ""),
   );
-  const dirty = git(process.cwd(), ["status", "--porcelain"]) !== "";
+  const dirty = git(process.cwd(), gitArgs("changes")) !== "";
   const result = migrate(paths, {
     ...(branch && { branch }),
     ...(dir && { dir }),
@@ -231,7 +230,9 @@ export const run = (args: string[]): void => {
         ]
       : []),
     ...(dirty
-      ? ["Your uncommitted changes are not in it: it starts from your last commit."]
+      ? [
+          "Your uncommitted changes are not in it: it starts from your last commit.",
+        ]
       : []),
     "",
     `It is checked out in ${where}, so your folder and branch are untouched.`,

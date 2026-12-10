@@ -28,13 +28,33 @@ Each snippet on the documentation and on the landing page is a file in `docs/sni
 
 <<< table local
 
-## Node.js
+## Systems and Node.js
 
-The command line tool needs **Node.js 18 or later**. In CI, the [E2E workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/e2e.yml) installs the packed package on every Node.js line from that minimum to the newest, and checks that it fails on a JavaScript file, passes after `ts-only ignore`, and reports a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
+The command line tool runs on **Linux, macOS and Windows**, with **Node.js 18 or later**. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
+
+The [Compatibility workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/compatibility.yml) checks this on every pull request that changes the code. It packs ts-only as npm would publish it, installs it into a throwaway project and runs every command (the check, `ignore`, `migrate`, `skill`, `help`) on:
+
+| Job | Why it is there |
+| --- | --- |
+| Node.js 18 with git 2.0 | The oldest setup ts-only supports. `migrate` must refuse it and say why. |
+| Node.js 18 with git 2.5 | The oldest setup where `migrate` works. |
+| Node.js 18 on Windows | Windows paths, line endings and Git for Windows, on the oldest Node.js. |
+| Node.js 18 on macOS | Apple's git, a temporary folder behind a symlink, on the oldest Node.js. |
+| The newest Node.js | An API removed or changed since Node.js 18 would show here. |
+
+The unit tests also run from source on Windows, macOS and Linux, and on git 2.0 and 2.5. Every combination would be dozens of jobs. Each one above covers a risk the others don't.
 
 ## Git
 
-ts-only reads the file list from git, so git has to be installed. `package.json` has no way to declare that, so ts-only says so when it is missing. The check and `ts-only ignore` only use git commands that are well over ten years old. `ts-only migrate` uses `git worktree`, so it needs **git 2.5 or later** (2015), and it says so on an older one.
+ts-only reads the file list from git, so git has to be installed. `package.json` has no way to declare that, so ts-only says so when it is missing. Every command checks the installed git before it starts, and stops with the git version it needs if this one is too old. `ts-only skill` runs no git, so it works without it.
+
+| git | Check and `ts-only ignore` | `ts-only migrate` |
+| --- | --- | --- |
+| 2.5 or later (2015) | ✅ | ✅ |
+| 2.0 to 2.4 (2014) | ✅ | ❌ It needs `git worktree`, and says so. |
+| 1.9 and older | ❌ It stops before it starts and says which git it needs. | ❌ The same. |
+
+These are measured, not guessed: the Compatibility workflow builds git 2.0 and 2.5 from source and runs the tests and the packed package on them, next to the newest git. Older releases were tried the same way: git 1.8.5 and 1.9 find JavaScript correctly but report some `.tsonlyignore` lines as unused when they are not, and older ones fail outright.
 
 ## Package managers
 

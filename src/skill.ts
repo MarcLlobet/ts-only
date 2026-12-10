@@ -31,12 +31,16 @@ export const packageVersion = (): string =>
 
 /** The skill with `metadata.version` added to its frontmatter. */
 export const stamp = (skill: string, version: string): string => {
-  const end = skill.indexOf("\n---", 4);
-  if (!skill.startsWith("---\n") || end < 0)
+  // A Windows checkout has CRLF line endings: stamp it as LF, then give them back.
+  const crlf = skill.includes("\r\n");
+  const text = skill.replace(/\r\n/g, "\n");
+  const end = text.indexOf("\n---", 4);
+  if (!text.startsWith("---\n") || end < 0)
     throw new Error(`the packaged ${SKILL_FILE} has no frontmatter`);
-  return `${skill.slice(0, end)}
+  const stamped = `${text.slice(0, end)}
 metadata:
-  version: ${version}${skill.slice(end)}`;
+  version: ${version}${text.slice(end)}`;
+  return crlf ? stamped.replace(/\n/g, "\r\n") : stamped;
 };
 
 /** The `metadata.version` of an installed skill, if it has one. */

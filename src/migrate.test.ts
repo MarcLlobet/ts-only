@@ -28,7 +28,9 @@ const committed = (files: Record<string, string>): string => {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), content);
   });
-  git(dir, "init", "-q", "-b", "main");
+  git(dir, "init", "-q");
+  // `git init -b` needs git 2.28, and these tests run on older ones too.
+  git(dir, "symbolic-ref", "HEAD", "refs/heads/main");
   git(dir, "config", "user.name", "Test");
   git(dir, "config", "user.email", "test@example.com");
   git(dir, "add", "-A");
@@ -58,7 +60,7 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
   // The user's folder and branch are untouched.
   assert.ok(fs.existsSync(path.join(dir, "a.js")));
   assert.equal(git(dir, "status", "--porcelain"), "");
-  assert.notEqual(git(dir, "branch", "--show-current"), "main-ts-only");
+  assert.notEqual(git(dir, "symbolic-ref", "--short", "HEAD"), "main-ts-only");
 
   const worktree = path.join(path.dirname(dir), "app-main-ts-only");
   assert.deepEqual([...git(worktree, "ls-files").split("\n")].sort(), [
@@ -92,7 +94,7 @@ test("migrate takes paths, a branch and a folder", () => {
   const result = run(dir, "migrate", "web", "--branch", "to-ts", "--dir", other);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual([...git(other, "ls-files").split("\n")].sort(), ["a.js", "web/b.ts"]);
-  assert.equal(git(other, "branch", "--show-current"), "to-ts");
+  assert.equal(git(other, "symbolic-ref", "--short", "HEAD"), "to-ts");
 });
 
 test("migrate creates nothing when there is no JavaScript", () => {
@@ -118,12 +120,12 @@ test("help lists every command, and a folder named like one is still checked", (
 
 test("the branch is named after the current one, or the commit without one", () => {
   const dir = committed({ "a.js": "" });
-  git(dir, "switch", "-q", "-c", "feature/login");
+  git(dir, "checkout", "-q", "-b", "feature/login");
   assert.equal(run(dir, "migrate").status, 0);
   assert.ok(git(dir, "rev-parse", "--verify", "refs/heads/feature/login-ts-only"));
   assert.ok(fs.existsSync(path.join(path.dirname(dir), "app-feature-login-ts-only")));
 
-  git(dir, "switch", "-q", "--detach");
+  git(dir, "checkout", "-q", "--detach");
   const sha = git(dir, "rev-parse", "--short", "HEAD");
   const detached = run(dir, "migrate");
   assert.equal(detached.status, 0, detached.stderr);

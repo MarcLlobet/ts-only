@@ -1,0 +1,33 @@
+name: git from source
+description: Builds a git release from source (cached) and puts it first on PATH. Linux only.
+
+inputs:
+  version:
+    description: The git tag to build, such as v2.5.0.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: /tmp/git
+        key: git-${{ inputs.version }}-${{ runner.os }}-v2
+
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo apt-get install -y --no-install-recommends zlib1g-dev
+        git clone --quiet --depth 1 -b "${{ inputs.version }}" https://github.com/git/git /tmp/git-src
+        # Today's GCC defaults to C23, where thread_local is a keyword old git uses as a name,
+        # and is stricter than when these releases were written: build them as gnu11, permissively.
+        # -fcommon: releases before 2020 do not link with GCC 10+ without it.
+        make -C /tmp/git-src -j4 prefix=/tmp/git \
+          NO_OPENSSL=1 NO_CURL=1 NO_EXPAT=1 NO_GETTEXT=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 \
+          CFLAGS="-O2 -std=gnu11 -fpermissive -fcommon -w" install
+
+    - shell: bash
+      run: |
+        echo /tmp/git/bin >> "$GITHUB_PATH"
+        /tmp/git/bin/git --version
