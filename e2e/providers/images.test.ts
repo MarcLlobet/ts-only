@@ -86,28 +86,30 @@ const azureCommands = (
   }
 ).steps.flatMap(({ script }) => (script ? [script] : []));
 
+// Keyed by the tool's id in site/tools.ts, which prefixes each test's name.
 const providers: Record<string, { image: string; commands: string[] }> = {
-  "Bitbucket Pipelines": {
+  bitbucket: {
     image: bitbucketImage,
     commands: commandsIn(parseYaml(bitbucket)),
   },
-  CircleCI: {
+  circleci: {
     image: circleciImage,
     commands: commandsIn(parseYaml(circleci)),
   },
-  "Azure Pipelines": { image: "node:24", commands: azureCommands },
-  Jenkins: { image: jenkinsImage, commands: jenkinsCommands },
+  azure: { image: "node:24", commands: azureCommands },
+  jenkins: { image: jenkinsImage, commands: jenkinsCommands },
 };
 
-Object.entries(providers).forEach(([name, { image, commands }]) => {
+Object.entries(providers).forEach(([id, { image, commands }]) => {
+  const name = `[${id}]`;
   const script = commands.join(" && ");
 
-  test(`${name}: the example runs npx ts-only in an image`, () => {
+  test(`${name} the example runs npx ts-only in an image`, () => {
     assert.ok(image, "no image found in the example");
     assert.equal(script, "npx ts-only");
   });
 
-  test(`${name}: a clean repository passes in ${image}`, { timeout }, () => {
+  test(`${name} a clean repository passes in ${image}`, { timeout }, () => {
     const { status, output } = inImage(
       image,
       repo(clean),
@@ -118,7 +120,7 @@ Object.entries(providers).forEach(([name, { image, commands }]) => {
     assert.match(output, /No JavaScript files found/);
   });
 
-  test(`${name}: JavaScript fails in ${image}`, { timeout }, () => {
+  test(`${name} JavaScript fails in ${image}`, { timeout }, () => {
     const { status, output } = inImage(
       image,
       repo(dirty),
@@ -131,7 +133,7 @@ Object.entries(providers).forEach(([name, { image, commands }]) => {
   });
 });
 
-test("node:24 and cimg/node:lts include git", { timeout }, () => {
+test("[shared] node:24 and cimg/node:lts include git", { timeout }, () => {
   const dir = repo(clean);
   ["node:24", "cimg/node:lts"].forEach((image) => {
     const { status, output } = inImage(
@@ -146,7 +148,7 @@ test("node:24 and cimg/node:lts include git", { timeout }, () => {
 });
 
 ["node:24-slim", "node:24-alpine"].forEach((image) =>
-  test(`${image} has no git, and ts-only says so`, { timeout }, () => {
+  test(`[shared] ${image} has no git, and ts-only says so`, { timeout }, () => {
     const dir = repo(clean);
     const check = inImage(image, dir, "git --version", asHostUser());
     assert.notEqual(check.status, 0, check.output);
@@ -157,7 +159,7 @@ test("node:24 and cimg/node:lts include git", { timeout }, () => {
 );
 
 test(
-  "dubious ownership: the message, and the documented fix",
+  "[shared] dubious ownership: the message, and the documented fix",
   { timeout },
   () => {
     // Root in the container, checkout owned by the CI user on the host.

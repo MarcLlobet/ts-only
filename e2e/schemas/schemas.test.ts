@@ -47,27 +47,27 @@ const problems = (name: string, data: unknown): string | undefined => {
 };
 
 // The tools that have a schema and no runner to execute them (see site/tools.ts).
-const validated = TOOLS.flatMap(({ name, snippet, check }) =>
+const validated = TOOLS.flatMap(({ id, snippet, check }) =>
   snippet && check?.schema
-    ? [{ name, schema: check.schema, ...readSnippet(snippet) }]
+    ? [{ id, schema: check.schema, ...readSnippet(snippet) }]
     : [],
 );
 
-test("some tools are validated by a schema", () => {
+test("[shared] some tools are validated by a schema", () => {
   assert.deepEqual(
     validated.map(({ schema }) => schema).sort(),
     Object.keys(validators).sort(),
   );
 });
 
-validated.forEach(({ name, schema, file, code }) =>
-  test(`${name}: ${file} is valid for the ${schema} schema`, () => {
+validated.forEach(({ id, schema, file, code }) =>
+  test(`[${id}] ${file} is valid for the ${schema} schema`, () => {
     const data = file.endsWith(".json") ? JSON.parse(code) : parseYaml(code);
     assert.equal(problems(schema, data), undefined, file);
   }),
 );
 
-test("negative control: the validators reject broken configs", () => {
+test("[shared] negative control: the validators reject broken configs", () => {
   assert.notEqual(
     problems("bitbucket-pipelines", { pipelines: "nope" }),
     undefined,

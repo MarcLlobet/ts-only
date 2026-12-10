@@ -26,4 +26,25 @@ Releases are automatic. Start the pull request title with `patch:`, `minor:` or 
 | `test:e2e:providers` | the documented GitHub workflow (run with `act`, using this branch's Action) and GitLab job (`gitlab-ci-local`); the CircleCI, Bitbucket, Azure and Jenkins commands in the images they name, and what the docs claim about those images | Docker, `act` and `gitlab-ci-local`: practically CI-only           |
 | `test:e2e:schemas`   | the Bitbucket, Azure and VS Code tasks examples are valid for their vendor schema (vendored in `e2e/schemas/`; `pnpm run schemas:update` refreshes them); the tools with a schema are the ones marked in `site/tools.ts`                | nothing                                                            |
 
-In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`). It also installs the packed CLI on Node.js 18 to 26 (`e2e/node/check.sh`, one job per version), which is only done in CI. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), after each `Release` workflow completes on `main`, and on demand. There is no schedule.
+In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`), with one job per integration. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), when `main`'s pinned versions, snippets or tests change, after each `Release` workflow completes on `main`, every Monday, and on demand.
+
+## Integrations
+
+Every integration is an entry in `site/tools.ts`, and its id is the thread through everything:
+
+| Where                         | What                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| `docs/snippets/<snippet>/`    | the configuration the documentation shows, and the tests run                                       |
+| `e2e/…` tests named `[<id>] …` | its end-to-end tests; the prefix is how its job finds them                                        |
+| the E2E job `<name> [<id>]`   | one per integration, generated from `site/tools.ts` by `scripts/e2e.ts`                           |
+| `check.pins` and `check.setup` | the versions of the tool its test installs, and what its job installs first                       |
+| the label `integration:<id>`  | on Renovate's pull requests that update one of its pins or images; that pull request runs only its job |
+| **Last run** on the website   | its latest result on `main`, linking to the job, with the versions it tested                      |
+
+To add an integration: add it to `site/tools.ts` with a snippet and a `check`, write its tests with names starting `[<id>] `, pin the third-party tools they install in `check.pins`, and run `pnpm run renovate:update`. Its job, its Renovate watch and its place on the website follow from that. A test fails when `renovate.json` is out of date, and a job fails when no test with its prefix ran.
+
+Renovate only watches the integrations (`enabledManagers` in `renovate.json`); Dependabot keeps the project's own dependencies and actions. It needs the [Renovate GitHub app](https://github.com/apps/renovate) installed on the repository.
+
+## Git versions
+
+ts-only supports git 2.0 and later, so it only runs git commands that git 2.0 already had: `rev-parse --git-dir` rather than `--absolute-git-dir` (2.13), for instance. The `Compatibility` workflow (`.github/workflows/compatibility.yml`) builds git 2.0 from source and runs the unit tests on it, runs them on Windows and macOS, and installs the packed CLI and runs every command (`e2e/node/check.sh`) on Node.js 18 with git 2.0, on Windows and macOS, and on the newest Node.js. A newer git command fails there; a new command belongs in `e2e/node/check.sh` too.
