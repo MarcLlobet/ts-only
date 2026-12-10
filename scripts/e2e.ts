@@ -120,4 +120,6 @@ const main = (): void => {
   throw new Error("usage: node scripts/e2e.ts matrix | report <jobs.json>");
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+// Run as a script, not imported by a test.
+const [, script] = process.argv;
+if (script && import.meta.url === pathToFileURL(script).href) main();

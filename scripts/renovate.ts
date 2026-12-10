@@ -94,7 +94,9 @@ export const renovateConfig = (): Record<string, unknown> => ({
 export const renovateJson = (): string =>
   [JSON.stringify(renovateConfig(), null, 2), ""].join("\n");
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Run as a script, not imported by a test.
+const [, script] = process.argv;
+if (script && import.meta.url === pathToFileURL(script).href) {
   fs.writeFileSync(RENOVATE_FILE, renovateJson());
   console.info(`Wrote ${RENOVATE_FILE}`);
 }
