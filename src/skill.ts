@@ -104,10 +104,10 @@ const copySkill = (dir: string, version: string): void => {
 type InstallSkillOptions = {
   force?: boolean;
   version: string;
-}
+};
 export const installSkill = (
   dir: string,
-  options: InstallSkillOptions
+  options: InstallSkillOptions,
 ): Installed => {
   const { force, version } = options ?? {};
   const outcome = classify(readInstalled(dir), version);
@@ -120,11 +120,11 @@ export const installSkill = (
     (outcome.status === "newer" || outcome.status === "unversioned")
   ) {
     copySkill(dir, version);
-    return { 
-      status: "replaced", 
-      to: version, 
-      ...(outcome.status === "newer" && { from: outcome.from }) 
-    }
+    return {
+      status: "replaced",
+      to: version,
+      ...(outcome.status === "newer" && { from: outcome.from }),
+    };
   }
   return outcome;
 };
@@ -146,14 +146,4 @@ export const installMessage = (result: Installed, dir: string): string => {
     case "replaced":
       return `Replaced the ts-only skill in ${where}${result.from ? ` (was ${result.from})` : ""} with ${result.to}.`;
   }
-};
-
-/** A warning when the project's skill is older than this ts-only, or nothing. */
-export const staleSkillWarning = (
-  dir = skillsDir(),
-  version = packageVersion(),
-): string | undefined => {
-  const outcome = classify(readInstalled(dir), version);
-  if (outcome.status !== "updated") return undefined;
-  return `The ts-only skill in ${path.join(dir, SKILL_NAME)} is ${outcome.from}, older than ts-only ${version}. Run \`npx ts-only --install-skill\` to update it.`;
 };

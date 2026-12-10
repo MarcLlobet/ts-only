@@ -12,7 +12,6 @@ import {
   installSkill,
   packageVersion,
   skillsDir,
-  staleSkillWarning,
 } from "./skill.ts";
 
 const initCommand = (): void => {
@@ -35,7 +34,10 @@ const option = (args: string[], flag: string): string | undefined => {
 const installSkillCommand = (args: string[]): void => {
   const dir = option(args, "--dir") ?? skillsDir(args.includes("--global"));
   const version = packageVersion();
-  const result = installSkill(dir, { force: args.includes("--force"), version });
+  const result = installSkill(dir, {
+    force: args.includes("--force"),
+    version,
+  });
   const message = installMessage(result, dir);
   if (result.status === "newer" || result.status === "unversioned")
     console.warn(message);
@@ -49,8 +51,6 @@ const checkCommand = (paths: string[]): void => {
   );
   lines.forEach((line) => (ok ? console.info(line) : console.error(line)));
   if (!ok) process.exitCode = 1;
-  const stale = staleSkillWarning();
-  if (stale) console.warn(stale);
 };
 
 const args = process.argv.slice(2);

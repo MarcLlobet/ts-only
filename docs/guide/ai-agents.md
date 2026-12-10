@@ -42,7 +42,7 @@ metadata:
   version: 2.3.0
 ```
 
-Running `--install-skill` again with a newer ts-only replaces it. When ts-only checks a project whose skill is older than itself, it prints a warning with that command. It never replaces a newer copy, or one you have edited (an edited copy has no version), unless you add `--force`. See [`--install-skill`](/reference/cli#--install-skill) for every case.
+Running `--install-skill` again with a newer ts-only replaces it. It never replaces a newer copy, or one you have edited (an edited copy has no version), unless you add `--force`. See [`--install-skill`](/reference/cli#--install-skill) for every case.
 
 ## llms.txt
 

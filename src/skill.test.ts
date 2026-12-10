@@ -12,7 +12,6 @@ import {
   packageVersion,
   stamp,
   stampedVersion,
-  staleSkillWarning,
 } from "./skill.ts";
 
 const packaged = fs.readFileSync("skills/ts-only/SKILL.md", "utf8");
@@ -138,18 +137,7 @@ test("every outcome has a message that names the folder", () => {
   );
 });
 
-test("warns only when the installed skill is older", () => {
-  const dir = tmp();
-  assert.equal(staleSkillWarning(dir, "2.3.0"), undefined);
-  installSkill(dir, { version: "2.3.0" });
-  assert.equal(staleSkillWarning(dir, "2.3.0"), undefined);
-  assert.match(
-    staleSkillWarning(dir, "2.4.0") ?? "",
-    /is 2\.3\.0, older than ts-only 2\.4\.0\. Run `npx ts-only --install-skill`/,
-  );
-});
-
-test("the CLI installs the skill with the package's version, and warns when it gets old", () => {
+test("the CLI installs the skill with the package's version", () => {
   const dir = tmp();
   const cli = fileURLToPath(new URL("./cli.ts", import.meta.url));
   const run = (...args: string[]) =>
@@ -163,10 +151,12 @@ test("the CLI installs the skill with the package's version, and warns when it g
   assert.equal(stampedVersion(fs.readFileSync(file, "utf8")), packageVersion());
   assert.match(run("--install-skill").stdout, /already up to date/);
 
+  // An older copy is replaced, and a plain check never mentions the skill.
   fs.writeFileSync(file, stamp(packaged, "0.0.1"));
   const check = run();
-  assert.equal(check.status, 0, "the warning doesn't fail the check");
-  assert.match(check.stderr, /is 0\.0\.1, older than ts-only/);
+  assert.equal(check.status, 0, check.stderr);
+  assert.equal(check.stderr, "");
+  assert.match(run("--install-skill").stdout, /Updated the ts-only skill/);
 
   const custom = run("--install-skill", "--dir", "agents");
   assert.equal(custom.status, 0, custom.stderr);

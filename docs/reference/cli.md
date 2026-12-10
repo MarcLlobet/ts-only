@@ -68,12 +68,6 @@ What it does depends on what is already there:
 | A newer version              | Leaves it, unless you add `--force` |
 | A `SKILL.md` with no version | Leaves it, unless you add `--force` |
 
-When a check finds an older skill in `.claude/skills/ts-only/` (from the folder where you run it), it prints a warning to the standard error, without changing the exit code:
-
-```text
-The ts-only skill in .claude/skills/ts-only is 2.1.0, older than ts-only 2.3.0. Run `npx ts-only --install-skill` to update it.
-```
-
 ## Output
 
 When it finds nothing, it prints to the standard output:
