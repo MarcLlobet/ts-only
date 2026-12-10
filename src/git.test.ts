@@ -130,7 +130,7 @@ test("every form of stagePaths stages the same renames and deletions", () => {
   others.forEach((status) =>
     assert.equal(status, first, "every form stages the same"),
   );
-  assert.deepEqual(first.split("\n").sort(), [
+  assert.deepEqual([...first.split("\n")].sort(), [
     "A\tkept.log",
     "A\tsrc/b.ts",
     "D\tgone.js",
@@ -179,7 +179,7 @@ test("each command declares exactly the git operations its code runs", () => {
   COMMANDS.forEach(([command, file, needs]) =>
     assert.deepEqual(
       [...new Set(needs)].sort(),
-      operationsUsed(file).sort(),
+      [...operationsUsed(file)].sort(),
       `${command}: GIT_NEEDS in src/${file}`,
     ),
   );
