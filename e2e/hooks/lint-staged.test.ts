@@ -4,11 +4,9 @@ import { test } from "node:test";
 import { commit, json, makeRepo, must, sh, snippet, write } from "../lib.ts";
 import { install, writePackage } from "./helpers.ts";
 
-const PAGE = "integrations/local";
-
 test("lint-staged: passes staged JavaScript to ts-only, and only then", () => {
   const dir = makeRepo();
-  writePackage(dir, json(snippet(PAGE, "package.json", "lint-staged")));
+  writePackage(dir, json(snippet("lint-staged")));
   install(dir, "npm", { tools: ["husky", "lint-staged"] });
   must(dir, "npx husky");
   write(dir, { ".husky/pre-commit": "npx lint-staged\n" });

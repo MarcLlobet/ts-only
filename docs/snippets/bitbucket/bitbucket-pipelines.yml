@@ -1,0 +1,7 @@
+pipelines:
+  default:
+    - step:
+        name: ts-only
+        image: node:24
+        script:
+          - npx ts-only

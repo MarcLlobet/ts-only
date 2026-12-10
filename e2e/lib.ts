@@ -1,4 +1,4 @@
-// Shared by every end-to-end test: read the documented examples, build throwaway
+// Shared by every end-to-end test: read the documented snippets, build throwaway
 // git repositories around them, pack the CLI, and run real tools.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -55,29 +55,10 @@ export const must = (
 export const available = (command: string): boolean =>
   sh(root, `command -v ${command}`).status === 0;
 
-// ---- the documentation --------------------------------------------------
+// ---- the documented snippets --------------------------------------------
 
-export type Example = { lang: string; label: string; code: string };
-
-export const examples = (page: string): Example[] =>
-  [
-    ...fs
-      .readFileSync(path.join(root, "docs", `${page}.md`), "utf8")
-      .matchAll(/^```(\S*)(?: \[([^\]]+)\])?\n([\s\S]*?)\n```$/gm),
-  ].map(([, lang = "", label = "", code = ""]) => ({ lang, label, code }));
-
-/** The one documented snippet with this label (and containing `needle`, when a label repeats). */
-export const snippet = (page: string, label: string, needle = ""): string => {
-  const found = examples(page).filter(
-    (example) => example.label === label && example.code.includes(needle),
-  );
-  assert.equal(
-    found.length,
-    1,
-    `expected one "${label}" example containing "${needle}" in docs/${page}.md, found ${found.length}`,
-  );
-  return found.map(({ code }) => code).join("");
-};
+// The files the documentation shows (docs/snippets/<id>), run as they are.
+export { readSnippet, snippet } from "../site/snippets.ts";
 
 /** A text file ends with a line break. */
 export const eol = (text: string): string => [text, ""].join("\n");

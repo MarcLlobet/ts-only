@@ -13,14 +13,7 @@ The commands below assume ts-only is installed as a development dependency (see 
 
 A script gives everyone, and every other tool, one name to call:
 
-```json [package.json]
-{
-  "scripts": {
-    "check:ts-only": "ts-only",
-    "check": "npm run check:ts-only && npm run lint && npm run typecheck"
-  }
-}
-```
+<<< snippet scripts
 
 ## Husky
 
@@ -28,21 +21,13 @@ A script gives everyone, and every other tool, one name to call:
 
 ::: code-group
 
-```sh [npm]
-npx ts-only
-```
+<<< snippet husky-npm [npm]
 
-```sh [pnpm]
-pnpm exec ts-only
-```
+<<< snippet husky-pnpm [pnpm]
 
-```sh [yarn]
-yarn ts-only
-```
+<<< snippet husky-yarn [yarn]
 
-```sh [bun]
-bunx ts-only
-```
+<<< snippet husky-bun [bun]
 
 :::
 
@@ -58,34 +43,17 @@ If the hook already runs other checks, add the line to the list, ideally first: 
 
 [lint-staged](https://github.com/lint-staged/lint-staged) hands the staged files to a command. ts-only accepts paths, so you can run it only when a JavaScript file is staged:
 
-```json [package.json]
-{
-  "lint-staged": {
-    "*.{js,jsx,mjs,cjs}": "ts-only"
-  }
-}
-```
+<<< snippet lint-staged
 
 Run lint-staged from your Git hook, for example with the line `npx lint-staged` in `.husky/pre-commit` (see [Husky](#husky)). It checks just the staged JavaScript files, still honouring `.tsonlyignore`. Staged files that are already ignored pass, and when no JavaScript is staged ts-only does not run.
 
 ## Lefthook
 
-```yaml [lefthook.yml]
-pre-commit:
-  commands:
-    ts-only:
-      run: npx ts-only
-```
+<<< snippet lefthook
 
 ## simple-git-hooks
 
-```json [package.json]
-{
-  "simple-git-hooks": {
-    "pre-commit": "npx ts-only"
-  }
-}
-```
+<<< snippet simple-git-hooks
 
 Run `npx simple-git-hooks` once after changing it, to install the hook.
 
@@ -93,34 +61,13 @@ Run `npx simple-git-hooks` once after changing it, to install the hook.
 
 With the [pre-commit](https://pre-commit.com) framework, define a local hook. `pass_filenames: false` makes it check the whole repository:
 
-```yaml [.pre-commit-config.yaml]
-repos:
-  - repo: local
-    hooks:
-      - id: ts-only
-        name: ts-only
-        entry: npx ts-only
-        language: system
-        pass_filenames: false
-```
+<<< snippet pre-commit
 
 ## VS Code
 
 Add a task, and run it from **Terminal → Run Task**:
 
-```json [.vscode/tasks.json]
-{
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "ts-only",
-      "type": "shell",
-      "command": "npx ts-only",
-      "problemMatcher": []
-    }
-  ]
-}
-```
+<<< snippet vscode
 
 ## Keep it fast
 

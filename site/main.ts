@@ -223,7 +223,9 @@ const setUpTabs = (): void => {
 const setUpCopy = (): void =>
   document
     .querySelectorAll<HTMLButtonElement>("button[data-copy]")
-    .forEach((copy) =>
+    .forEach((copy) => {
+      // Without a script there is nothing to copy with, so the button starts hidden.
+      copy.hidden = false;
       copy.addEventListener("click", () => {
         const text = query(`#${copy.dataset.copy}`).textContent ?? "";
         const say = (message: string): void => {
@@ -234,8 +236,8 @@ const setUpCopy = (): void =>
           () => say("Copied"),
           () => say("Copy failed"),
         );
-      }),
-    );
+      });
+    });
 
 render();
 setUpForm();

@@ -8,7 +8,7 @@ pnpm run tscheck
 pnpm run build:site   # builds the website and the documentation into _site/
 ```
 
-The documentation is Markdown in `docs/`. Add a page there and list it in `site/docs-config.ts`; the tests check that every link, anchor and example in it is valid.
+The documentation is Markdown in `docs/`. Add a page there and list it in `site/docs-config.ts`; the tests check that every link and anchor in it is valid. A configuration snippet (a workflow, a hook, a task) is not written in the page: it is a file in `docs/snippets/<id>/`, at the path where users put it, and the page includes it with `<<< snippet <id>`. The landing page and the end-to-end tests read that same file. Which tools exist, and how each is verified, is the list in `site/tools.ts`; the picker and the compatibility tables are generated from it.
 
 ## Releases
 
@@ -16,14 +16,14 @@ Releases are automatic. Start the pull request title with `patch:`, `minor:` or 
 
 ## Tests
 
-`pnpm test` is fast and offline: unit tests and the documentation tests (every link, anchor and example in `docs/`). It is what the pre-commit hook and the `CI` workflow run.
+`pnpm test` is fast and offline: unit tests and the documentation tests (every link and anchor in `docs/`, and that each snippet parses and runs ts-only). It is what the pre-commit hook and the `CI` workflow run.
 
 `pnpm run test:e2e` runs the end-to-end tests in `e2e/`. They install and run the real tools the documentation recommends, so they need network access, and some need Docker:
 
-| Command              | What it proves                                                                                                                                                                                                                              | Needs                                                              |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `test:e2e:hooks`     | the documented Husky (npm, pnpm, yarn, bun), lint-staged, Lefthook, simple-git-hooks, pre-commit and package script setups block JavaScript on a real `git commit`; workspaces (npm, pnpm, yarn 4)                                          | network; bun and pre-commit are skipped locally when not installed |
-| `test:e2e:providers` | the documented GitHub workflow (run with `act`, using this branch's Action) and GitLab job (`gitlab-ci-local`); the CircleCI, Bitbucket, Azure and Jenkins commands in the images they name, and what the docs claim about those images     | Docker, `act` and `gitlab-ci-local`: practically CI-only           |
-| `test:e2e:schemas`   | the Bitbucket, Azure and VS Code tasks examples are valid for their vendor schema (vendored in `e2e/schemas/`; `pnpm run schemas:update` refreshes them); every other documented config must be checked by a real tool or be listed as such | nothing                                                            |
+| Command              | What it proves                                                                                                                                                                                                                          | Needs                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `test:e2e:hooks`     | the documented Husky (npm, pnpm, yarn, bun), lint-staged, Lefthook, simple-git-hooks, pre-commit and package script setups block JavaScript on a real `git commit`; workspaces (npm, pnpm, yarn 4)                                      | network; bun and pre-commit are skipped locally when not installed |
+| `test:e2e:providers` | the documented GitHub workflow (run with `act`, using this branch's Action) and GitLab job (`gitlab-ci-local`); the CircleCI, Bitbucket, Azure and Jenkins commands in the images they name, and what the docs claim about those images | Docker, `act` and `gitlab-ci-local`: practically CI-only           |
+| `test:e2e:schemas`   | the Bitbucket, Azure and VS Code tasks examples are valid for their vendor schema (vendored in `e2e/schemas/`; `pnpm run schemas:update` refreshes them); the tools with a schema are the ones marked in `site/tools.ts`                | nothing                                                            |
 
-In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`). It runs on pull requests that touch `docs/`, `e2e/`, `src/` or their dependencies (path-filtered), after each `Release` workflow completes on `main`, and on demand. There is no schedule.
+In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`). It also installs the packed CLI on Node.js 18 to 26 (`e2e/node/check.sh`, one job per version), which is only done in CI. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), after each `Release` workflow completes on `main`, and on demand. There is no schedule.

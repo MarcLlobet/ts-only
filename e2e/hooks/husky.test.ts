@@ -1,16 +1,13 @@
 // Husky v9, with the line the documentation shows for each package manager.
 // HOOKS_PM=npm,pnpm limits the run; without it, the managers installed here run.
-import assert from "node:assert/strict";
 import { test } from "node:test";
-import { available, makeRepo, must, snippet } from "../lib.ts";
+import { available, makeRepo, must, readSnippet, write } from "../lib.ts";
 import {
   assertBlocksJavaScript,
   install,
   writePackage,
   type Manager,
 } from "./helpers.ts";
-
-const PAGE = "integrations/local";
 
 // How each manager runs a locally installed binary (to initialise Husky).
 const EXEC: Record<Manager, string> = {
@@ -32,11 +29,9 @@ managers.forEach((manager) =>
     install(dir, manager, { tools: ["husky"] });
     must(dir, `${EXEC[manager]} husky`);
 
-    // The documented line for this manager, put in the hook with the documented command.
-    const line = snippet(PAGE, manager);
-    const create = snippet(PAGE, "", "echo ");
-    assert.match(create, />> \.husky\/pre-commit$/);
-    must(dir, create.replace("npx ts-only", line));
+    // The documented hook for this manager, where the documentation says it goes.
+    const { file, code } = readSnippet(`husky-${manager}`);
+    write(dir, { [file]: code });
 
     assertBlocksJavaScript(dir);
   }),

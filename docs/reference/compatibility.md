@@ -18,31 +18,19 @@ Every tool this documentation shows is checked by an automated test, and the pag
 | **Same image** | The commands the example uses run inside the image it names. This proves the commands and the image, not the provider's own service.                                                                                           |
 | **Schema**     | The documented configuration is validated against the official schema published on [SchemaStore](https://www.schemastore.org).                                                                                                 |
 
-The snippets are read from this documentation when the tests run, so a page can't drift from what is tested.
+Each snippet on the documentation and on the landing page is a file in `docs/snippets`, and the tests run that same file, so what you read is what is tested.
 
 ## Continuous integration
 
-| Tool                | Verified by           | How                                                                                                       |
-| ------------------- | --------------------- | --------------------------------------------------------------------------------------------------------- |
-| GitHub Actions      | Real tool             | [`act`](https://github.com/nektos/act) runs the documented workflow with this repository's Action.        |
-| GitLab CI           | Real tool             | [`gitlab-ci-local`](https://github.com/firecow/gitlab-ci-local) with Docker.                              |
-| CircleCI            | Same image            | The commands run in `cimg/node:lts`. The current CircleCI CLI can't run a job locally.                    |
-| Bitbucket Pipelines | Same image and schema | There is no official local runner. The commands run in `node:24`, and the config is validated.            |
-| Azure Pipelines     | Same image and schema | There is no official local runner. `node:24` stands in for the hosted agent, and the config is validated. |
-| Jenkins             | Same image            | No schema exists for a `Jenkinsfile`. The commands run in `node:24`.                                      |
+<<< table ci
 
 ## Git hooks, scripts and editors
 
-| Tool             | Verified by | How                                                                              |
-| ---------------- | ----------- | -------------------------------------------------------------------------------- |
-| Package scripts  | Real tool   | `npm run check:ts-only`.                                                         |
-| Husky            | Real tool   | A real commit, with npm, pnpm, Yarn 1 and Bun.                                   |
-| lint-staged      | Real tool   | Called from a Husky hook. It only runs ts-only when a JavaScript file is staged. |
-| Lefthook         | Real tool   | A real commit.                                                                   |
-| simple-git-hooks | Real tool   | A real commit.                                                                   |
-| pre-commit       | Real tool   | A real commit, with `pre-commit` installed from PyPI.                            |
-| Workspaces       | Real tool   | The aggregated command with npm, pnpm and Yarn 4 in a small monorepo.            |
-| VS Code tasks    | Schema      | An editor task, so it is validated and not run.                                  |
+<<< table local
+
+## Node.js
+
+The command line tool needs **Node.js 18 or later**. In CI, the [E2E workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/e2e.yml) installs the packed package on every Node.js line from that minimum to the newest, and checks that it fails on a JavaScript file, passes after `--init`, and reports a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
 
 ## Package managers
 

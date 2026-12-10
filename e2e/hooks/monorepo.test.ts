@@ -15,7 +15,6 @@ import {
 } from "../lib.ts";
 import { install, writePackage, type Manager } from "./helpers.ts";
 
-const PAGE = "guide/monorepos";
 const PACKAGES = ["ui", "api"];
 
 const wanted = process.env.HOOKS_PM?.split(",").map((name) => name.trim());
@@ -39,7 +38,7 @@ const workspace = (manager: Manager): string => {
           {
             name,
             version: "1.0.0",
-            ...json(snippet(PAGE, "packages/ui/package.json")),
+            ...json(snippet("monorepo-package")),
           },
           null,
           2,
@@ -67,7 +66,7 @@ const workspace = (manager: Manager): string => {
 managers.forEach((manager) =>
   test(`workspaces with ${manager}: the aggregated command fails when a package has JavaScript`, () => {
     const dir = workspace(manager);
-    const command = snippet(PAGE, manager);
+    const command = snippet(`workspaces-${manager}`);
     const check = (): ReturnType<typeof sh> =>
       sh(dir, `git add -A && ${command}`);
 

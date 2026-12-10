@@ -1,4 +1,4 @@
-// One test per tool the documentation shows. Each example is parsed and checked
+// One test per tool the documentation shows. Each snippet is parsed and checked
 // for the thing that matters: it runs ts-only, in the right place. The commands
 // the pages tell people to type are run against the real CLI too.
 import assert from "node:assert/strict";
@@ -9,6 +9,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
+import { fences } from "./docs-build.ts";
+import { expandIncludes } from "./includes.ts";
+import { readSnippet, snippet } from "./snippets.ts";
+import { compatibilityTable, TOOLS } from "./tools.ts";
 
 // A git hook exports GIT_DIR and friends, which would point the repo below at the real one.
 Object.keys(process.env)
@@ -16,41 +20,27 @@ Object.keys(process.env)
   // eslint-disable-next-line functional/immutable-data -- the only way to unset an env var
   .forEach((name) => delete process.env[name]);
 
-const read = (page: string): string =>
-  fs.readFileSync(`docs/${page}.md`, "utf8");
+// The Markdown of a page, with its snippets in place, as the site renders it.
+const page = (name: string): string =>
+  expandIncludes(fs.readFileSync(`docs/${name}.md`, "utf8"), {
+    snippet: readSnippet,
+    table: compatibilityTable,
+  });
 
-type Example = { lang: string; label: string; code: string };
 type Step = { uses?: string; run?: string; script?: string };
 
-const examples = (page: string): Example[] =>
-  [
-    ...read(page).matchAll(/^```(\S*)(?: \[([^\]]+)\])?\n([\s\S]*?)\n```$/gm),
-  ].map(([, lang = "", label = "", code = ""]) => ({ lang, label, code }));
-
-const ci = examples("integrations/ci");
-const local = examples("integrations/local");
-
-const example = (list: Example[], label: string): Example => {
-  const found = list.find((item) => item.label === label);
-  assert.ok(found, `the example ${label} is missing from the documentation`);
-  return found;
-};
-
-const yamlOf = <T>(label: string, list = ci): T =>
-  parseYaml(example(list, label).code) as T;
+const yamlOf = <T>(id: string): T => parseYaml(snippet(id)) as T;
+const jsonOf = <T>(id: string): T => JSON.parse(snippet(id)) as T;
 
 const runs = (command: unknown): boolean =>
   typeof command === "string" && /\bnpx ts-only\b/.test(command);
 
-const headings = (page: string): string[] =>
-  [...read(page).matchAll(/^## (.+)$/gm)].map(([, title = ""]) => title);
-
 const CI_PROVIDERS: Record<string, () => void> = {
-  "GitHub Actions": () => {
+  github: () => {
     const { on, jobs } = yamlOf<{
       on: Record<string, unknown>;
       jobs: Record<string, { steps: Step[] }>;
-    }>(".github/workflows/ts-only.yml");
+    }>("github-actions");
     const { steps } = jobs["ts-only"] as { steps: Step[] };
     const uses = steps.map((step) => step.uses ?? "");
     const checkout = uses.findIndex((use) =>
@@ -63,17 +53,17 @@ const CI_PROVIDERS: Record<string, () => void> = {
     );
     assert.ok("pull_request" in on);
   },
-  "GitLab CI": () => {
+  gitlab: () => {
     const jobs = Object.values(
-      yamlOf<Record<string, { script?: string[] }>>(".gitlab-ci.yml"),
+      yamlOf<Record<string, { script?: string[] }>>("gitlab"),
     );
     assert.ok(jobs.some((job) => job.script?.some(runs)));
   },
-  CircleCI: () => {
+  circleci: () => {
     const { jobs, workflows } = yamlOf<{
       jobs: Record<string, { steps: (string | Step)[] }>;
       workflows: Record<string, { jobs: string[] }>;
-    }>(".circleci/config.yml");
+    }>("circleci");
     const { steps } = jobs["ts-only"] as { steps: (string | Step)[] };
     const checkout = steps.indexOf("checkout");
     const run = steps.findIndex(
@@ -82,42 +72,42 @@ const CI_PROVIDERS: Record<string, () => void> = {
     assert.ok(checkout >= 0 && run > checkout, "check out, then run ts-only");
     assert.deepEqual(workflows["checks"]?.jobs, ["ts-only"]);
   },
-  "Bitbucket Pipelines": () => {
+  bitbucket: () => {
     const { pipelines } = yamlOf<{
       pipelines: { default: { step: { script: string[] } }[] };
-    }>("bitbucket-pipelines.yml");
+    }>("bitbucket");
     const [entry] = pipelines.default;
     assert.ok(entry?.step.script.some(runs));
   },
-  "Azure Pipelines": () => {
+  azure: () => {
     const config = yamlOf<{ steps: Step[]; trigger: unknown; pr: unknown }>(
-      "azure-pipelines.yml",
+      "azure",
     );
     assert.ok(config.steps.some((step) => runs(step.script)));
     assert.ok(config.trigger && config.pr);
   },
-  Jenkins: () => {
-    const { code } = example(ci, "Jenkinsfile");
+  jenkins: () => {
+    const code = snippet("jenkins");
     assert.match(code, /^pipeline \{/);
     assert.match(code, /sh 'npx ts-only'/);
   },
 };
 
-test("every CI provider the page documents has a test, and the other way round", () => {
-  const documented = headings("integrations/ci").filter(
-    (title) => title !== "Any other CI",
-  );
-  assert.deepEqual([...documented].sort(), Object.keys(CI_PROVIDERS).sort());
+test("every CI provider with a snippet has a test, and the other way round", () => {
+  const providers = TOOLS.filter(
+    ({ group, snippet: folder }) => group === "CI" && folder,
+  ).map(({ id }) => id);
+  assert.deepEqual([...providers].sort(), Object.keys(CI_PROVIDERS).sort());
 });
 
-Object.entries(CI_PROVIDERS).forEach(([name, check]) =>
-  test(`${name}: the example runs ts-only`, check),
+Object.entries(CI_PROVIDERS).forEach(([id, check]) =>
+  test(`${id}: the snippet runs ts-only`, check),
 );
 
 test("lefthook runs ts-only on pre-commit", () => {
   const config = yamlOf<{
     "pre-commit": { commands: Record<string, { run: string }> };
-  }>("lefthook.yml", local);
+  }>("lefthook");
   assert.ok(runs(config["pre-commit"].commands["ts-only"]?.run));
 });
 
@@ -126,7 +116,7 @@ test("pre-commit runs ts-only on the whole repository", () => {
     repos: {
       hooks: { entry: string; pass_filenames: boolean; language: string }[];
     }[];
-  }>(".pre-commit-config.yaml", local);
+  }>("pre-commit");
   const [repo] = repos;
   const [hook] = repo?.hooks ?? [];
   assert.ok(runs(hook?.entry));
@@ -135,19 +125,39 @@ test("pre-commit runs ts-only on the whole repository", () => {
 });
 
 test("simple-git-hooks, lint-staged and the script run ts-only", () => {
-  const jsons = local
-    .filter((item) => item.lang === "json" && item.label === "package.json")
-    .map((item) => JSON.parse(item.code));
-  const pick = (key: string) => jsons.find((json) => key in json)?.[key];
-  assert.ok(runs(pick("simple-git-hooks")["pre-commit"]));
-  assert.equal(pick("lint-staged")["*.{js,jsx,mjs,cjs}"], "ts-only");
-  assert.equal(pick("scripts")["check:ts-only"], "ts-only");
+  assert.ok(
+    runs(
+      jsonOf<{ "simple-git-hooks": Record<string, string> }>(
+        "simple-git-hooks",
+      )["simple-git-hooks"]["pre-commit"],
+    ),
+  );
+  assert.equal(
+    jsonOf<{ "lint-staged": Record<string, string> }>("lint-staged")[
+      "lint-staged"
+    ]["*.{js,jsx,mjs,cjs}"],
+    "ts-only",
+  );
+  assert.equal(
+    jsonOf<{ scripts: Record<string, string> }>("scripts").scripts[
+      "check:ts-only"
+    ],
+    "ts-only",
+  );
+});
+
+test("every Husky hook runs ts-only", () => {
+  ["npm", "pnpm", "yarn", "bun"].forEach((manager) =>
+    assert.match(
+      snippet(`husky-${manager}`),
+      /\bts-only\n$/,
+      `${manager}: the hook calls ts-only`,
+    ),
+  );
 });
 
 test("the VS Code task runs ts-only", () => {
-  const { tasks } = JSON.parse(example(local, ".vscode/tasks.json").code) as {
-    tasks: { command: string }[];
-  };
+  const { tasks } = jsonOf<{ tasks: { command: string }[] }>("vscode");
   const [task] = tasks;
   assert.ok(runs(task?.command));
 });
@@ -163,7 +173,10 @@ const documentedArguments = (): string[][] =>
     "integrations/ci",
     "reference/cli",
   ]
-    .flatMap((page) => examples(page).filter(({ lang }) => lang !== "text"))
+    .map(page)
+    .flatMap((markdown) =>
+      fences(markdown).filter(({ lang }) => lang !== "text"),
+    )
     .map(({ code }) => code)
     .flatMap((code) => [...code.matchAll(INVOCATION)])
     .map(([, args = ""]) => args.trim().split(/\s+/).filter(Boolean));

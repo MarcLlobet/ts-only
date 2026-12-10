@@ -484,26 +484,116 @@ h3 {
   text-align: center;
 }
 
-.works-list {
-  list-style: none;
+.tools {
+  position: relative;
   display: grid;
-  gap: 0.6rem;
-  max-width: 46rem;
-  margin: 1.25rem auto;
-  padding: 0;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  margin: 1.5rem 0 2.5rem;
+  text-align: left;
 }
 
-.works-list li {
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+.tool-group {
+  grid-column: 1 / -1;
+  margin: 0.75rem 0 0;
   color: var(--muted);
+  font: 600 0.75rem var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.works-list strong {
-  display: block;
+.tool-item {
+  display: contents;
+}
+
+/* The radio buttons are the state: CSS shows the panel after the checked one. */
+.tool-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--text);
+  font: 0.9rem var(--sans);
+  cursor: pointer;
+}
+
+.tool:hover {
+  border-color: var(--muted);
+}
+
+.tool-radio:focus-visible + .tool {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tool-radio:checked + .tool {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tool-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font: 700 0.7rem var(--mono);
+}
+
+.tool-radio:checked + .tool .tool-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* After every tile, whatever order the tools are in; only the checked tool's shows. */
+.tool-panel {
+  display: none;
+  order: 1;
+  grid-column: 1 / -1;
+  margin-top: 0.75rem;
+}
+
+.tool-radio:checked ~ .tool-panel {
+  display: block;
+}
+
+.copy[hidden] {
+  display: none;
+}
+
+.tool-panel .tool-file {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+.tool-panel .tool-file code {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tool-panel .note {
+  margin: 0.75rem 0 0;
 }
 
 .works .section-lead {

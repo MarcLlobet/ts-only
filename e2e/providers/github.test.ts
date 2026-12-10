@@ -45,7 +45,7 @@ const act = (files: Files): Result =>
         {
           ...files,
           ...actionFiles,
-          [WORKFLOW]: snippet("integrations/ci", WORKFLOW).replace(
+          [WORKFLOW]: snippet("github-actions").replace(
             "MarcLlobet/ts-only@v2",
             "./",
           ),
