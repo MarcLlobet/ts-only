@@ -1,8 +1,8 @@
-// `ts-only --ignore` lives in its own module so the check, which is what runs
+// `ts-only ignore` lives in its own module so the check, which is what runs
 // on every commit and in the GitHub Action, never loads it. The CLI imports it
-// only when --ignore is given.
+// only when `ignore` is given.
 import fs from "node:fs";
-import { findJavaScript, IGNORE_FILE } from "./ts-only.ts";
+import { countLabel, findJavaScript, IGNORE_FILE } from "./ts-only.ts";
 
 /** Escapes a path so a .gitignore-style line matches only that file. */
 const toPattern = (file: string): string =>
@@ -16,8 +16,8 @@ export const ignore = (): string[] => {
   const ignoreFile = IGNORE_FILE;
   if (fs.existsSync(ignoreFile))
     throw new Error(
-      `${ignoreFile} already exists. --ignore only creates the first one.
-To keep a new file as JavaScript, add its path to it. To start over, delete it and run --ignore again.`,
+      `${ignoreFile} already exists. \`ts-only ignore\` only creates the first one.
+To keep a new file as JavaScript, add its path to it. To start over, delete it and run \`ts-only ignore\` again.`,
     );
   const files = findJavaScript();
   fs.writeFileSync(
@@ -29,4 +29,11 @@ To keep a new file as JavaScript, add its path to it. To start over, delete it a
     ].join("\n") + "\n",
   );
   return files;
+};
+
+export const run = (): void => {
+  const files = ignore();
+  console.info(
+    `Created ${IGNORE_FILE} with ${countLabel(files.length)}. New JavaScript files will fail from now on.`,
+  );
 };

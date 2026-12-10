@@ -62,6 +62,10 @@ export const findJavaScript = (target: string | string[] = "."): string[] => {
   );
 };
 
+/** Every JavaScript file git has in `target`, including the ones a .tsonlyignore lists. */
+export const findAllJavaScript = (target: string | string[] = "."): string[] =>
+  gitFiles(toTargets(target)).filter(isJavaScript);
+
 /** The lines of a .tsonlyignore that can match a file: not blank, not a comment, not a `!` re-include. */
 const patternLines = (content: string): { line: number; pattern: string }[] =>
   content

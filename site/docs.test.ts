@@ -99,8 +99,7 @@ test("the examples only use options the CLI has", () => {
     .flatMap((line) => line.match(/\s--[\w-]+/g) ?? [])
     .map((flag) => flag.trim());
   const known = new Set([
-    "--ignore",
-    "--skill",
+    "--branch",
     "--global",
     "--dir",
     "--force",

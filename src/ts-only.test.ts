@@ -149,7 +149,7 @@ test("checks several paths at once without repeating files", () => {
   );
 });
 
-test("--ignore lists today's JavaScript so only new files fail", () => {
+test("ignore lists today's JavaScript so only new files fail", () => {
   const dir = repo({
     "a.js": "",
     "src/b.jsx": "",
@@ -181,17 +181,17 @@ test("reports what git said instead of guessing", () => {
   );
 });
 
-test("the CLI accepts several paths and --ignore", () => {
+test("the CLI accepts several paths and ignore", () => {
   const dir = project();
   assert.equal(run("./cli.ts", ["src/old", "legacy"], dir).status, 1);
   assert.equal(
     run("./cli.ts", ["src/old", "src/vite.config.mjs"], dir).status,
     0,
   );
-  const created = run("./cli.ts", ["--ignore"], dir);
+  const created = run("./cli.ts", ["ignore"], dir);
   assert.equal(created.status, 2, "project() already has a .tsonlyignore");
   assert.match(created.stderr, /already exists/);
-  assert.match(created.stderr, /delete it and run --ignore again/);
+  assert.match(created.stderr, /delete it and run `ts-only ignore` again/);
 });
 
 test("explains what a config file needs", () => {
@@ -293,9 +293,9 @@ test("the CLI fails on an unused line, and passes once it is deleted", () => {
   assert.equal(run("./cli.ts", [], dir).status, 0);
 });
 
-test("--ignore writes lines that are all in use", () => {
+test("ignore writes lines that are all in use", () => {
   const dir = repo({ "a.js": "", "src/b.mjs": "" });
-  assert.equal(run("./cli.ts", ["--ignore"], dir).status, 0);
+  assert.equal(run("./cli.ts", ["ignore"], dir).status, 0);
   assert.equal(run("./cli.ts", [], dir).status, 0);
   fs.rmSync(path.join(dir, "a.js"));
   execFileSync("git", ["add", "-A"], { cwd: dir });
@@ -364,6 +364,6 @@ test("the old flag names still work, with a warning", () => {
   const dir = repo({ "a.js": "" });
   const old = run("./cli.ts", ["--init"], dir);
   assert.equal(old.status, 0, old.stderr);
-  assert.match(old.stderr, /--init is now --ignore/);
+  assert.match(old.stderr, /--init is now `ts-only ignore`/);
   assert.ok(fs.existsSync(path.join(dir, ".tsonlyignore")));
 });

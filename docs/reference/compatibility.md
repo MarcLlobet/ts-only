@@ -30,7 +30,7 @@ Each snippet on the documentation and on the landing page is a file in `docs/sni
 
 ## Node.js
 
-The command line tool needs **Node.js 18 or later**. In CI, the [E2E workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/e2e.yml) installs the packed package on every Node.js line from that minimum to the newest, and checks that it fails on a JavaScript file, passes after `--ignore`, and reports a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
+The command line tool needs **Node.js 18 or later**. In CI, the [E2E workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/e2e.yml) installs the packed package on every Node.js line from that minimum to the newest, and checks that it fails on a JavaScript file, passes after `ts-only ignore`, and reports a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
 
 ## Package managers
 

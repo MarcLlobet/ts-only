@@ -39,7 +39,7 @@ A path you passed doesn't exist. Check the spelling, and where you run the comma
 
 ## .tsonlyignore already exists
 
-`--ignore` only creates the first file, so it never overwrites yours. To keep a new file as JavaScript, add its path to the existing one. To start over, delete it and run `npx ts-only --ignore` again.
+`ts-only ignore` only creates the first file, so it never overwrites yours. To keep a new file as JavaScript, add its path to the existing one. To start over, delete it and run `npx ts-only ignore` again.
 
 ## unused line in .tsonlyignore
 

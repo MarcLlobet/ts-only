@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+// A git hook exports GIT_DIR and friends, which would point the repos below at the real one.
+Object.keys(process.env)
+  .filter((name) => name.startsWith("GIT_"))
+  // eslint-disable-next-line functional/immutable-data -- the only way to unset an env var
+  .forEach((name) => delete process.env[name]);
+
+const cli = fileURLToPath(new URL("./cli.ts", import.meta.url));
+const run = (dir: string, ...args: string[]) =>
+  spawnSync(process.execPath, [cli, ...args], { cwd: dir, encoding: "utf8" });
+const git = (dir: string, ...args: string[]): string =>
+  execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+
+/** A repository with one commit, in a folder of its own so its worktree lands next to it. */
+const committed = (files: Record<string, string>): string => {
+  const dir = path.join(
+    fs.mkdtempSync(path.join(os.tmpdir(), "ts-only-migrate-")),
+    "app",
+  );
+  Object.entries(files).forEach(([file, content]) => {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), content);
+  });
+  git(dir, "init", "-q");
+  git(dir, "config", "user.name", "Test");
+  git(dir, "config", "user.email", "test@example.com");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "start");
+  return dir;
+};
+
+test("migrate renames the JavaScript on a new branch, in its own folder", () => {
+  const dir = committed({
+    "a.js": "export const a = 1;\n",
+    "src/b.jsx": "",
+    "src/c.mjs": "",
+    "src/d.cjs": "",
+    "taken.js": "",
+    "taken.ts": "",
+    "keep.ts": "",
+    ".tsonlyignore": "# legacy\n/src/b.jsx\n/taken.js\n/src/c.mjs\n",
+    "lib/.tsonlyignore": "/old.js\n",
+    "lib/old.js": "",
+  });
+  const result = run(dir, "migrate");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Renamed 5 JavaScript files to TypeScript on the branch ts-only\/migrate/);
+  assert.match(result.stdout, /taken\.js/);
+  assert.match(result.stdout, /\.\.\/app-ts-only-migrate/);
+
+  // The user's folder and branch are untouched.
+  assert.ok(fs.existsSync(path.join(dir, "a.js")));
+  assert.equal(git(dir, "status", "--porcelain"), "");
+  assert.notEqual(git(dir, "branch", "--show-current"), "ts-only/migrate");
+
+  const worktree = path.join(path.dirname(dir), "app-ts-only-migrate");
+  assert.deepEqual(git(worktree, "ls-files").split("\n").sort(), [
+    ".tsonlyignore",
+    "a.ts",
+    "keep.ts",
+    "lib/old.ts",
+    "src/b.tsx",
+    "src/c.mts",
+    "src/d.cts",
+    "taken.js",
+    "taken.ts",
+  ]);
+  assert.equal(fs.readFileSync(path.join(worktree, "a.ts"), "utf8"), "export const a = 1;\n");
+  // Its lines are gone; a file with no pattern left is deleted.
+  assert.equal(
+    fs.readFileSync(path.join(worktree, ".tsonlyignore"), "utf8"),
+    "# legacy\n/taken.js\n",
+  );
+  assert.equal(git(worktree, "status", "--porcelain"), "");
+  assert.match(git(worktree, "log", "-1", "--format=%s"), /rename 5 JavaScript files/);
+  assert.match(git(dir, "diff", "--name-status", "-M", "HEAD...ts-only/migrate"), /R100\ta\.js\ta\.ts/);
+
+  // Running it again does not overwrite the branch.
+  const again = run(dir, "migrate");
+  assert.equal(again.status, 2);
+  assert.match(again.stderr, /ts-only\/migrate already exists/);
+});
+
+test("migrate takes paths, a branch and a folder", () => {
+  const dir = committed({ "a.js": "", "web/b.js": "" });
+  const other = path.join(path.dirname(dir), "elsewhere");
+  const result = run(dir, "migrate", "web", "--branch", "to-ts", "--dir", other);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(git(other, "ls-files").split("\n").sort(), ["a.js", "web/b.ts"]);
+  assert.equal(git(other, "branch", "--show-current"), "to-ts");
+});
+
+test("migrate creates nothing when there is no JavaScript", () => {
+  const dir = committed({ "a.ts": "" });
+  const result = run(dir, "migrate");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /No JavaScript files to migrate/);
+  assert.equal(git(dir, "branch", "--list", "ts-only/migrate"), "");
+});
+
+test("help lists every command, and a folder named like one is still checked", () => {
+  const dir = committed({ "migrate/x.js": "" });
+  ["help", "--help", "-h"].forEach((flag) => {
+    const { status, stdout } = run(dir, flag);
+    assert.equal(status, 0);
+    ["check", "ignore", "migrate", "skill", "help"].forEach((command) =>
+      assert.match(stdout, new RegExp(`ts-only \\[?${command}\\b`)),
+    );
+  });
+  assert.equal(run(dir, "./migrate").status, 1);
+  assert.equal(run(dir, "check", "migrate").status, 1);
+});

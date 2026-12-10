@@ -1,48 +1,36 @@
 #!/usr/bin/env node
 // The check is what runs on every commit, so it is the only code loaded up
-// front. Every other command is imported when it is asked for.
+// front. Every other command is a module imported when it is asked for.
 import process from "node:process";
-import {
-  countLabel,
-  findJavaScript,
-  findUnusedIgnoreLines,
-} from "./ts-only.ts";
+import { findJavaScript, findUnusedIgnoreLines } from "./ts-only.ts";
 import { report } from "./report.ts";
 
-const ignoreCommand = async (): Promise<void> => {
-  const { ignore } = await import("./ignore.ts");
-  const files = ignore();
-  console.info(
-    `Created .tsonlyignore with ${countLabel(files.length)}. New JavaScript files will fail from now on.`,
-  );
+type Command = { run: (args: string[]) => void | Promise<void> };
+
+const COMMANDS: Record<string, () => Promise<Command>> = {
+  ignore: () => import("./ignore.ts"),
+  skill: () => import("./skill.ts"),
+  migrate: () => import("./migrate.ts"),
 };
 
-/** The value after `flag`, as in `--dir .agents/skills`. */
-const option = (args: string[], flag: string): string | undefined => {
-  const index = args.indexOf(flag);
-  if (index < 0) return undefined;
-  const value = args[index + 1];
-  if (!value || value.startsWith("--"))
-    throw new Error(`${flag} needs a folder, as in ${flag} .claude/skills`);
-  return value;
-};
+const HELP = `Usage: ts-only <command> [options]
 
-const skillCommand = async (args: string[]): Promise<void> => {
-  const { installMessage, installSkill, packageVersion, skillsDir } =
-    await import("./skill.ts");
-  const dir = option(args, "--dir") ?? skillsDir(args.includes("--global"));
-  const version = packageVersion();
-  const result = installSkill(dir, {
-    force: args.includes("--force"),
-    version,
-  });
-  const message = installMessage(result, dir);
-  if (result.status === "newer" || result.status === "unversioned")
-    console.warn(message);
-  else console.info(message);
-};
+Commands:
+  ts-only [check] [paths...]   Fail if git tracks JavaScript files (the default)
+  ts-only ignore               Write a .tsonlyignore listing today's JavaScript, so only new files fail
+  ts-only migrate [paths...]   Rename the JavaScript files to TypeScript on a new branch, in its own folder
+      --branch <name>          Branch to create (default: ts-only/migrate)
+      --dir <folder>           Folder to check it out in (default: next to the repository)
+  ts-only skill                Install the agent skill in .claude/skills
+      --global                 In ~/.claude/skills, for every project
+      --dir <folder>           In <folder>/ts-only
+      --force                  Replace a newer or edited copy
+  ts-only help                 Show this help
 
-const checkCommand = (paths: string[]): void => {
+To check a folder whose name is a command, write it as a path: ts-only ./migrate
+Docs: https://marcllobet.github.io/ts-only/reference/cli`;
+
+const check = (paths: string[]): void => {
   const { ok, lines } = report(
     findJavaScript(paths),
     findUnusedIgnoreLines(paths),
@@ -51,23 +39,35 @@ const checkCommand = (paths: string[]): void => {
   if (!ok) process.exitCode = 1;
 };
 
-/** Old names that still work, with the one to use instead. Remove in v3. */
+/** v2's flags, with the command that replaced each. Remove in v4. */
 const RENAMED: Record<string, string> = {
-  "--init": "--ignore",
-  "--install-skill": "--skill",
+  "--init": "ignore",
+  "--install-skill": "skill",
 };
 
-const args = process.argv.slice(2).map((arg) => {
-  const renamed = RENAMED[arg];
-  if (!renamed) return arg;
-  console.warn(`ts-only: ${arg} is now ${renamed}, and the old name will be removed in v3.`);
-  return renamed;
-});
+/** The command and its arguments, with the old flags turned into commands. */
+const parse = (argv: string[]): [string, string[]] => {
+  const old = argv.find((arg) => Object.hasOwn(RENAMED, arg));
+  if (old) {
+    const command = RENAMED[old] ?? "";
+    console.warn(
+      `ts-only: ${old} is now \`ts-only ${command}\`. The flag still works, but will be removed in a future version.`,
+    );
+    return [command, argv.filter((arg) => arg !== old)];
+  }
+  const [first = "", ...rest] = argv;
+  if (["help", "--help", "-h"].includes(first)) return ["help", rest];
+  if (first === "check" || Object.hasOwn(COMMANDS, first)) return [first, rest];
+  return ["check", argv];
+};
+
+const [command, args] = parse(process.argv.slice(2));
 
 try {
-  if (args.includes("--skill")) await skillCommand(args);
-  else if (args.includes("--ignore")) await ignoreCommand();
-  else checkCommand(args);
+  const load = COMMANDS[command];
+  if (command === "help") console.info(HELP);
+  else if (load) await (await load()).run(args);
+  else check(args);
 } catch (error) {
   console.error(`ts-only: ${(error as Error).message}`);
   process.exitCode = 2;

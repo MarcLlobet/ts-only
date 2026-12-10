@@ -31,7 +31,7 @@ const cli = (...args: string[]) =>
 
 assert.equal(cli().status, 1, "finds legacy.js");
 assert.match(cli().stderr, /legacy\.js: Rename it to legacy\.ts/);
-assert.equal(cli("--ignore").status, 0, "--ignore succeeds");
-assert.equal(cli().status, 0, "clean after --ignore");
+assert.equal(cli("ignore").status, 0, "ignore succeeds");
+assert.equal(cli().status, 0, "clean after ignore");
 assert.equal(cli("missing").status, 2, "missing path is an error");
 console.log("✅ Packed CLI works");

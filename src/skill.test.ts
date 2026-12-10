@@ -144,22 +144,22 @@ test("the CLI installs the skill with the package's version", () => {
     spawnSync(process.execPath, [cli, ...args], { cwd: dir, encoding: "utf8" });
   spawnSync("git", ["init", "-q"], { cwd: dir });
 
-  const install = run("--skill");
+  const install = run("skill");
   assert.equal(install.status, 0, install.stderr);
   assert.match(install.stdout, /Installed the ts-only skill/);
   const file = path.join(dir, ".claude", "skills", "ts-only", "SKILL.md");
   assert.equal(stampedVersion(fs.readFileSync(file, "utf8")), packageVersion());
-  assert.match(run("--skill").stdout, /already up to date/);
+  assert.match(run("skill").stdout, /already up to date/);
 
   // An older copy is replaced, and a plain check never mentions the skill.
   fs.writeFileSync(file, stamp(packaged, "0.0.1"));
   const check = run();
   assert.equal(check.status, 0, check.stderr);
   assert.equal(check.stderr, "");
-  assert.match(run("--skill").stdout, /Updated the ts-only skill/);
+  assert.match(run("skill").stdout, /Updated the ts-only skill/);
 
-  const custom = run("--skill", "--dir", "agents");
+  const custom = run("skill", "--dir", "agents");
   assert.equal(custom.status, 0, custom.stderr);
   assert.ok(fs.existsSync(path.join(dir, "agents", "ts-only", "SKILL.md")));
-  assert.equal(run("--skill", "--dir").status, 2);
+  assert.equal(run("skill", "--dir").status, 2);
 });

@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { option } from "./args.ts";
 
 export const SKILL_NAME = "ts-only";
 const SKILL_FILE = "SKILL.md";
@@ -129,7 +130,7 @@ export const installSkill = (
   return outcome;
 };
 
-/** What `--skill` prints for each outcome. */
+/** What `ts-only skill` prints for each outcome. */
 export const installMessage = (result: Installed, dir: string): string => {
   const where = path.join(dir, SKILL_NAME);
   switch (result.status) {
@@ -146,4 +147,19 @@ export const installMessage = (result: Installed, dir: string): string => {
     case "replaced":
       return `Replaced the ts-only skill in ${where}${result.from ? ` (was ${result.from})` : ""} with ${result.to}.`;
   }
+};
+
+/** `ts-only skill [--global | --dir <folder>] [--force]` */
+export const run = (args: string[]): void => {
+  const dir =
+    option(args, "--dir", ".claude/skills") ??
+    skillsDir(args.includes("--global"));
+  const result = installSkill(dir, {
+    force: args.includes("--force"),
+    version: packageVersion(),
+  });
+  const message = installMessage(result, dir);
+  if (result.status === "newer" || result.status === "unversioned")
+    console.warn(message);
+  else console.info(message);
 };

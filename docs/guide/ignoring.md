@@ -30,7 +30,7 @@ legacy/*
 | `legacy/*` then `!legacy/router.js` | Everything in `legacy` except `router.js`.                                                                                       |
 | `# comment`                         | Nothing. It is a comment.                                                                                                        |
 
-Start a pattern with `/` to anchor a single name to the folder of the `.tsonlyignore`. `npx ts-only --ignore` writes anchored paths, so a file with the same name elsewhere is still checked.
+Start a pattern with `/` to anchor a single name to the folder of the `.tsonlyignore`. `npx ts-only ignore` writes anchored paths, so a file with the same name elsewhere is still checked.
 
 ## Several files in one repository
 
@@ -45,7 +45,7 @@ A line that doesn't match any JavaScript file is a mistake waiting to happen: th
   .tsonlyignore:3: /src/legacy.js matches no JavaScript file. Delete the line.
 ```
 
-This keeps the file honest: after [`--ignore`](/guide/adopting), the lines left are exactly the JavaScript that remains.
+This keeps the file honest: after [`ts-only ignore`](/guide/adopting), the lines left are exactly the JavaScript that remains.
 
 - A line counts as unused when it ignores no tracked JavaScript file. A folder that now holds only TypeScript is unused too.
 - Comments, blank lines and `!` lines are not checked.
