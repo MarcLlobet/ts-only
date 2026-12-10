@@ -27,6 +27,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces its run. macOS runners are the scarcest
+# ones, and every run still waiting for one holds a place in their queue.
+concurrency:
+  group: compatibility-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   # actions/checkout runs `git init`, which prints a hint about the default
   # branch name unless one is configured. This sets it for every git in the job.
