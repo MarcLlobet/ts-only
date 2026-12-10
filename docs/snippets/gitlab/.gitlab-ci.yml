@@ -1,4 +1,4 @@
 ts-only:
-  image: node:24
+  image: node:26
   script:
     - npx ts-only
