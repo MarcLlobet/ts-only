@@ -14,6 +14,20 @@ import { INTEGRATIONS, TOOLS } from "../site/tools.ts";
 
 export const RENOVATE_FILE = "renovate.json";
 
+/** How an image is named in a snippet: `image: node:24` (YAML) or `image 'node:24'` (a Jenkinsfile). */
+export const IMAGE_PATTERNS = [
+  "image:\\s*[\"']?(?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)",
+  "image '(?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)'",
+];
+
+/** The Docker images a snippet names, as `name:tag`. */
+export const imagesIn = (code: string): string[] =>
+  IMAGE_PATTERNS.flatMap((pattern) =>
+    [...code.matchAll(new RegExp(pattern, "g"))].map(
+      ({ groups: { depName = "", currentValue = "" } = {} }) => `${depName}:${currentValue}`,
+    ),
+  );
+
 type Rule = {
   description: string;
   matchFileNames: string[];
@@ -70,10 +84,7 @@ export const renovateConfig = (): Record<string, unknown> => ({
       customType: "regex",
       description: "The Docker images the documented configurations name (docs/snippets)",
       managerFilePatterns: ["/^docs/snippets/.+$/"],
-      matchStrings: [
-        "image:\\s*[\"']?(?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)",
-        "image '(?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)'",
-      ],
+      matchStrings: IMAGE_PATTERNS,
       datasourceTemplate: "docker",
     },
   ],

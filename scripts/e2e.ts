@@ -9,12 +9,15 @@
 import fs from "node:fs";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
+import { readSnippet } from "../site/snippets.ts";
 import {
   INTEGRATIONS,
   SHARED,
+  TOOLS,
   type Integration,
   type Results,
 } from "../site/tools.ts";
+import { imagesIn } from "./renovate.ts";
 
 const LABEL = "integration:";
 
@@ -27,14 +30,23 @@ export type Job = {
   versions: Record<string, string>;
 };
 
+/** The images its documented configuration names: for a CI tool, what was tested. */
+const images = (id: string): [string, string][] => {
+  const snippet = TOOLS.find((tool) => tool.id === id)?.snippet;
+  return snippet
+    ? imagesIn(readSnippet(snippet).code).map((image) => ["image", image])
+    : [];
+};
+
 const job = ({ id, name, check }: Integration): Job => ({
   id,
   name,
   files: check.evidence.join(" "),
   setup: check.setup ?? [],
-  versions: Object.fromEntries(
-    (check.pins ?? []).map(({ name: pin, version }) => [pin, version]),
-  ),
+  versions: Object.fromEntries([
+    ...(check.pins ?? []).map(({ name: pin, version }): [string, string] => [pin, version]),
+    ...images(id),
+  ]),
 });
 
 /** The jobs for a run: the labelled integrations, or every one (and the shared claims) if none is. */

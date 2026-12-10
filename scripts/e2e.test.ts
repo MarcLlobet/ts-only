@@ -52,3 +52,11 @@ test("the pages show each integration's last run", () => {
   assert.equal(lastRun("lefthook", results), "Not run yet");
   assert.equal(lastRun("husky"), "Not run yet");
 });
+
+test("an image-based integration records the image its configuration names", () => {
+  const versions = (id: string) =>
+    e2eMatrix([`integration:${id}`]).include.map((job) => job.versions);
+  assert.deepEqual(versions("bitbucket"), [{ image: "node:24" }]);
+  assert.deepEqual(versions("circleci"), [{ image: "cimg/node:lts" }]);
+  assert.deepEqual(versions("gitlab"), [{ "gitlab-ci-local": "4.78.0", image: "node:24" }]);
+});
