@@ -32,9 +32,8 @@ on:
       - ".github/actions/setup/**"
       - ".github/workflows/e2e.yml"
   # A merged update of a pinned version or a snippet, so the site shows it soon.
-  # (integrations: only to try this workflow before it is merged; drop it then.)
   push:
-    branches: [main, integrations]
+    branches: [main]
     paths:
       - "site/tools.ts"
       - "docs/snippets/**"
