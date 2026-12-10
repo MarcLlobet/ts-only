@@ -13,6 +13,7 @@ import { redirectDocument, renderDocument } from "../site/docs-template.ts";
 import { expandIncludes } from "../site/includes.ts";
 import { readSnippet } from "../site/snippets.ts";
 import { compatibilityTable, renderTools } from "../site/tools.ts";
+import { badges, npmPack, packageSize, sizeTable } from "./size.ts";
 
 const OUT = "_site";
 
@@ -23,6 +24,12 @@ const write = (file: string, content: string): void => {
 
 const render = await createRenderer();
 
+const size = packageSize(npmPack(), (file) => fs.readFileSync(file));
+
+/** The tables the pages ask for with `<<< table <name>`. */
+const table = (name: string): string =>
+  name === "size" ? sizeTable(size) : compatibilityTable(name);
+
 /** A page's Markdown with its `<<<` directives expanded. */
 const load = (docPath: string): ReturnType<typeof parseFrontMatter> => {
   const { data, body } = parseFrontMatter(
@@ -32,7 +39,7 @@ const load = (docPath: string): ReturnType<typeof parseFrontMatter> => {
     data,
     body: expandIncludes(body, {
       snippet: readSnippet,
-      table: compatibilityTable,
+      table,
     }),
   };
 };
@@ -92,4 +99,9 @@ write(
 
 ["base.css", "landing.css", "docs.css"].forEach((file) =>
   fs.copyFileSync(`site/${file}`, `${OUT}/${file}`),
+);
+
+// shields.io reads these for the badges in the README.
+Object.entries(badges(size)).forEach(([name, badge]) =>
+  write(`size/${name}.json`, JSON.stringify(badge)),
 );

@@ -6,6 +6,8 @@
 [![E2E](https://github.com/MarcLlobet/ts-only/actions/workflows/e2e.yml/badge.svg?branch=main)](https://github.com/MarcLlobet/ts-only/actions/workflows/e2e.yml)
 [![npm](https://img.shields.io/npm/v/ts-only)](https://www.npmjs.com/package/ts-only)
 [![Node](https://img.shields.io/node/v/ts-only)](https://www.npmjs.com/package/ts-only)
+[![Package size](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcllobet.github.io%2Fts-only%2Fsize%2Ftotal.json)](https://marcllobet.github.io/ts-only/docs/reference/size/)
+[![CLI size, gzipped](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcllobet.github.io%2Fts-only%2Fsize%2Fcli.json)](https://marcllobet.github.io/ts-only/docs/reference/size/)
 [![License](https://img.shields.io/npm/l/ts-only)](https://www.npmjs.com/package/ts-only)
 
 [Documentation](https://marcllobet.github.io/ts-only/docs/) · [Live demo](https://marcllobet.github.io/ts-only/#demo)
