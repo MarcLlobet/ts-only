@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.3.1 (2026-12-10)
+
+### Fixes
+
+- Go by what git tracks, not by what is on disk ([#35](https://github.com/MarcLlobet/ts-only/pull/35))
+
+### Other changes
+
+- A shorter README that says what ts-only is ([#33](https://github.com/MarcLlobet/ts-only/pull/33))
+
 ## v2.3.0 (2026-12-10)
 
 ### Features
