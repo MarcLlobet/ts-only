@@ -7,12 +7,37 @@ import {
   init,
 } from "./ts-only.ts";
 import { report } from "./report.ts";
+import {
+  installMessage,
+  installSkill,
+  skillsDir,
+  staleSkillWarning,
+} from "./skill.ts";
 
 const initCommand = (): void => {
   const files = init();
   console.info(
     `Created .tsonlyignore with ${countLabel(files.length)}. New JavaScript files will fail from now on.`,
   );
+};
+
+/** The value after `flag`, as in `--dir .agents/skills`. */
+const option = (args: string[], flag: string): string | undefined => {
+  const index = args.indexOf(flag);
+  if (index < 0) return undefined;
+  const value = args[index + 1];
+  if (!value || value.startsWith("--"))
+    throw new Error(`${flag} needs a folder, as in ${flag} .claude/skills`);
+  return value;
+};
+
+const installSkillCommand = (args: string[]): void => {
+  const dir = option(args, "--dir") ?? skillsDir(args.includes("--global"));
+  const result = installSkill(dir, { force: args.includes("--force") });
+  const message = installMessage(result, dir);
+  if (result.status === "newer" || result.status === "unversioned")
+    console.warn(message);
+  else console.info(message);
 };
 
 const checkCommand = (paths: string[]): void => {
@@ -22,12 +47,15 @@ const checkCommand = (paths: string[]): void => {
   );
   lines.forEach((line) => (ok ? console.info(line) : console.error(line)));
   if (!ok) process.exitCode = 1;
+  const stale = staleSkillWarning();
+  if (stale) console.warn(stale);
 };
 
 const args = process.argv.slice(2);
 
 try {
-  if (args.includes("--init")) initCommand();
+  if (args.includes("--install-skill")) installSkillCommand(args);
+  else if (args.includes("--init")) initCommand();
   else checkCommand(args);
 } catch (error) {
   console.error(`ts-only: ${(error as Error).message}`);

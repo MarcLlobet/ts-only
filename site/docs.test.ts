@@ -98,7 +98,15 @@ test("the examples only use options the CLI has", () => {
     .filter((line) => /(?:^|\s)ts-only(?:\s|$)/.test(line))
     .flatMap((line) => line.match(/\s--[\w-]+/g) ?? [])
     .map((flag) => flag.trim());
-  const known = new Set(["--init", "--save-dev", "--dev"]);
+  const known = new Set([
+    "--init",
+    "--install-skill",
+    "--global",
+    "--dir",
+    "--force",
+    "--save-dev",
+    "--dev",
+  ]);
   assert.deepEqual(
     flags.filter((flag) => !known.has(flag)),
     [],

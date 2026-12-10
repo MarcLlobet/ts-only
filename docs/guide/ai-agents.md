@@ -19,17 +19,30 @@ It is also in the repository, at [`skills/ts-only/SKILL.md`](https://github.com/
 
 ## Give it to an agent
 
-There is no installer. Pick one:
-
-- **Claude Code.** Copy the `ts-only` folder into your project's `.claude/skills/`, or into `~/.claude/skills/` for every project:
+- **Claude Code.** Install it in your project's `.claude/skills/`, and commit it so everyone on the team has it:
 
   ```sh
-  mkdir -p .claude/skills
-  cp -r node_modules/ts-only/skills/ts-only .claude/skills/
+  npx ts-only --install-skill
   ```
 
-  This needs ts-only as a dependency. Without it, copy the folder from the repository.
-- **Any other agent.** Point it at the path above, or at the file in the repository, and ask it to follow it.
+  Add `--global` to install it in `~/.claude/skills/` for every project instead.
+
+- **Other agents.** Install it where your agent looks for skills, or point it at the file above and ask it to follow it:
+
+  ```sh
+  npx ts-only --install-skill --dir path/to/skills
+  ```
+
+### Keeping it up to date
+
+The skill is always installed in a folder called `ts-only`, so there is only one copy. The version of ts-only that installed it is written in its frontmatter:
+
+```yaml
+metadata:
+  version: 2.3.0
+```
+
+Running `--install-skill` again with a newer ts-only replaces it. When ts-only checks a project whose skill is older than itself, it prints a warning with that command. It never replaces a newer copy, or one you have edited (an edited copy has no version), unless you add `--force`. See [`--install-skill`](/reference/cli#--install-skill) for every case.
 
 ## llms.txt
 
