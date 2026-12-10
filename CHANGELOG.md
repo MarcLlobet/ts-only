@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.4.0 (2026-12-10)
+
+### Features
+
+- Add --help and --version; test every system, Node.js and git; one E2E job per integration ([#51](https://github.com/MarcLlobet/ts-only/pull/51))
+
 ## v2.3.3 (2026-12-10)
 
 ### Fixes
