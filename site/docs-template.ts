@@ -15,9 +15,6 @@ export type PageData = {
   headings: Heading[];
 };
 
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23047857'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='17' font-weight='700' text-anchor='middle' fill='white'%3ETS%3C/text%3E%3C/svg%3E";
-
 const sidebarHtml = (current: string, href: (to: string) => string): string =>
   sidebar
     .map(({ title, items }) => {
@@ -70,7 +67,8 @@ export const renderDocument = (page: PageData): string => {
     <meta property="og:title" content="${escapeHtml(page.title)} | ts-only" />
     <meta property="og:description" content="${description}" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="${FAVICON}" />
+    <link rel="icon" type="image/svg+xml" href="${href("/logo.svg")}" />
+    <meta name="theme-color" content="#2c71b8" />
     <link rel="stylesheet" href="${href("/base.css")}" />
     <link rel="stylesheet" href="${href("/docs.css")}" />
     <script type="module" src="${href("/site/docs.js")}"></script>
@@ -79,7 +77,7 @@ export const renderDocument = (page: PageData): string => {
     <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Show the navigation" />
     <header class="top">
       <div class="top-inner">
-        <a class="brand" href="${href("/")}" aria-label="ts-only home">ts-only</a>
+        <a class="brand" href="${href("/")}" aria-label="ts-only home"><img src="${href("/logo.svg")}" alt="" width="28" height="28" />ts-only</a>
         <nav class="top-links" aria-label="Main">
           <a href="${start}" aria-current="page">Docs</a>
           <a href="${href("/")}#demo">Demo</a>

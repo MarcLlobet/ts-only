@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/MarcLlobet/ts-only/main/site/logo.svg" alt="ts-only logo" width="96" height="96" />
+</p>
+
 # ts-only
 
 **Keep your repository 100% TypeScript.** ts-only fails the build the moment a JavaScript file sneaks in, and tells you how to fix it.
