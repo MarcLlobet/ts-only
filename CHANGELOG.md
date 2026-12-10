@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.3.2 (2026-12-10)
+
+### Fixes
+
+- Add the logo, use its blue as accent, improve package metadata ([#37](https://github.com/MarcLlobet/ts-only/pull/37))
+
 ## v2.3.1 (2026-12-10)
 
 ### Fixes
