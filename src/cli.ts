@@ -4,7 +4,6 @@ import {
   countLabel,
   findJavaScript,
   findUnusedIgnoreLines,
-  init,
 } from "./ts-only.ts";
 import { report } from "./report.ts";
 import {
@@ -14,7 +13,8 @@ import {
   skillsDir,
 } from "./skill.ts";
 
-const initCommand = (): void => {
+const initCommand = async (): Promise<void> => {
+  const { init } = await import("./init.ts");
   const files = init();
   console.info(
     `Created .tsonlyignore with ${countLabel(files.length)}. New JavaScript files will fail from now on.`,
@@ -57,7 +57,7 @@ const args = process.argv.slice(2);
 
 try {
   if (args.includes("--install-skill")) installSkillCommand(args);
-  else if (args.includes("--init")) initCommand();
+  else if (args.includes("--init")) await initCommand();
   else checkCommand(args);
 } catch (error) {
   console.error(`ts-only: ${(error as Error).message}`);

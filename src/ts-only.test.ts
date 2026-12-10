@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 import {
   findJavaScript,
   findUnusedIgnoreLines,
-  init,
   suggestion,
 } from "./ts-only.ts";
+import { init } from "./init.ts";
 import { report } from "./report.ts";
 
 // A git hook exports GIT_DIR, GIT_INDEX_FILE and friends, which would make the
