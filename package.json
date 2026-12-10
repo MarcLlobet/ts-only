@@ -21,7 +21,6 @@
   },
   "files": [
     "dist",
-    "!dist/action.js",
     "skills"
   ],
   "engines": {
