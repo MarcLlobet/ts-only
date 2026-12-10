@@ -47,7 +47,7 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
     "taken.js": "",
     "taken.ts": "",
     "keep.ts": "",
-    ".tsonlyignore": "# legacy\n/src/b.jsx\n/taken.js\n/src/c.mjs\n",
+    ".tsonlyignore": ["# legacy", "/src/b.jsx", "/taken.js", "/src/c.mjs", ""].join("\n"),
     "lib/.tsonlyignore": "/old.js\n",
     "lib/old.js": "",
   });
@@ -63,7 +63,7 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
   assert.notEqual(git(dir, "symbolic-ref", "--short", "HEAD"), "main-ts-only");
 
   const worktree = path.join(path.dirname(dir), "app-main-ts-only");
-  assert.deepEqual(git(worktree, "ls-files").split("\n").sort(), [
+  assert.deepEqual([...git(worktree, "ls-files").split("\n")].sort(), [
     ".tsonlyignore",
     "a.ts",
     "keep.ts",
@@ -93,7 +93,7 @@ test("migrate takes paths, a branch and a folder", () => {
   const other = path.join(path.dirname(dir), "elsewhere");
   const result = run(dir, "migrate", "web", "--branch", "to-ts", "--dir", other);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(git(other, "ls-files").split("\n").sort(), ["a.js", "web/b.ts"]);
+  assert.deepEqual([...git(other, "ls-files").split("\n")].sort(), ["a.js", "web/b.ts"]);
   assert.equal(git(other, "symbolic-ref", "--short", "HEAD"), "to-ts");
 });
 
@@ -141,6 +141,6 @@ test("migrate works from a subfolder", () => {
   const result = run(path.join(dir, "web"), "migrate");
   assert.equal(result.status, 0, result.stderr);
   const worktree = path.join(path.dirname(dir), "app-main-ts-only");
-  assert.deepEqual(git(worktree, "ls-files").split("\n").sort(), ["root.js", "web/a.ts"]);
+  assert.deepEqual([...git(worktree, "ls-files").split("\n")].sort(), ["root.js", "web/a.ts"]);
   assert.equal(git(worktree, "status", "--porcelain"), "");
 });
