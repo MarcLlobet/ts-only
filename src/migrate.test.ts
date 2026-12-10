@@ -74,7 +74,8 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
     "taken.js",
     "taken.ts",
   ]);
-  assert.equal(fs.readFileSync(path.join(worktree, "a.ts"), "utf8"), "export const a = 1;\n");
+  // What was committed: a checkout can change line endings (core.autocrlf on Windows).
+  assert.equal(git(worktree, "show", "HEAD:a.ts"), "export const a = 1;");
   // Its lines are gone; a file with no pattern left is deleted.
   assert.equal(
     fs.readFileSync(path.join(worktree, ".tsonlyignore"), "utf8"),
