@@ -131,3 +131,16 @@ test("the branch is named after the current one, or the commit without one", () 
   assert.equal(detached.status, 0, detached.stderr);
   assert.match(detached.stdout, new RegExp(`branch ${sha}-ts-only`));
 });
+
+test("migrate works from a subfolder", () => {
+  const dir = committed({
+    "web/a.js": "",
+    "web/.tsonlyignore": "/a.js\n",
+    "root.js": "",
+  });
+  const result = run(path.join(dir, "web"), "migrate");
+  assert.equal(result.status, 0, result.stderr);
+  const worktree = path.join(path.dirname(dir), "app-main-ts-only");
+  assert.deepEqual(git(worktree, "ls-files").split("\n").sort(), ["root.js", "web/a.ts"]);
+  assert.equal(git(worktree, "status", "--porcelain"), "");
+});

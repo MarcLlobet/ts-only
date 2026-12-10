@@ -32,6 +32,10 @@ Each snippet on the documentation and on the landing page is a file in `docs/sni
 
 The command line tool needs **Node.js 18 or later**. In CI, the [E2E workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/e2e.yml) installs the packed package on every Node.js line from that minimum to the newest, and checks that it fails on a JavaScript file, passes after `ts-only ignore`, and reports a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
 
+## Git
+
+ts-only reads the file list from git, so git has to be installed. `package.json` has no way to declare that, so ts-only says so when it is missing. The check and `ts-only ignore` only use git commands that are well over ten years old. `ts-only migrate` uses `git worktree`, so it needs **git 2.5 or later** (2015), and it says so on an older one.
+
 ## Package managers
 
 Husky, which runs the command line tool through each manager, is tested with **npm**, **pnpm**, **Yarn** (1.x) and **Bun**. Yarn workspaces are tested with Yarn 4.

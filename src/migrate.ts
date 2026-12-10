@@ -45,10 +45,36 @@ const succeeds = (cwd: string, args: string[]): boolean => {
  * `main-ts-only`. On a detached HEAD there is no branch, so the commit names it.
  */
 export const defaultBranch = (cwd = process.cwd()): string => {
-  const current =
-    git(cwd, ["branch", "--show-current"]) ||
-    git(cwd, ["rev-parse", "--short", "HEAD"]);
+  // symbolic-ref fails on a detached HEAD. (`git branch --show-current` needs git 2.22.)
+  const current = succeeds(cwd, ["symbolic-ref", "--quiet", "HEAD"])
+    ? git(cwd, ["symbolic-ref", "--short", "HEAD"])
+    : git(cwd, ["rev-parse", "--short", "HEAD"]);
   return `${current}-ts-only`;
+};
+
+/** git worktree, which migrate needs, arrived in git 2.5. Everything else it uses is older. */
+const MINIMUM_GIT: [number, number] = [2, 5];
+
+const checkGitVersion = (cwd: string): void => {
+  const version = git(cwd, ["--version"]);
+  const [major = 0, minor = 0] = (version.match(/(\d+)\.(\d+)/) ?? [])
+    .slice(1)
+    .map(Number);
+  const [needMajor, needMinor] = MINIMUM_GIT;
+  if (major < needMajor || (major === needMajor && minor < needMinor))
+    throw new Error(
+      `migrate needs git ${MINIMUM_GIT.join(".")} or later, and this is ${version}`,
+    );
+};
+
+/**
+ * Stages exactly these paths, added, changed or deleted. update-index reads
+ * them from stdin, so there is no limit on how many (`git add
+ * --pathspec-from-file` does the same, but needs git 2.25).
+ */
+const stage = (cwd: string, files: string[]): void => {
+  if (files.length)
+    git(cwd, ["update-index", "--add", "--remove", "-z", "--stdin"], `${files.join("\0")}\0`);
 };
 
 /** Runs `fn` with `dir` as the current folder, which the git helpers read from. */
@@ -105,6 +131,7 @@ export const migrate = (
   const files = findAllJavaScript(paths);
   if (!files.length) return undefined;
   const here = process.cwd();
+  checkGitVersion(here);
   const top = git(here, ["rev-parse", "--show-toplevel"]);
   if (!succeeds(here, ["rev-parse", "--verify", "--quiet", "HEAD"]))
     throw new Error("migrate starts from your last commit, and there is none yet");
@@ -124,7 +151,7 @@ export const migrate = (
   if (fs.existsSync(worktree))
     throw new Error(`${worktree} already exists. Pass --dir <folder> to use another one`);
 
-  git(here, ["worktree", "add", "--quiet", "-b", branch, worktree, "HEAD"]);
+  git(here, ["worktree", "add", "-b", branch, worktree, "HEAD"]);
   // The files are relative to where ts-only runs, so work from the same folder there.
   const cwd = path.join(worktree, path.relative(top, here));
   const [renamed, skipped] = [
@@ -135,11 +162,8 @@ export const migrate = (
     fs.renameSync(path.join(cwd, file), path.join(cwd, typescriptName(file))),
   );
   const moved = renamed.flatMap((file) => [file, typescriptName(file)]);
-  const changedIgnores = within(cwd, () => {
-    git(cwd, ["add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul"], `${moved.join("\0")}\0`);
-    return dropLines(findUnusedIgnoreLines(paths));
-  });
-  if (changedIgnores.length) git(cwd, ["add", "-A", "--", ...changedIgnores]);
+  stage(cwd, moved);
+  stage(cwd, within(cwd, () => dropLines(findUnusedIgnoreLines(paths))));
   if (renamed.length)
     git(cwd, [
       "commit",

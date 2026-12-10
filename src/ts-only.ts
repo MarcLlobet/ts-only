@@ -80,9 +80,10 @@ const patternLines = (content: string): { line: number; pattern: string }[] =>
 const decidingLines = (ignoreFile: string, files: string[]): Set<number> => {
   if (!files.length) return new Set();
   const directory = path.resolve(path.dirname(ignoreFile));
-  const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], {
-    encoding: "utf8",
-  }).trim();
+  // `--git-dir` is relative to the current folder; `--absolute-git-dir` would need git 2.13.
+  const gitDir = path.resolve(
+    execFileSync("git", ["rev-parse", "--git-dir"], { encoding: "utf8" }).trim(),
+  );
   const { stdout, status, stderr } = spawnSync(
     "git",
     [
