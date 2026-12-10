@@ -27,3 +27,9 @@ Releases are automatic. Start the pull request title with `patch:`, `minor:` or 
 | `test:e2e:schemas`   | the Bitbucket, Azure and VS Code tasks examples are valid for their vendor schema (vendored in `e2e/schemas/`; `pnpm run schemas:update` refreshes them); the tools with a schema are the ones marked in `site/tools.ts`                | nothing                                                            |
 
 In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`). It also installs the packed CLI on Node.js 18 to 26 (`e2e/node/check.sh`, one job per version), which is only done in CI. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), after each `Release` workflow completes on `main`, and on demand. There is no schedule.
+
+## Git versions
+
+ts-only supports git 2.0 and later (2.5 for `ts-only migrate`); [the compatibility page](docs/reference/compatibility.md#git) says what each version can do. A git command whose syntax changed between those versions goes in the table in `src/git.ts`, with its forms newest first and the release that introduced each. The code asks for an operation (`gitArgs("currentBranch")`) instead of writing the command, and gets the newest form the installed git has; `git --version` is read once per run.
+
+Every form of an operation must take the same input and print the same thing. `src/git.test.ts` runs them all and compares them, so a new form needs a test there. The `Git compatibility` workflow runs the tests on git 2.0, 2.5 and the newest, so the old forms are tested on the gits that need them.

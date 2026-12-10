@@ -33,7 +33,7 @@ jobs:
       matrix:
         include:
           # The oldest git for the check and `ignore`: their tests only.
-          - { git: v2.0.0, tests: "src/ts-only.test.ts" }
+          - { git: v2.0.0, tests: "src/ts-only.test.ts src/git.test.ts" }
           # The oldest git for everything, `migrate` included.
           - { git: v2.5.0, tests: "src/*.test.ts" }
           # The runner's own, the newest.

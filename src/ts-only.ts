@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { gitArgs } from "./git.ts";
 import { isJavaScript, type UnusedLine } from "./report.ts";
 
 export {
@@ -80,9 +81,9 @@ const patternLines = (content: string): { line: number; pattern: string }[] =>
 const decidingLines = (ignoreFile: string, files: string[]): Set<number> => {
   if (!files.length) return new Set();
   const directory = path.resolve(path.dirname(ignoreFile));
-  // `--git-dir` is relative to the current folder; `--absolute-git-dir` would need git 2.13.
+  // The old form of gitDir may print a relative path; resolving the new one changes nothing.
   const gitDir = path.resolve(
-    execFileSync("git", ["rev-parse", "--git-dir"], { encoding: "utf8" }).trim(),
+    execFileSync("git", gitArgs("gitDir"), { encoding: "utf8" }).trim(),
   );
   const { stdout, status, stderr } = spawnSync(
     "git",

@@ -1,12 +1,14 @@
 // `ts-only migrate` renames every JavaScript file to its TypeScript name, on a
-// new branch, named after the current one plus -ts-only, checked out in its own folder (a git worktree). The user's folder
-// and branch are never touched, nothing is pushed, and nothing is type-checked:
-// the branch is a first step, and fixing what the compiler reports is theirs.
+// new branch named after the current one plus -ts-only, checked out in its own
+// folder (a git worktree). The user's folder and branch are never touched,
+// nothing is pushed, and nothing is type-checked: the branch is a first step,
+// and fixing what the compiler reports is theirs.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { option } from "./args.ts";
+import { gitArgs } from "./git.ts";
 import { typescriptName } from "./report.ts";
 import {
   countLabel,
@@ -14,7 +16,6 @@ import {
   findUnusedIgnoreLines,
   type UnusedLine,
 } from "./ts-only.ts";
-
 
 const git = (cwd: string, args: string[], input?: string): string => {
   try {
@@ -40,41 +41,43 @@ const succeeds = (cwd: string, args: string[]): boolean => {
   }
 };
 
+/** What git printed, or nothing if it failed. */
+const output = (cwd: string, args: string[]): string => {
+  try {
+    return execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+};
+
 /**
  * The branch to create: the current one plus `-ts-only`, so `main` becomes
  * `main-ts-only`. On a detached HEAD there is no branch, so the commit names it.
  */
 export const defaultBranch = (cwd = process.cwd()): string => {
-  // symbolic-ref fails on a detached HEAD. (`git branch --show-current` needs git 2.22.)
-  const current = succeeds(cwd, ["symbolic-ref", "--quiet", "HEAD"])
-    ? git(cwd, ["symbolic-ref", "--short", "HEAD"])
-    : git(cwd, ["rev-parse", "--short", "HEAD"]);
+  const current =
+    output(cwd, gitArgs("currentBranch")) ||
+    git(cwd, ["rev-parse", "--short", "HEAD"]);
   return `${current}-ts-only`;
 };
 
-/** git worktree, which migrate needs, arrived in git 2.5. Everything else it uses is older. */
-const MINIMUM_GIT: [number, number] = [2, 5];
-
-const checkGitVersion = (cwd: string): void => {
-  const version = git(cwd, ["--version"]);
-  const [major = 0, minor = 0] = (version.match(/(\d+)\.(\d+)/) ?? [])
-    .slice(1)
-    .map(Number);
-  const [needMajor, needMinor] = MINIMUM_GIT;
-  if (major < needMajor || (major === needMajor && minor < needMinor))
-    throw new Error(
-      `migrate needs git ${MINIMUM_GIT.join(".")} or later, and this is ${version}`,
-    );
-};
-
-/**
- * Stages exactly these paths, added, changed or deleted. update-index reads
- * them from stdin, so there is no limit on how many (`git add
- * --pathspec-from-file` does the same, but needs git 2.25).
- */
+/** Stages exactly these paths, added, changed or deleted. */
 const stage = (cwd: string, files: string[]): void => {
   if (files.length)
-    git(cwd, ["update-index", "--add", "--remove", "-z", "--stdin"], `${files.join("\0")}\0`);
+    git(cwd, gitArgs("stagePaths"), `${files.join("\0")}\0`);
+};
+
+/** The `git worktree add` arguments, or why this git cannot run migrate. */
+const worktreeAdd = (): string[] => {
+  try {
+    return gitArgs("worktreeAdd");
+  } catch (error) {
+    throw new Error(`migrate ${(error as Error).message}`);
+  }
 };
 
 /** Runs `fn` with `dir` as the current folder, which the git helpers read from. */
@@ -131,7 +134,7 @@ export const migrate = (
   const files = findAllJavaScript(paths);
   if (!files.length) return undefined;
   const here = process.cwd();
-  checkGitVersion(here);
+  const addWorktree = worktreeAdd();
   const top = git(here, ["rev-parse", "--show-toplevel"]);
   if (!succeeds(here, ["rev-parse", "--verify", "--quiet", "HEAD"]))
     throw new Error("migrate starts from your last commit, and there is none yet");
@@ -151,7 +154,7 @@ export const migrate = (
   if (fs.existsSync(worktree))
     throw new Error(`${worktree} already exists. Pass --dir <folder> to use another one`);
 
-  git(here, ["worktree", "add", "-b", branch, worktree, "HEAD"]);
+  git(here, [...addWorktree, "-b", branch, worktree, "HEAD"]);
   // The files are relative to where ts-only runs, so work from the same folder there.
   const cwd = path.join(worktree, path.relative(top, here));
   const [renamed, skipped] = [
@@ -171,7 +174,9 @@ export const migrate = (
       // The renamed code is not expected to compile yet, so hooks that check it would only stop the commit.
       "--no-verify",
       "-m",
-      `chore: rename ${countLabel(renamed.length)} to TypeScript\n\nCreated by ts-only migrate. The files are only renamed: run the compiler to see what is left to fix.`,
+      `chore: rename ${countLabel(renamed.length)} to TypeScript
+
+Created by ts-only migrate. The files are only renamed: run the compiler to see what is left to fix.`,
     ]);
   return { branch, dir: worktree, renamed, skipped };
 };
