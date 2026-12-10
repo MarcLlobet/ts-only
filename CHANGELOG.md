@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.2.1 (2026-12-10)
+
+### Fixes
+
+- Leave the unused dist/action.js out of the npm package ([#28](https://github.com/MarcLlobet/ts-only/pull/28))
+
 ## v2.2.0 (2026-12-09)
 
 ### Features
