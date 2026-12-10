@@ -12,7 +12,7 @@ The documentation is Markdown in `docs/`. Add a page there and list it in `site/
 
 ## Releases
 
-Releases are automatic. Start the pull request title with `patch:`, `minor:` or `major:` (a check enforces it), or with `skip:` for a change that should not release, such as documentation or the website. When it is merged into `main` (squash or merge commit), the Release workflow bumps the version, adds the title to [`CHANGELOG.md`](CHANGELOG.md) and the GitHub release notes, moves the major tag (`v2`) and publishes to npm with Trusted Publishing (no token needed). A `skip:` pull request never releases by itself, but it is listed under **Other changes** in the notes of the next release that does, so nothing you merged goes unmentioned. Commits without a prefix are not listed at all.
+Releases are automatic. Start the pull request title with `patch:`, `minor:` or `major:` (a check enforces it), or with `skip:` for a change that should not release, such as documentation or the website. When it is merged into `main` (squash or merge commit), the Release workflow bumps the version, adds the title to [`CHANGELOG.md`](CHANGELOG.md) and the GitHub release notes, moves the major tag (`v2`) and publishes to npm with Trusted Publishing (no token needed). A `skip:` pull request never releases by itself, but it is listed under **Other changes** in the notes of the next release that does, so nothing you merged goes unmentioned. Commits without a prefix are not listed at all. The workflow does not even start for a merge whose message has no `patch:`, `minor:` or `major:`, so if a release fails, re-run the failed run from the Actions tab: a later `skip:` merge will not retry it.
 
 ## Tests
 

@@ -1,9 +1,22 @@
 name: Pages
 
+# The site is built from the documentation, the site's own files, the scripts
+# that build it and the package it measures (src/, skills/, package.json). A
+# push that changes none of them (the README, a workflow) does not rebuild it.
 on:
   push:
     branches:
       - main
+    paths:
+      - "docs/**"
+      - "site/**"
+      - "scripts/**"
+      - "src/**"
+      - "skills/**"
+      - "package.json"
+      - "tsconfig*.json"
+      - ".github/actions/setup/**"
+      - ".github/workflows/gh-pages.yml"
   # So each integration's result on the site is the latest.
   workflow_run:
     workflows: [E2E]
