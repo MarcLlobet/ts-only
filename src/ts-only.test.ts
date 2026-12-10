@@ -304,6 +304,45 @@ test("--init writes lines that are all in use", () => {
   assert.match(afterDelete.stderr, /\/a\.js matches no JavaScript file/);
 });
 
+test("what counts is what git tracks, not what is on disk", () => {
+  const dir = repo({
+    ".tsonlyignore": "/kept.js\n",
+    "gone.js": "",
+    "kept.js": "",
+    "a.ts": "",
+  });
+  fs.rmSync(path.join(dir, "gone.js"));
+  fs.rmSync(path.join(dir, "kept.js"));
+  // Deleted from disk, but the deletion isn't staged: git still tracks both.
+  assert.deepEqual(
+    inRepo(dir, () => findJavaScript()),
+    ["gone.js"],
+  );
+  assert.deepEqual(
+    inRepo(dir, () => findUnusedIgnoreLines()),
+    [],
+    "/kept.js still matches a tracked file",
+  );
+  execFileSync("git", ["add", "-A"], { cwd: dir });
+  assert.deepEqual(
+    inRepo(dir, () => findJavaScript()),
+    [],
+  );
+});
+
+test("a tracked .tsonlyignore that is missing from disk makes no exceptions", () => {
+  const dir = repo({ ".tsonlyignore": "/a.js\n", "a.js": "" });
+  fs.rmSync(path.join(dir, ".tsonlyignore"));
+  assert.deepEqual(
+    inRepo(dir, () => findJavaScript()),
+    ["a.js"],
+  );
+  assert.deepEqual(
+    inRepo(dir, () => findUnusedIgnoreLines()),
+    [],
+  );
+});
+
 test("the Action annotates the unused line and counts it", () => {
   const dir = repo({
     ".tsonlyignore": `/a.js

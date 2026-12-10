@@ -53,6 +53,12 @@ If you expected the line to match something, check that the file is tracked (`gi
 - A pattern in a [`.tsonlyignore`](/guide/ignoring) matches it. Check the one in its folder and in the folders above.
 - Its extension isn't `.js`, `.jsx`, `.mjs` or `.cjs`.
 
+## A file I deleted is still reported
+
+ts-only goes by the list of files git tracks, not by what is on disk. A JavaScript file you removed with `rm` is still in git's index until you stage the deletion (`git add -A`, or `git rm` instead of `rm`). Once it is staged, it is no longer reported, and a [`.tsonlyignore`](/guide/ignoring) line for it becomes an unused line to delete.
+
+The same goes for a `.tsonlyignore` that git tracks but is missing from disk: with no file there are no exceptions, so nothing is ignored.
+
 ## Still stuck?
 
 Open an [issue](https://github.com/MarcLlobet/ts-only/issues) with the full output of `npx ts-only` and the output of `git --version` and `node --version`.
