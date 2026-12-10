@@ -27,7 +27,8 @@ const git = (cwd: string, args: string[], input?: string): string => {
     }).trim();
   } catch (error) {
     const { stderr, message } = error as Error & { stderr?: string };
-    throw new Error(`git ${args[0]} failed: ${String(stderr ?? "").trim() || message}`);
+    const [name] = args;
+    throw new Error(`git ${name} failed: ${String(stderr ?? "").trim() || message}`);
   }
 };
 
@@ -119,34 +120,30 @@ export type Migration = {
   skipped: string[];
 };
 
+type Options = { branch?: string; dir?: string };
+
 /**
- * Creates `branch` from the last commit in a worktree at `dir`, renames the
- * JavaScript files in `paths` there, and commits. Returns undefined, creating
- * nothing, when there is nothing to rename.
+ * The branch to create and the folder to check it out in, after checking that
+ * neither is taken. `prefix` is where ts-only runs, from the repository's root.
  */
-export const migrate = (
-  paths: string[],
-  options: { branch?: string; dir?: string } = {},
-): Migration | undefined => {
-  const files = findAllJavaScript(paths);
-  if (!files.length) return undefined;
-  const here = process.cwd();
+const plan = (
+  here: string,
+  options: Options,
+): { branch: string; worktree: string; prefix: string } => {
   checkGitVersion(here);
+  if (!succeeds(here, ["rev-parse", "--verify", "--quiet", "HEAD"]))
+    throw new Error("migrate starts from your last commit, and there is none yet");
   // Relative paths from git, never its absolute ones: on Windows an absolute path
   // from git can name the same folder differently (an 8.3 short name like
   // RUNNER~1), and mixing the two forms leads back into the user's own folder.
   const top = path.resolve(here, git(here, ["rev-parse", "--show-cdup"]) || ".");
-  const prefix = git(here, ["rev-parse", "--show-prefix"]);
-  if (!succeeds(here, ["rev-parse", "--verify", "--quiet", "HEAD"]))
-    throw new Error("migrate starts from your last commit, and there is none yet");
   const branch = options.branch ?? defaultBranch(here);
-  const { dir } = options;
   if (succeeds(here, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]))
     throw new Error(
       `the branch ${branch} already exists. Delete it (git worktree remove, then git branch -D ${branch}) or pass --branch <name>`,
     );
   const worktree = path.resolve(
-    dir ??
+    options.dir ??
       path.join(
         path.dirname(top),
         `${path.basename(top)}-${branch.replace(/[^\w.-]+/g, "-")}`,
@@ -154,29 +151,52 @@ export const migrate = (
   );
   if (fs.existsSync(worktree))
     throw new Error(`${worktree} already exists. Pass --dir <folder> to use another one`);
+  return { branch, worktree, prefix: git(here, ["rev-parse", "--show-prefix"]) };
+};
 
-  git(here, ["worktree", "add", "-b", branch, worktree, "HEAD"]);
-  // The files are relative to where ts-only runs, so work from the same folder there.
-  const cwd = path.join(worktree, prefix);
-  const [renamed, skipped] = [
-    files.filter((file) => !fs.existsSync(path.join(cwd, typescriptName(file)))),
-    files.filter((file) => fs.existsSync(path.join(cwd, typescriptName(file)))),
-  ];
+/** Renames the files that can be, in `cwd`, and stages that. Returns those renamed and those left. */
+const rename = (cwd: string, files: string[]): [string[], string[]] => {
+  const taken = (file: string) => fs.existsSync(path.join(cwd, typescriptName(file)));
+  const renamed = files.filter((file) => !taken(file));
   renamed.forEach((file) =>
     fs.renameSync(path.join(cwd, file), path.join(cwd, typescriptName(file))),
   );
-  const moved = renamed.flatMap((file) => [file, typescriptName(file)]);
-  stage(cwd, moved);
+  stage(cwd, renamed.flatMap((file) => [file, typescriptName(file)]));
+  return [renamed, files.filter(taken)];
+};
+
+const commit = (cwd: string, count: number): void => {
+  git(cwd, [
+    "commit",
+    "--quiet",
+    // The renamed code is not expected to compile yet, so hooks that check it would only stop the commit.
+    "--no-verify",
+    "-m",
+    `chore: rename ${countLabel(count)} to TypeScript
+
+Created by ts-only migrate. The files are only renamed: run the compiler to see what is left to fix.`,
+  ]);
+};
+
+/**
+ * Creates the branch from the last commit in a worktree, renames the
+ * JavaScript files in `paths` there, and commits. Returns undefined, creating
+ * nothing, when there is nothing to rename.
+ */
+export const migrate = (
+  paths: string[],
+  options: Options = {},
+): Migration | undefined => {
+  const files = findAllJavaScript(paths);
+  if (!files.length) return undefined;
+  const here = process.cwd();
+  const { branch, worktree, prefix } = plan(here, options);
+  git(here, ["worktree", "add", "-b", branch, worktree, "HEAD"]);
+  // The files are relative to where ts-only runs, so work from the same folder there.
+  const cwd = path.join(worktree, prefix);
+  const [renamed, skipped] = rename(cwd, files);
   stage(cwd, within(cwd, () => dropLines(findUnusedIgnoreLines(paths))));
-  if (renamed.length)
-    git(cwd, [
-      "commit",
-      "--quiet",
-      // The renamed code is not expected to compile yet, so hooks that check it would only stop the commit.
-      "--no-verify",
-      "-m",
-      `chore: rename ${countLabel(renamed.length)} to TypeScript\n\nCreated by ts-only migrate. The files are only renamed: run the compiler to see what is left to fix.`,
-    ]);
+  if (renamed.length) commit(cwd, renamed.length);
   return { branch, dir: worktree, renamed, skipped };
 };
 

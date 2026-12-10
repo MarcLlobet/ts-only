@@ -71,7 +71,7 @@ test("every flag in the skill exists in the CLI", () => {
     .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
     .map((file) => fs.readFileSync(path.join("src", file), "utf8"))
     .join("\n");
-  assert.ok(commands.some((args) => args[0] === "ignore"));
+  assert.ok(commands.some(([command]) => command === "ignore"));
   flags.forEach((flag) =>
     assert.ok(cli.includes(`"${flag}"`), `${flag} is not a CLI flag`),
   );
