@@ -39,8 +39,15 @@ export const GIT_COMMANDS = {
     { since: [2, 13], args: ["rev-parse", "--absolute-git-dir"] },
     { since: [1, 0], args: ["rev-parse", "--git-dir"] },
   ],
-  /** The repository's root folder. */
-  topLevel: [{ since: [1, 7], args: ["rev-parse", "--show-toplevel"] }],
+  /**
+   * The way from the current folder up to the repository's root (`../../`, or
+   * nothing at the root). Relative, so it is in the same form as the current
+   * folder: an absolute path from git can name the same folder differently
+   * (a Windows 8.3 short name, a symlink).
+   */
+  toRoot: [{ since: [1, 0], args: ["rev-parse", "--show-cdup"] }],
+  /** The current folder from the repository's root (`src/app/`, or nothing at the root). */
+  fromRoot: [{ since: [1, 0], args: ["rev-parse", "--show-prefix"] }],
   /** Exits with 0 if the ref appended to it exists, printing nothing otherwise. */
   refExists: [{ since: [1, 0], args: ["rev-parse", "--verify", "--quiet"] }],
   /** The current commit's short hash. */

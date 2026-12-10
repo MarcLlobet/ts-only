@@ -55,7 +55,7 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Renamed 5 JavaScript files to TypeScript on the branch main-ts-only/);
   assert.match(result.stdout, /taken\.js/);
-  assert.match(result.stdout, /\.\.\/app-main-ts-only/);
+  assert.match(result.stdout, /\.\.[\\/]app-main-ts-only\b/);
 
   // The user's folder and branch are untouched.
   assert.ok(fs.existsSync(path.join(dir, "a.js")));

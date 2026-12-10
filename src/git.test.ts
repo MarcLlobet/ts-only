@@ -104,8 +104,9 @@ test("every form of gitDir names the same folder once resolved", () => {
   const sub = path.join(dir, "src");
   formsHere("gitDir").forEach(({ args }) =>
     assert.equal(
-      fs.realpathSync(path.resolve(sub, run(sub, args))),
-      fs.realpathSync(path.join(dir, ".git")),
+      // .native: on Windows, also expand 8.3 short names like RUNNER~1.
+      fs.realpathSync.native(path.resolve(sub, run(sub, args))),
+      fs.realpathSync.native(path.join(dir, ".git")),
       args.join(" "),
     ),
   );

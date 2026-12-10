@@ -21,7 +21,8 @@ import {
 /** The git commands migrate runs, its own and the check's (see src/git.ts). */
 export const GIT_NEEDS = [
   ...CHECK_GIT_NEEDS,
-  "topLevel",
+  "toRoot",
+  "fromRoot",
   "refExists",
   "currentBranch",
   "shortCommit",
@@ -140,7 +141,9 @@ export const migrate = (
   const files = findAllJavaScript(paths);
   if (!files.length) return undefined;
   const here = process.cwd();
-  const top = git(here, gitArgs("topLevel"));
+  // From git, relative: never mix git's absolute paths with this folder's (see toRoot in src/git.ts).
+  const top = path.resolve(here, git(here, gitArgs("toRoot")) || ".");
+  const prefix = git(here, gitArgs("fromRoot"));
   if (!succeeds(here, [...gitArgs("refExists"), "HEAD"]))
     throw new Error("migrate starts from your last commit, and there is none yet");
   const branch = options.branch ?? defaultBranch(here);
@@ -161,7 +164,7 @@ export const migrate = (
 
   git(here, [...gitArgs("worktreeAdd"), "-b", branch, worktree, "HEAD"]);
   // The files are relative to where ts-only runs, so work from the same folder there.
-  const cwd = path.join(worktree, path.relative(top, here));
+  const cwd = path.join(worktree, prefix);
   const [renamed, skipped] = [
     files.filter((file) => !fs.existsSync(path.join(cwd, typescriptName(file)))),
     files.filter((file) => fs.existsSync(path.join(cwd, typescriptName(file)))),
