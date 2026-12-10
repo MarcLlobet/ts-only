@@ -58,6 +58,11 @@ test("skip: changes are listed, as the last section, but never decide a release"
   );
 });
 
+test("a title is listed as a sentence, capitalized", () => {
+  const [change] = parseLog("aaaaaaaaaa\x1fpatch: fix the thing (#7)\x1f", "o/r");
+  assert.equal(change?.line, "- Fix the thing ([#7](https://github.com/o/r/pull/7))");
+});
+
 test("commits with no prefix are not listed", () => {
   assert.deepEqual(parseLog("aaaaaaaaaa\x1fTidy up\x1f", "o/r"), []);
 });

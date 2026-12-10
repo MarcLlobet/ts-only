@@ -26,7 +26,10 @@ export const parseLog = (log: string, repo: string): Change[] =>
       /^(patch|minor|major|skip):\s*(.+?)(?:\s*\(#(\d+)\))?$/i,
     );
     if (!match) return [];
-    const [, bump, title, pr] = match;
+    const [, bump, lowercase = "", pr] = match;
+    // A sentence in the changelog, however the pull request's title began.
+    const [first = "", ...rest] = lowercase;
+    const title = first.toUpperCase() + rest.join("");
     const link = pr
       ? `[#${pr}](https://github.com/${repo}/pull/${pr})`
       : `[${sha.slice(0, 7)}](https://github.com/${repo}/commit/${sha})`;
