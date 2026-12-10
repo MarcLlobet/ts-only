@@ -1,7 +1,7 @@
 #!/bin/sh
 # The packed CLI on whichever Node.js is first on PATH. The E2E workflow runs it
 # once per Node.js version: `sh e2e/node/check.sh path/to/ts-only-x.y.z.tgz`.
-# It has to fail on a JavaScript file, pass after --init, and report a missing
+# It has to fail on a JavaScript file, pass after --ignore, and report a missing
 # path as an error.
 set -eu
 
@@ -39,7 +39,7 @@ expect() {
 
 echo "node $(node --version)"
 expect 1 npx ts-only
-expect 0 npx ts-only --init
+expect 0 npx ts-only --ignore
 expect 0 npx ts-only
 expect 2 npx ts-only missing
 echo "ok"

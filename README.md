@@ -61,7 +61,7 @@ It works with GitLab CI, CircleCI, Bitbucket, Azure Pipelines, Jenkins, Husky, l
 ## Already have JavaScript?
 
 ```sh
-npx ts-only --init
+npx ts-only --ignore
 ```
 
 This writes a `.tsonlyignore` (it works like `.gitignore`) with every JavaScript file you have today, so the check passes now and fails for any new one. Delete a line when you convert its file; a line that matches nothing is reported, so the list stays honest.

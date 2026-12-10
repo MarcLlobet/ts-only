@@ -19,7 +19,7 @@ ts-only fails when a git repository contains `.js`, `.jsx`, `.mjs` or `.cjs` fil
 ```sh
 npx ts-only                       # the whole repository
 npx ts-only apps/web packages/ui  # only these folders or files
-npx ts-only --init                # write a .tsonlyignore listing every JavaScript file there is
+npx ts-only --ignore                # write a .tsonlyignore listing every JavaScript file there is
 ```
 
 New files must be `git add`ed first: untracked files are not checked.
@@ -55,11 +55,11 @@ Rules:
 
 ## Adopting it in an existing repository
 
-1. Run `npx ts-only --init` and commit the `.tsonlyignore`. It lists today's JavaScript, so the check passes and stops new JavaScript from entering.
+1. Run `npx ts-only --ignore` and commit the `.tsonlyignore`. It lists today's JavaScript, so the check passes and stops new JavaScript from entering.
 2. Add `npx ts-only` to CI or a pre-commit hook.
 3. Convert gradually: rename a file, delete its line from `.tsonlyignore`, in the same commit.
 
-`--init` exits `2` and changes nothing if a `.tsonlyignore` exists.
+`--ignore` exits `2` and changes nothing if a `.tsonlyignore` exists.
 
 ## Troubleshooting
 

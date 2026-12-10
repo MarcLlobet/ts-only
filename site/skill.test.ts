@@ -53,7 +53,7 @@ test("every command in the skill is accepted by the CLI", () => {
       cwd: dir,
       encoding: "utf8",
     });
-    const expected = args.includes("--init") ? [0, 2] : [0, 1];
+    const expected = args.includes("--ignore") ? [0, 2] : [0, 1];
     assert.ok(
       expected.includes(status ?? -1),
       `ts-only ${args.join(" ")} exited with ${status}: ${stderr}`,
@@ -66,7 +66,7 @@ test("every flag in the skill exists in the CLI", () => {
     commands.flat().filter((argument) => argument.startsWith("--")),
   );
   const cli = fs.readFileSync("src/cli.ts", "utf8");
-  assert.ok(flags.has("--init"));
+  assert.ok(flags.has("--ignore"));
   flags.forEach((flag) =>
     assert.ok(cli.includes(`"${flag}"`), `${flag} is not a CLI flag`),
   );

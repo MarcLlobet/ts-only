@@ -19,7 +19,7 @@ It has no configuration to learn. The only file it reads is an optional [`.tsonl
 ## What you can achieve
 
 - **Keep a codebase TypeScript-only.** JavaScript can't drift back in through a copied snippet, a new script or a config file nobody thought about.
-- **Migrate without a big bang.** [`npx ts-only --init`](/guide/adopting) records the JavaScript you have today, so only new files fail. You delete lines as you convert.
+- **Migrate without a big bang.** [`npx ts-only --ignore`](/guide/adopting) records the JavaScript you have today, so only new files fail. You delete lines as you convert.
 - **Review with less effort.** In a pull request, the [GitHub Action](/reference/github-action) annotates each JavaScript file with the fix, and you can make the check required to block merges.
 - **Catch it before the pull request.** Run it in a [Git hook](/integrations/local) and the file never leaves your machine.
 - **Use it from any CI.** It is a command that exits with `1` when it finds JavaScript, so [any CI system](/integrations/ci) can run it.

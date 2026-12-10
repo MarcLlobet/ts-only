@@ -199,7 +199,7 @@ test("every documented command is accepted by the CLI", () => {
     documentedArguments().map((args) => [args.join(" "), args]),
   );
   const invocations = [...unique.values()].filter(
-    (args) => !args.includes("--init"),
+    (args) => !args.includes("--ignore"),
   );
   assert.ok(
     invocations.some((args) => args.length === 2),
@@ -213,6 +213,6 @@ test("every documented command is accepted by the CLI", () => {
     );
   });
 
-  // --init creates the file once, then refuses.
-  assert.deepEqual([run(["--init"]).status, run(["--init"]).status], [0, 2]);
+  // --ignore creates the file once, then refuses.
+  assert.deepEqual([run(["--ignore"]).status, run(["--ignore"]).status], [0, 2]);
 });

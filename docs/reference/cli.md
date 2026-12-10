@@ -7,9 +7,11 @@ description: The ts-only command, its arguments, its output and its exit codes.
 
 ```text
 ts-only [paths...]
-ts-only --init
-ts-only --install-skill [--global | --dir <folder>] [--force]
+ts-only --ignore
+ts-only --skill [--global | --dir <folder>] [--force]
 ```
+
+`--ignore` was called `--init` and `--skill` was called `--install-skill` before. The old names still work and print a warning. They will be removed in v3.
 
 ## Check
 
@@ -34,20 +36,20 @@ Each file is printed with the TypeScript name it should have:
 
 For config files (`*.config.js` and friends, and files like `.eslintrc.js`), the message adds that the tool needs a loader for TypeScript configs, or Node.js 22.18 or later.
 
-## `--init`
+## `--ignore`
 
 ```sh
-npx ts-only --init
+npx ts-only --ignore
 ```
 
 Writes a `.tsonlyignore` in the current folder with one anchored line for each JavaScript file there is. See [Adopting it in an existing codebase](/guide/adopting).
 
-If a `.tsonlyignore` exists, `--init` changes nothing and exits with `2`.
+If a `.tsonlyignore` exists, `--ignore` changes nothing and exits with `2`.
 
-## `--install-skill`
+## `--skill`
 
 ```sh
-npx ts-only --install-skill
+npx ts-only --skill
 ```
 
 Copies the [agent skill](/guide/ai-agents) into `.claude/skills/ts-only/`, with the version of ts-only that installed it written into its frontmatter (`metadata.version`). The folder is always called `ts-only`, so running it again updates the copy instead of adding another one.
@@ -95,8 +97,8 @@ If a `.tsonlyignore` has lines that match no JavaScript file, they are reported 
 
 | Code | Meaning                                                                                                                                                                   |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | No JavaScript files were found (or `--init` or `--install-skill` succeeded).                                                                                              |
+| `0`  | No JavaScript files were found (or `--ignore` or `--skill` succeeded).                                                                                              |
 | `1`  | At least one JavaScript file, or one unused line in a `.tsonlyignore`, was found.                                                                                         |
-| `2`  | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, `--init` found a `.tsonlyignore` already, or `--dir` has no folder. |
+| `2`  | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, `--ignore` found a `.tsonlyignore` already, or `--dir` has no folder. |
 
 Errors that stop it from running print `ts-only: ` followed by the reason. See [Troubleshooting](/guide/troubleshooting).

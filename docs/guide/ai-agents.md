@@ -22,7 +22,7 @@ It is also in the repository, at [`skills/ts-only/SKILL.md`](https://github.com/
 - **Claude Code.** Install it in your project's `.claude/skills/`, and commit it so everyone on the team has it:
 
   ```sh
-  npx ts-only --install-skill
+  npx ts-only --skill
   ```
 
   Add `--global` to install it in `~/.claude/skills/` for every project instead.
@@ -30,7 +30,7 @@ It is also in the repository, at [`skills/ts-only/SKILL.md`](https://github.com/
 - **Other agents.** Install it where your agent looks for skills, or point it at the file above and ask it to follow it:
 
   ```sh
-  npx ts-only --install-skill --dir path/to/skills
+  npx ts-only --skill --dir path/to/skills
   ```
 
 ### Keeping it up to date
@@ -42,7 +42,7 @@ metadata:
   version: 2.3.0
 ```
 
-Running `--install-skill` again with a newer ts-only replaces it. It never replaces a newer copy, or one you have edited (an edited copy has no version), unless you add `--force`. See [`--install-skill`](/reference/cli#--install-skill) for every case.
+Running `--skill` again with a newer ts-only replaces it. It never replaces a newer copy, or one you have edited (an edited copy has no version), unless you add `--force`. See [`--skill`](/reference/cli#--skill) for every case.
 
 ## llms.txt
 

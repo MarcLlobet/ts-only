@@ -10,7 +10,7 @@ You don't have to convert everything before turning the check on. The idea is to
 ## 1. Record what you have
 
 ```sh
-npx ts-only --init
+npx ts-only --ignore
 ```
 
 This writes a [`.tsonlyignore`](/guide/ignoring) with one line for every JavaScript file git tracks today:
@@ -26,7 +26,7 @@ This writes a [`.tsonlyignore`](/guide/ignoring) with one line for every JavaScr
 From now on, `npx ts-only` passes, and a new `.js` file fails.
 
 ::: info
-`--init` creates the file once. If `.tsonlyignore` already exists it stops with an error and changes nothing, so it can never overwrite the exceptions you wrote by hand. To start over, delete the file and run it again.
+`--ignore` creates the file once. If `.tsonlyignore` already exists it stops with an error and changes nothing, so it can never overwrite the exceptions you wrote by hand. To start over, delete the file and run it again.
 :::
 
 ## 2. Commit it and turn the check on

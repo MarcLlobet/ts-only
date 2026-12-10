@@ -10,7 +10,7 @@ import {
   findUnusedIgnoreLines,
   suggestion,
 } from "./ts-only.ts";
-import { init } from "./init.ts";
+import { ignore } from "./ignore.ts";
 import { report } from "./report.ts";
 
 // A git hook exports GIT_DIR, GIT_INDEX_FILE and friends, which would make the
@@ -149,14 +149,14 @@ test("checks several paths at once without repeating files", () => {
   );
 });
 
-test("--init lists today's JavaScript so only new files fail", () => {
+test("--ignore lists today's JavaScript so only new files fail", () => {
   const dir = repo({
     "a.js": "",
     "src/b.jsx": "",
     "src/#odd[1].js": "",
     "c.ts": "",
   });
-  const listed = inRepo(dir, () => init());
+  const listed = inRepo(dir, () => ignore());
   assert.deepEqual([...listed].sort(), ["a.js", "src/#odd[1].js", "src/b.jsx"]);
   assert.deepEqual(
     inRepo(dir, () => findJavaScript()),
@@ -169,7 +169,7 @@ test("--init lists today's JavaScript so only new files fail", () => {
     inRepo(dir, () => findJavaScript()),
     ["new.js"],
   );
-  assert.throws(() => inRepo(dir, () => init()), /already exists/);
+  assert.throws(() => inRepo(dir, () => ignore()), /already exists/);
 });
 
 test("reports what git said instead of guessing", () => {
@@ -181,17 +181,17 @@ test("reports what git said instead of guessing", () => {
   );
 });
 
-test("the CLI accepts several paths and --init", () => {
+test("the CLI accepts several paths and --ignore", () => {
   const dir = project();
   assert.equal(run("./cli.ts", ["src/old", "legacy"], dir).status, 1);
   assert.equal(
     run("./cli.ts", ["src/old", "src/vite.config.mjs"], dir).status,
     0,
   );
-  const created = run("./cli.ts", ["--init"], dir);
+  const created = run("./cli.ts", ["--ignore"], dir);
   assert.equal(created.status, 2, "project() already has a .tsonlyignore");
   assert.match(created.stderr, /already exists/);
-  assert.match(created.stderr, /delete it and run --init again/);
+  assert.match(created.stderr, /delete it and run --ignore again/);
 });
 
 test("explains what a config file needs", () => {
@@ -293,9 +293,9 @@ test("the CLI fails on an unused line, and passes once it is deleted", () => {
   assert.equal(run("./cli.ts", [], dir).status, 0);
 });
 
-test("--init writes lines that are all in use", () => {
+test("--ignore writes lines that are all in use", () => {
   const dir = repo({ "a.js": "", "src/b.mjs": "" });
-  assert.equal(run("./cli.ts", ["--init"], dir).status, 0);
+  assert.equal(run("./cli.ts", ["--ignore"], dir).status, 0);
   assert.equal(run("./cli.ts", [], dir).status, 0);
   fs.rmSync(path.join(dir, "a.js"));
   execFileSync("git", ["add", "-A"], { cwd: dir });
@@ -358,4 +358,12 @@ test("the Action annotates the unused line and counts it", () => {
     /^::error file=\.tsonlyignore,line=2,title=Unused ignore line::\/gone\.js matches no JavaScript file\. Delete the line\.$/m,
   );
   assert.match(fs.readFileSync(output, "utf8"), /^unused=1$/m);
+});
+
+test("the old flag names still work, with a warning", () => {
+  const dir = repo({ "a.js": "" });
+  const old = run("./cli.ts", ["--init"], dir);
+  assert.equal(old.status, 0, old.stderr);
+  assert.match(old.stderr, /--init is now --ignore/);
+  assert.ok(fs.existsSync(path.join(dir, ".tsonlyignore")));
 });

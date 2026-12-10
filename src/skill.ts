@@ -129,7 +129,7 @@ export const installSkill = (
   return outcome;
 };
 
-/** What `--install-skill` prints for each outcome. */
+/** What `--skill` prints for each outcome. */
 export const installMessage = (result: Installed, dir: string): string => {
   const where = path.join(dir, SKILL_NAME);
   switch (result.status) {
