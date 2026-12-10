@@ -19,7 +19,7 @@ $ npx ts-only
 - **Tells you the fix**, on the file, in the pull request.
 - **Only checks what git tracks.** `node_modules` and build output never count.
 - **Has an escape hatch** for the files that must stay JavaScript.
-- **No dependencies.**
+- **No npm dependencies.** It only needs Node.js 18+ and git.
 
 [Try it in your browser](https://marcllobet.github.io/ts-only/#demo) · [Documentation](https://marcllobet.github.io/ts-only/docs/)
 
