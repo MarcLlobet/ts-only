@@ -33,6 +33,29 @@ export const parseLog = (log: string, repo: string): Change[] =>
     return [{ bump: bump.toLowerCase() as Kind, line: `- ${title} (${link})` }];
   });
 
+/**
+ * The changes a release lists: every commit on the main line (what was merged
+ * or pushed there), and every pull request merged anywhere in between, such as
+ * one merged into another pull request's branch before that one reached main.
+ * `log` is `git log` of the release's range without --first-parent, and
+ * `mainLine` the commits --first-parent would list.
+ */
+export const releasedChanges = (
+  log: string,
+  mainLine: ReadonlySet<string>,
+  repo: string,
+): Change[] => {
+  const entries = log.split("\x1e").filter((entry) => {
+    const [sha = "", subject = ""] = entry.trim().split("\x1f");
+    return mainLine.has(sha) || /^Merge pull request #\d+/.test(subject);
+  });
+  const changes = parseLog(entries.join("\x1e"), repo);
+  return changes.filter(
+    (change, index) =>
+      changes.findIndex((other) => other.line === change.line) === index,
+  );
+};
+
 export const releaseNotes = (changes: Change[]): string =>
   SECTIONS.map((bump) => ({
     bump,
@@ -65,18 +88,14 @@ const sh = (command: string, ...args: string[]): string =>
 const lastTag = (): string =>
   sh("git", "describe", "--tags", "--abbrev=0", "--match", "v*.*.*");
 
-const pendingChanges = (tag: string): Change[] =>
-  parseLog(
-    sh(
-      "git",
-      "log",
-      "--first-parent",
-      "--reverse",
-      "--format=%H%x1f%s%x1f%b%x1e",
-      `${tag}..HEAD`,
-    ),
+const pendingChanges = (tag: string): Change[] => {
+  const range = `${tag}..HEAD`;
+  return releasedChanges(
+    sh("git", "log", "--reverse", "--format=%H%x1f%s%x1f%b%x1e", range),
+    new Set(sh("git", "rev-list", "--first-parent", range).split("\n")),
     process.env.GITHUB_REPOSITORY ?? "MarcLlobet/ts-only",
   );
+};
 
 const publish = (bump: Bump, changes: Change[]): string => {
   const version = sh("npm", "version", bump, "--no-git-tag-version");

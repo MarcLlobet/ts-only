@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addToChangelog, parseLog, releaseNotes } from "./release.ts";
+import {
+  addToChangelog,
+  parseLog,
+  releasedChanges,
+  releaseNotes,
+} from "./release.ts";
 
 const log = [
   "aaaaaaaaaa\x1fpatch: Fix excludes (#3)\x1f",
@@ -81,4 +86,41 @@ test("addToChangelog puts the newest release first", () => {
 - a
 `,
   );
+});
+
+test("a pull request merged into another one's branch is in the release that merges that one", () => {
+  // main ← #41 (major), whose branch had #42 (minor) merged into it, and #42's had #43 (skip).
+  const nested = [
+    "1111111111\x1fMerge pull request #43 from me/integrations\x1fskip: One job per integration\n",
+    "2222222222\x1fWork on a branch\x1f",
+    "3333333333\x1fMerge pull request #42 from me/git-compat\x1fminor: Check git first\n",
+    "4444444444\x1fMerge main into the branch\x1f",
+    "5555555555\x1fMerge pull request #41 from me/split-init\x1fmajor: Subcommands\n",
+    "6666666666\x1fpatch: Pushed straight to main\x1f",
+  ].join("\x1e\n");
+  const mainLine = new Set(["5555555555", "6666666666"]);
+  assert.equal(
+    releaseNotes(releasedChanges(nested, mainLine, "o/r")),
+    [
+      "### Breaking changes",
+      "",
+      "- Subcommands ([#41](https://github.com/o/r/pull/41))",
+      "",
+      "### Features",
+      "",
+      "- Check git first ([#42](https://github.com/o/r/pull/42))",
+      "",
+      "### Fixes",
+      "",
+      "- Pushed straight to main ([6666666](https://github.com/o/r/commit/6666666666))",
+      "",
+      "### Other changes",
+      "",
+      "- One job per integration ([#43](https://github.com/o/r/pull/43))",
+      "",
+    ].join("\n"),
+  );
+  // A prefixed commit inside a branch is the branch's business: only its pull request is listed.
+  const inBranch = "7777777777\x1fpatch: A commit inside a branch\x1f";
+  assert.deepEqual(releasedChanges(inBranch, new Set(), "o/r"), []);
 });
