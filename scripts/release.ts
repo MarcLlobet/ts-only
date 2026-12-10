@@ -3,13 +3,17 @@ import fs from "node:fs";
 import process from "node:process";
 
 type Bump = "major" | "minor" | "patch";
-type Change = { bump: Bump; line: string };
+/** `skip` changes never release by themselves; they are listed in the notes of the next release. */
+type Kind = Bump | "skip";
+type Change = { bump: Kind; line: string };
 
 const BUMPS: Bump[] = ["major", "minor", "patch"];
-const HEADINGS = {
+const SECTIONS: Kind[] = [...BUMPS, "skip"];
+const HEADINGS: Record<Kind, string> = {
   major: "Breaking changes",
   minor: "Features",
   patch: "Fixes",
+  skip: "Other changes",
 };
 
 export const parseLog = (log: string, repo: string): Change[] =>
@@ -19,18 +23,18 @@ export const parseLog = (log: string, repo: string): Change[] =>
     const [firstLine] = body.trim().split("\n");
     const message = mergedPr ? `${firstLine} (#${mergedPr})` : subject;
     const match = message.match(
-      /^(patch|minor|major):\s*(.+?)(?:\s*\(#(\d+)\))?$/i,
+      /^(patch|minor|major|skip):\s*(.+?)(?:\s*\(#(\d+)\))?$/i,
     );
     if (!match) return [];
     const [, bump, title, pr] = match;
     const link = pr
       ? `[#${pr}](https://github.com/${repo}/pull/${pr})`
       : `[${sha.slice(0, 7)}](https://github.com/${repo}/commit/${sha})`;
-    return [{ bump: bump.toLowerCase() as Bump, line: `- ${title} (${link})` }];
+    return [{ bump: bump.toLowerCase() as Kind, line: `- ${title} (${link})` }];
   });
 
 export const releaseNotes = (changes: Change[]): string =>
-  BUMPS.map((bump) => ({
+  SECTIONS.map((bump) => ({
     bump,
     lines: changes.filter((change) => change.bump === bump).map((c) => c.line),
   }))
