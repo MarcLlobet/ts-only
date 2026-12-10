@@ -61,7 +61,11 @@ test("--migrate renames each JavaScript file in place, staged as a rename", () =
   ]);
   // Nothing committed, no branch made.
   assert.equal(git(dir, "rev-list", "--count", "HEAD"), "1");
-  assert.equal(git(dir, "branch", "--format=%(refname:short)"), git(dir, "symbolic-ref", "--short", "HEAD"));
+  // (for-each-ref, because `git branch --format` needs git 2.13.)
+  assert.equal(
+    git(dir, "for-each-ref", "--format=%(refname:short)", "refs/heads"),
+    git(dir, "symbolic-ref", "--short", "HEAD"),
+  );
   assert.equal(run(dir).status, 0, "the check passes after it");
 });
 
