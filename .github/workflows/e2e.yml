@@ -1,15 +1,14 @@
 name: E2E
 
 # End-to-end tests of the documented integrations with the real tools (Git hook
-# tools, act, gitlab-ci-local, Docker images, every Node.js version). They need
+# tools, act, gitlab-ci-local, Docker images). They need
 # network and Docker, so they are not part of `pnpm test`. No schedule: they run
 # on pull requests that touch what they cover, and after every release.
 #
 # Every job checks out the code and sets up the environment it needs, and only
 # that. The tests are TypeScript run directly, so the repository's own tools
-# use the Node.js in .nvmrc. The `node` job is the exception on purpose: it
-# packs the CLI once, then runs the package on each Node.js version with nothing
-# else installed.
+# use the Node.js in .nvmrc. The packed CLI on each system, Node.js and git is
+# the Compatibility workflow.
 on:
   pull_request:
     paths:
@@ -154,42 +153,3 @@ jobs:
           ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
       - run: node --test e2e/schemas/schemas.test.ts
-
-  pack:
-    name: Pack the CLI
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
-      - uses: ./.github/actions/setup
-      - run: pnpm run build
-      # The package as it would be published, and the script that checks it.
-      - run: |
-          mkdir package
-          npm pack --ignore-scripts --silent --pack-destination package
-          cp e2e/node/check.sh package/
-      - uses: actions/upload-artifact@v7
-        with:
-          name: package
-          path: package
-
-  node:
-    name: Node.js ${{ matrix.node }}
-    needs: pack
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # From the minimum in package.json "engines" to the newest release line.
-        node: [18, 20, 22, 24, 26]
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: package
-          path: package
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node }}
-      - run: sh package/check.sh package/*.tgz

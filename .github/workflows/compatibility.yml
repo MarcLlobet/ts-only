@@ -1,0 +1,126 @@
+name: Compatibility
+
+# Does ts-only work everywhere it promises to: Linux, macOS and Windows, every
+# Node.js from the "engines" minimum to the newest, and every git from 2.0 (2.5
+# for migrate)? Testing every combination would be 45 jobs, so each job below is
+# here for a risk the others don't cover. docs/reference/compatibility.md lists
+# what they prove.
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "e2e/node/**"
+      - "package.json"
+      - "tsconfig.json"
+      - ".nvmrc"
+      - ".github/actions/git-from-source/**"
+      - ".github/workflows/compatibility.yml"
+  push:
+    # git-compat: only to try this workflow before it is merged; drop it then.
+    branches: [main, git-compat]
+    paths:
+      - "src/**"
+      - "e2e/node/**"
+      - "package.json"
+      - ".github/actions/git-from-source/**"
+      - ".github/workflows/compatibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # actions/checkout runs `git init`, which prints a hint about the default
+  # branch name unless one is configured. This sets it for every git in the job.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  # The unit tests, from source, on the Node.js in .nvmrc (they run TypeScript
+  # directly, which old Node.js cannot). They need no dependencies.
+  source:
+    name: Source (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Paths, line endings, case-insensitive files and Git for Windows.
+          - { name: Windows, os: windows-latest }
+          # Apple's git, /var being a symlink to /private/var, case-insensitive files.
+          - { name: macOS, os: macos-latest }
+          # The oldest git for the check and `ignore`: only their tests.
+          - { name: git 2.0, os: ubuntu-latest, git: v2.0.0, tests: "src/ts-only.test.ts src/git.test.ts" }
+          # The oldest git for everything: every old form in src/git.ts.
+          - { name: git 2.5, os: ubuntu-latest, git: v2.5.0 }
+          # Linux with the newest git is the CI workflow's `pnpm test`.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - if: matrix.git
+        uses: ./.github/actions/git-from-source
+        with:
+          version: ${{ matrix.git }}
+      - run: git --version
+      - run: node --test ${{ matrix.tests || 'src/*.test.ts' }}
+        shell: bash
+
+  pack:
+    name: Pack the CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm run build
+      - run: |
+          mkdir package
+          npm pack --ignore-scripts --silent --pack-destination package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: package
+
+  # The package as npm publishes it, installed into a throwaway project and run
+  # command by command (e2e/node/check.sh). Nothing else is installed.
+  package:
+    name: Package (${{ matrix.name }})
+    needs: pack
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest setup it promises: the "engines" minimum with git 2.0, where migrate refuses.
+          - { name: Node.js 18 + git 2.0, os: ubuntu-latest, node: 18, git: v2.0.0, migrate: refuses }
+          # The oldest setup where migrate works.
+          - { name: Node.js 18 + git 2.5, os: ubuntu-latest, node: 18, git: v2.5.0, migrate: works }
+          # The oldest Node.js on each other system.
+          - { name: Node.js 18 on Windows, os: windows-latest, node: 18, migrate: works }
+          - { name: Node.js 18 on macOS, os: macos-latest, node: 18, migrate: works }
+          # The newest Node.js: an API removed or changed since 18 shows here.
+          - { name: Node.js 26, os: ubuntu-latest, node: 26, migrate: works }
+    steps:
+      # Only for the step that builds git; the package itself comes from `pack`.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/actions
+            e2e/node
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: package
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - if: matrix.git
+        uses: ./.github/actions/git-from-source
+        with:
+          version: ${{ matrix.git }}
+      - run: sh e2e/node/check.sh package/*.tgz
+        shell: bash
+        env:
+          EXPECT_MIGRATE: ${{ matrix.migrate }}
