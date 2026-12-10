@@ -14,18 +14,14 @@ mkdir -p "$dir"
 cd "$dir"
 
 git init -q
-# Named main whatever this git's default is (init.defaultBranch needs git 2.28).
-git symbolic-ref HEAD refs/heads/main
-git config user.name "ts-only check"
-git config user.email "check@example.com"
 echo '{"name":"fixture","private":true}' > package.json
 echo 'node_modules/' > .gitignore
 mkdir src
 echo 'export const answer: number = 42;' > src/index.ts
 echo 'module.exports = 42;' > src/legacy.js
 npm install --silent --no-save "$tarball"
+# ts-only reads what git tracks, so the files are added; nothing needs committing.
 git add -A
-git commit -q -m "start"
 
 # Runs the command, keeping what it printed in output.txt, and prints only its exit code.
 status() {
