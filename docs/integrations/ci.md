@@ -15,24 +15,7 @@ Every example below runs the same check: `npx ts-only`. Use whatever your projec
 
 The Action needs no Node.js setup and no install. It annotates each JavaScript file on the pull request with the fix, and writes a summary on the job page.
 
-```yaml [.github/workflows/ts-only.yml]
-name: ts-only
-
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-permissions:
-  contents: read
-
-jobs:
-  ts-only:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: MarcLlobet/ts-only@v2
-```
+<<< snippet github-actions
 
 See the [Action reference](/reference/github-action) for its inputs and outputs.
 
@@ -91,80 +74,25 @@ The Action sets two outputs: `count` and `files`. For example, to comment only w
 
 ## GitLab CI
 
-```yaml [.gitlab-ci.yml]
-ts-only:
-  image: node:24
-  script:
-    - npx ts-only
-```
+<<< snippet gitlab
 
 The full `node` image includes git. The `-slim` and `-alpine` variants don't, so install it first (for example `apt-get update && apt-get install -y git`).
 
 ## CircleCI
 
-```yaml [.circleci/config.yml]
-version: 2.1
-
-jobs:
-  ts-only:
-    docker:
-      - image: cimg/node:lts
-    steps:
-      - checkout
-      - run: npx ts-only
-
-workflows:
-  checks:
-    jobs:
-      - ts-only
-```
+<<< snippet circleci
 
 ## Bitbucket Pipelines
 
-```yaml [bitbucket-pipelines.yml]
-pipelines:
-  default:
-    - step:
-        name: ts-only
-        image: node:24
-        script:
-          - npx ts-only
-```
+<<< snippet bitbucket
 
 ## Azure Pipelines
 
-```yaml [azure-pipelines.yml]
-trigger:
-  - main
-
-pr:
-  - main
-
-pool:
-  vmImage: ubuntu-latest
-
-steps:
-  - task: NodeTool@0
-    inputs:
-      versionSpec: 24.x
-  - script: npx ts-only
-    displayName: ts-only
-```
+<<< snippet azure
 
 ## Jenkins
 
-```groovy [Jenkinsfile]
-pipeline {
-  agent { docker { image 'node:24' } }
-  stages {
-    stage('ts-only') {
-      steps {
-        sh 'npx ts-only'
-      }
-    }
-  }
-}
-```
+<<< snippet jenkins
 
 ## Any other CI
 

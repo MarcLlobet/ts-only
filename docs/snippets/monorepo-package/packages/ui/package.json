@@ -1,0 +1,5 @@
+{
+  "scripts": {
+    "check:ts-only": "ts-only ."
+  }
+}

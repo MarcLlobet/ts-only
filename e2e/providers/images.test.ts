@@ -20,7 +20,6 @@ import {
 const timeout = 15 * 60 * 1000;
 const repo = (files: Files): string =>
   committedRepo(files, "git@example.com:example/fixture.git");
-const docs = (label: string): string => snippet("integrations/ci", label);
 
 // `docker run` flags that make the container look like a CI agent: the job runs as
 // the user who owns the checkout, with a writable HOME for npx.
@@ -62,17 +61,17 @@ const commandsIn = (node: unknown): string[] => {
   });
 };
 
-const bitbucket = docs("bitbucket-pipelines.yml");
+const bitbucket = snippet("bitbucket");
 const [{ image: bitbucketImage = "" } = { image: "" }] = (
   parseYaml(bitbucket) as {
     pipelines: { default: { step: { image: string } }[] };
   }
 ).pipelines.default.map(({ step }) => step);
 
-const circleci = docs(".circleci/config.yml");
+const circleci = snippet("circleci");
 const [, circleciImage = ""] = /image: (\S+)/.exec(circleci) ?? [];
 
-const jenkinsfile = docs("Jenkinsfile");
+const jenkinsfile = snippet("jenkins");
 const [, jenkinsImage = ""] =
   /docker \{ image '([^']+)' \}/.exec(jenkinsfile) ?? [];
 const jenkinsCommands = [...jenkinsfile.matchAll(/\bsh '([^']+)'/g)].map(
@@ -82,7 +81,7 @@ const jenkinsCommands = [...jenkinsfile.matchAll(/\bsh '([^']+)'/g)].map(
 // Azure runs `script` steps on the hosted agent after NodeTool installed Node
 // 24.x; node:24 is the nearest container with the same Node and git.
 const azureCommands = (
-  parseYaml(docs("azure-pipelines.yml")) as {
+  parseYaml(snippet("azure")) as {
     steps: { script?: string }[];
   }
 ).steps.flatMap(({ script }) => (script ? [script] : []));

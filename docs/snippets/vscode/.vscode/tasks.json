@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ts-only",
+      "type": "shell",
+      "command": "npx ts-only",
+      "problemMatcher": []
+    }
+  ]
+}

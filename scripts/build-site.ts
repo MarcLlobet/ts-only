@@ -10,7 +10,9 @@ import {
 import { allLinks, pageUrl } from "../site/docs-config.ts";
 import { buildLlmsFullTxt, buildLlmsTxt } from "../site/llms-build.ts";
 import { redirectDocument, renderDocument } from "../site/docs-template.ts";
-import { renderTools } from "../site/tools.ts";
+import { expandIncludes } from "../site/includes.ts";
+import { readSnippet } from "../site/snippets.ts";
+import { compatibilityTable, renderTools } from "../site/tools.ts";
 
 const OUT = "_site";
 
@@ -21,9 +23,22 @@ const write = (file: string, content: string): void => {
 
 const render = await createRenderer();
 
+/** A page's Markdown with its `<<<` directives expanded. */
+const load = (docPath: string): ReturnType<typeof parseFrontMatter> => {
+  const { data, body } = parseFrontMatter(
+    fs.readFileSync(`docs${docPath}.md`, "utf8"),
+  );
+  return {
+    data,
+    body: expandIncludes(body, {
+      snippet: readSnippet,
+      table: compatibilityTable,
+    }),
+  };
+};
+
 const pages = allLinks.map(({ path: docPath }) => {
-  const source = fs.readFileSync(`docs${docPath}.md`, "utf8");
-  const { data, body } = parseFrontMatter(source);
+  const { data, body } = load(docPath);
   const rendered = render(body, pageUrl(docPath));
   return {
     title: data.title ?? docPath,
@@ -63,21 +78,16 @@ const sources = pages.map(({ title, description, path: docPath }) => ({
   title,
   description,
   path: docPath,
-  body: parseFrontMatter(fs.readFileSync(`docs${docPath}.md`, "utf8")).body,
+  body: load(docPath).body,
 }));
 write("llms.txt", buildLlmsTxt(sources));
 write("llms-full.txt", buildLlmsFullTxt(sources));
 
-const guide = (page: string): string =>
-  fs.readFileSync(`docs/integrations/${page}.md`, "utf8");
 write(
   "index.html",
   fs
     .readFileSync("site/index.html", "utf8")
-    .replace(
-      "<!-- tools -->",
-      renderTools({ ci: guide("ci"), local: guide("local") }),
-    ),
+    .replace("<!-- tools -->", renderTools(readSnippet)),
 );
 
 ["base.css", "landing.css", "docs.css"].forEach((file) =>

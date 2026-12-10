@@ -19,7 +19,7 @@ const job = (files: Files): Result =>
     cwd: committedRepo(
       {
         ...files,
-        ".gitlab-ci.yml": snippet("integrations/ci", ".gitlab-ci.yml"),
+        ".gitlab-ci.yml": snippet("gitlab"),
       },
       "git@gitlab.com:example/fixture.git",
     ),

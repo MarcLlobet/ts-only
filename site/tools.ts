@@ -1,23 +1,39 @@
-// The "Works with" picker on the landing page. Each tool's snippet is read from
-// its section of the integration guides when the site builds, so the landing
-// can never show something the guides (and their tests) don't.
+// Every tool ts-only documents, in one place. The landing page's picker, the
+// compatibility page and the end-to-end tests are all built from this list, so
+// a tool can't be shown without being verified, or verified without being shown.
+import { escapeHtml, slugify } from "./docs-build.ts";
+import type { Snippet } from "./snippets.ts";
 
-export type Page = "ci" | "local";
+export type Level =
+  "Real tool" | "Same image" | "Same image and schema" | "Schema";
+
+export type Schema = "bitbucket-pipelines" | "azure-pipelines" | "vscode-tasks";
+
+export type Check = {
+  level: Level;
+  /** What the test does, as the compatibility page says it (Markdown). */
+  how: string;
+  /** The test files that do it. */
+  evidence: string[];
+  /** The official schema the configuration is validated against, if any. */
+  schema?: Schema;
+};
 
 export type Tool = {
   id: string;
   name: string;
   /** Two or three letters shown in the tile. */
   mark: string;
-  group: string;
-  page: Page;
-  /** The `## ` heading of the tool's section in docs/integrations/<page>.md. */
+  group: "CI" | "Git hooks" | "Scripts and editors";
+  /** The guide that documents it, and the `## ` heading of its section. */
+  page: "ci" | "local";
   heading: string;
-  /** Where the snippet goes, when the guide's code block has no file label. */
-  file?: string;
+  /** The folder in docs/snippets the picker shows. */
+  snippet?: string;
+  /** For a tool with no file to show: what the picker shows instead. */
+  inline?: Snippet;
+  check?: Check;
 };
-
-export type Snippet = { file: string; code: string };
 
 export const GROUPS = ["CI", "Git hooks", "Scripts and editors"] as const;
 
@@ -29,6 +45,12 @@ export const TOOLS: Tool[] = [
     group: "CI",
     page: "ci",
     heading: "GitHub Actions",
+    snippet: "github-actions",
+    check: {
+      level: "Real tool",
+      how: "[`act`](https://github.com/nektos/act) runs the documented workflow with this repository's Action.",
+      evidence: ["e2e/providers/github.test.ts"],
+    },
   },
   {
     id: "gitlab",
@@ -37,6 +59,12 @@ export const TOOLS: Tool[] = [
     group: "CI",
     page: "ci",
     heading: "GitLab CI",
+    snippet: "gitlab",
+    check: {
+      level: "Real tool",
+      how: "[`gitlab-ci-local`](https://github.com/firecow/gitlab-ci-local) with Docker.",
+      evidence: ["e2e/providers/gitlab.test.ts"],
+    },
   },
   {
     id: "circleci",
@@ -45,6 +73,12 @@ export const TOOLS: Tool[] = [
     group: "CI",
     page: "ci",
     heading: "CircleCI",
+    snippet: "circleci",
+    check: {
+      level: "Same image",
+      how: "The commands run in `cimg/node:lts`. The current CircleCI CLI can't run a job locally.",
+      evidence: ["e2e/providers/images.test.ts"],
+    },
   },
   {
     id: "bitbucket",
@@ -53,6 +87,13 @@ export const TOOLS: Tool[] = [
     group: "CI",
     page: "ci",
     heading: "Bitbucket Pipelines",
+    snippet: "bitbucket",
+    check: {
+      level: "Same image and schema",
+      how: "There is no official local runner. The commands run in `node:24`, and the config is validated.",
+      evidence: ["e2e/providers/images.test.ts", "e2e/schemas/schemas.test.ts"],
+      schema: "bitbucket-pipelines",
+    },
   },
   {
     id: "azure",
@@ -61,6 +102,13 @@ export const TOOLS: Tool[] = [
     group: "CI",
     page: "ci",
     heading: "Azure Pipelines",
+    snippet: "azure",
+    check: {
+      level: "Same image and schema",
+      how: "There is no official local runner. `node:24` stands in for the hosted agent, and the config is validated.",
+      evidence: ["e2e/providers/images.test.ts", "e2e/schemas/schemas.test.ts"],
+      schema: "azure-pipelines",
+    },
   },
   {
     id: "jenkins",
@@ -69,6 +117,12 @@ export const TOOLS: Tool[] = [
     group: "CI",
     page: "ci",
     heading: "Jenkins",
+    snippet: "jenkins",
+    check: {
+      level: "Same image",
+      how: "No schema exists for a `Jenkinsfile`. The commands run in `node:24`.",
+      evidence: ["e2e/providers/images.test.ts"],
+    },
   },
   {
     id: "other-ci",
@@ -77,7 +131,7 @@ export const TOOLS: Tool[] = [
     group: "CI",
     page: "ci",
     heading: "Any other CI",
-    file: "Any CI step",
+    inline: { file: "Any CI step", code: "npx ts-only\n" },
   },
   {
     id: "husky",
@@ -86,7 +140,12 @@ export const TOOLS: Tool[] = [
     group: "Git hooks",
     page: "local",
     heading: "Husky",
-    file: ".husky/pre-commit",
+    snippet: "husky-npm",
+    check: {
+      level: "Real tool",
+      how: "A real commit, with npm, pnpm, Yarn 1 and Bun.",
+      evidence: ["e2e/hooks/husky.test.ts"],
+    },
   },
   {
     id: "lint-staged",
@@ -95,6 +154,12 @@ export const TOOLS: Tool[] = [
     group: "Git hooks",
     page: "local",
     heading: "lint-staged",
+    snippet: "lint-staged",
+    check: {
+      level: "Real tool",
+      how: "Called from a Husky hook. It only runs ts-only when a JavaScript file is staged.",
+      evidence: ["e2e/hooks/lint-staged.test.ts"],
+    },
   },
   {
     id: "lefthook",
@@ -103,6 +168,12 @@ export const TOOLS: Tool[] = [
     group: "Git hooks",
     page: "local",
     heading: "Lefthook",
+    snippet: "lefthook",
+    check: {
+      level: "Real tool",
+      how: "A real commit.",
+      evidence: ["e2e/hooks/others.test.ts"],
+    },
   },
   {
     id: "simple-git-hooks",
@@ -111,6 +182,12 @@ export const TOOLS: Tool[] = [
     group: "Git hooks",
     page: "local",
     heading: "simple-git-hooks",
+    snippet: "simple-git-hooks",
+    check: {
+      level: "Real tool",
+      how: "A real commit.",
+      evidence: ["e2e/hooks/others.test.ts"],
+    },
   },
   {
     id: "pre-commit",
@@ -119,6 +196,12 @@ export const TOOLS: Tool[] = [
     group: "Git hooks",
     page: "local",
     heading: "pre-commit",
+    snippet: "pre-commit",
+    check: {
+      level: "Real tool",
+      how: "A real commit, with `pre-commit` installed from PyPI.",
+      evidence: ["e2e/hooks/others.test.ts"],
+    },
   },
   {
     id: "scripts",
@@ -127,6 +210,12 @@ export const TOOLS: Tool[] = [
     group: "Scripts and editors",
     page: "local",
     heading: "Package scripts",
+    snippet: "scripts",
+    check: {
+      level: "Real tool",
+      how: "`npm run check:ts-only`.",
+      evidence: ["e2e/hooks/others.test.ts"],
+    },
   },
   {
     id: "vscode",
@@ -135,77 +224,89 @@ export const TOOLS: Tool[] = [
     group: "Scripts and editors",
     page: "local",
     heading: "VS Code",
+    snippet: "vscode",
+    check: {
+      level: "Schema",
+      how: "An editor task, so it is validated and not run.",
+      evidence: ["e2e/schemas/schemas.test.ts"],
+      schema: "vscode-tasks",
+    },
   },
 ];
 
-/** The same ids the documentation gives its headings (see slugify in docs-build.ts). */
-export const anchor = (heading: string): string =>
-  heading
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-
-const section = (markdown: string, heading: string): string => {
-  const [, after = ""] = markdown.split(`
-## ${heading}
-`);
-  const [body = ""] = after.split(/\n## /);
-  return body;
+/** Checked, but not something the landing page offers a tile for. */
+export const WORKSPACES = {
+  name: "Workspaces",
+  check: {
+    level: "Real tool",
+    how: "The aggregated command with npm, pnpm and Yarn 4 in a small monorepo.",
+    evidence: ["e2e/hooks/monorepo.test.ts"],
+  } satisfies Check,
 };
 
-/**
- * The first code block in the tool's section. A section with no code block
- * (like "Any other CI") gets the command itself.
- */
-export const snippet = (markdown: string, tool: Tool): Snippet => {
-  const body = section(markdown, tool.heading);
-  if (!body) throw new Error(`No "## ${tool.heading}" section in the guide`);
-  const match = /^```\S*(?: \[([^\]]+)\])?\n([\s\S]*?)\n```$/m.exec(body);
-  const [, label = "", code = "npx ts-only"] = match ?? [];
-  return { file: tool.file ?? label, code };
+// ---- the compatibility page ---------------------------------------------
+
+const row = (name: string, { level, how }: Check): string =>
+  `| ${name} | ${level} | ${how} |`;
+
+const rowsOf = (group: (typeof GROUPS)[number]): string[] =>
+  TOOLS.flatMap((tool) =>
+    tool.group === group && tool.check ? [row(tool.name, tool.check)] : [],
+  );
+
+const TABLES: Record<string, () => string[]> = {
+  ci: () => rowsOf("CI"),
+  local: () => [
+    ...rowsOf("Git hooks"),
+    row(WORKSPACES.name, WORKSPACES.check),
+    ...rowsOf("Scripts and editors"),
+  ],
 };
 
-const escape = (text: string): string =>
-  text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+/** `ci` or `local`: the table of tools in that part of the compatibility page. */
+export const compatibilityTable = (name: string): string => {
+  const rows = TABLES[name];
+  if (!rows) throw new Error(`No table "${name}" in the tools data`);
+  return [
+    "| Tool | Verified by | How |",
+    "| --- | --- | --- |",
+    ...rows(),
+  ].join("\n");
+};
+
+// ---- the landing page's picker ------------------------------------------
+
+/** What the picker shows for a tool: its snippet file, or the inline one. */
+export const shown = (tool: Tool, read: (id: string) => Snippet): Snippet => {
+  const { snippet, inline } = tool;
+  if (inline) return inline;
+  if (!snippet) throw new Error(`${tool.name} has nothing to show`);
+  return read(snippet);
+};
 
 const tile = (tool: Tool, selected: boolean): string =>
-  `<li><button type="button" class="tool" id="tool-${tool.id}" aria-controls="tool-panel-${tool.id}" aria-pressed="${selected}"><span class="tool-mark" aria-hidden="true">${escape(tool.mark)}</span><span class="tool-name">${escape(tool.name)}</span></button></li>`;
+  `<div class="tool-item"><input class="tool-radio" type="radio" name="tool" id="tool-${tool.id}"${selected ? " checked" : ""}><label class="tool" for="tool-${tool.id}"><span class="tool-mark" aria-hidden="true">${escapeHtml(tool.mark)}</span><span class="tool-name">${escapeHtml(tool.name)}</span></label>`;
 
-const panel = (
-  tool: Tool,
-  { file, code }: Snippet,
-  selected: boolean,
-): string =>
-  `<div class="tool-panel card" id="tool-panel-${tool.id}" role="region" aria-labelledby="tool-${tool.id}"${selected ? "" : " hidden"}>
-  <p class="tool-file"><span>${escape(tool.name)}</span> <code>${escape(file)}</code></p>
-  <div class="code"><pre id="tool-code-${tool.id}"><code>${escape(code)}</code></pre><button class="copy" type="button" data-copy="tool-code-${tool.id}">Copy</button></div>
-  <p class="note"><a href="./docs/integrations/${tool.page}/#${anchor(tool.heading)}">Full ${escape(tool.name)} guide</a></p>
-</div>`;
+const panel = (tool: Tool, { file, code }: Snippet): string =>
+  `<div class="tool-panel card">
+  <p class="tool-file"><span>${escapeHtml(tool.name)}</span> <code>${escapeHtml(file)}</code></p>
+  <div class="code"><pre id="tool-code-${tool.id}"><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre><button class="copy" type="button" data-copy="tool-code-${tool.id}" hidden>Copy</button></div>
+  <p class="note"><a href="./docs/integrations/${tool.page}/#${slugify(tool.heading)}">Full ${escapeHtml(tool.name)} guide</a></p>
+</div></div>`;
 
-/** The picker's HTML, given the Markdown of each integration guide. */
-export const renderTools = (guides: Record<Page, string>): string => {
+/**
+ * The picker, with no script: every tool is a radio button, and the panel
+ * after the checked one is the one that CSS shows.
+ */
+export const renderTools = (read: (id: string) => Snippet): string => {
   const [first] = TOOLS;
-  const selected = (tool: Tool): boolean => tool === first;
-  const groups = GROUPS.map(
-    (group) =>
-      `<div class="tool-group"><h3>${escape(group)}</h3><ul class="tool-list">${TOOLS.filter(
-        (tool) => tool.group === group,
-      )
-        .map((tool) => tile(tool, selected(tool)))
-        .join("")}</ul></div>`,
-  ).join("\n");
-  const panels = TOOLS.map((tool) =>
-    panel(tool, snippet(guides[tool.page], tool), selected(tool)),
-  ).join("\n");
-  return `<div class="tools">
-<div class="tool-groups">
-${groups}
-</div>
-${panels}
+  const items = GROUPS.flatMap((group) => [
+    `<h3 class="tool-group">${escapeHtml(group)}</h3>`,
+    ...TOOLS.filter((tool) => tool.group === group).map(
+      (tool) => tile(tool, tool === first) + panel(tool, shown(tool, read)),
+    ),
+  ]);
+  return `<div class="tools" role="radiogroup" aria-label="Your tool">
+${items.join("\n")}
 </div>`;
 };

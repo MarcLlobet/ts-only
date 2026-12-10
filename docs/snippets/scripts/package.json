@@ -1,0 +1,6 @@
+{
+  "scripts": {
+    "check:ts-only": "ts-only",
+    "check": "npm run check:ts-only && npm run lint && npm run typecheck"
+  }
+}

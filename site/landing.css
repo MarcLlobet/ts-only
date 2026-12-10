@@ -485,37 +485,38 @@ h3 {
 }
 
 .tools {
+  position: relative;
   display: grid;
-  gap: 1.25rem;
-  margin-top: 1.5rem;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  margin: 1.5rem 0 2.5rem;
   text-align: left;
 }
 
-.tool-groups {
-  display: grid;
-  gap: 1rem 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-}
-
-.tool-group h3 {
-  margin: 0 0 0.5rem;
+.tool-group {
+  grid-column: 1 / -1;
+  margin: 0.75rem 0 0;
   color: var(--muted);
   font: 600 0.75rem var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.tool-list {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
+.tool-item {
+  display: contents;
+}
+
+/* The radio buttons are the state: CSS shows the panel after the checked one. */
+.tool-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .tool {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
@@ -532,12 +533,12 @@ h3 {
   border-color: var(--muted);
 }
 
-.tool:focus-visible {
+.tool-radio:focus-visible + .tool {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.tool[aria-pressed="true"] {
+.tool-radio:checked + .tool {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
@@ -545,6 +546,7 @@ h3 {
 .tool-mark {
   display: grid;
   place-items: center;
+  flex: none;
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
@@ -554,10 +556,26 @@ h3 {
   font: 700 0.7rem var(--mono);
 }
 
-.tool[aria-pressed="true"] .tool-mark {
+.tool-radio:checked + .tool .tool-mark {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+}
+
+/* After every tile, whatever order the tools are in; only the checked tool's shows. */
+.tool-panel {
+  display: none;
+  order: 1;
+  grid-column: 1 / -1;
+  margin-top: 0.75rem;
+}
+
+.tool-radio:checked ~ .tool-panel {
+  display: block;
+}
+
+.copy[hidden] {
+  display: none;
 }
 
 .tool-panel .tool-file {

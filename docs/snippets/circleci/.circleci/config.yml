@@ -1,0 +1,14 @@
+version: 2.1
+
+jobs:
+  ts-only:
+    docker:
+      - image: cimg/node:lts
+    steps:
+      - checkout
+      - run: npx ts-only
+
+workflows:
+  checks:
+    jobs:
+      - ts-only

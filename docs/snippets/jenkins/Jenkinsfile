@@ -1,0 +1,10 @@
+pipeline {
+  agent { docker { image 'node:24' } }
+  stages {
+    stage('ts-only') {
+      steps {
+        sh 'npx ts-only'
+      }
+    }
+  }
+}

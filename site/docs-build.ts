@@ -60,7 +60,7 @@ const LANGUAGES: Record<string, string> = {
   ts: "typescript",
 };
 
-const parseInfo = (info: string): { lang: string; label: string } => {
+export const parseInfo = (info: string): { lang: string; label: string } => {
   const [, lang = "", label = ""] =
     info.trim().match(/^(\S*)(?:\s+\[([^\]]+)\])?/) ?? [];
   return { lang, label };
@@ -254,4 +254,28 @@ export const createRenderer = async (): Promise<Renderer> => {
       );
     return { html, headings, links: env.links, sections: sectionsOf(tokens) };
   };
+};
+
+export type Example = { lang: string; label: string; code: string };
+
+const parse = (markdown: string): Token[] =>
+  new MarkdownIt({ html: true }).parse(markdown, {});
+
+/** The code blocks of a page, read with the Markdown parser. */
+export const fences = (markdown: string): Example[] =>
+  parse(markdown)
+    .filter(({ type }) => type === "fence")
+    .map(({ info, content }) => ({
+      ...parseInfo(info),
+      code: content.replace(/\n$/, ""),
+    }));
+
+/** The `##` headings of a page, read with the Markdown parser. */
+export const sectionTitles = (markdown: string): string[] => {
+  const tokens = parse(markdown);
+  return tokens.flatMap((token, index) =>
+    token.type === "heading_open" && token.tag === "h2"
+      ? [inlineText(tokens[index + 1] as Token)]
+      : [],
+  );
 };
