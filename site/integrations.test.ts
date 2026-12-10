@@ -194,6 +194,12 @@ test("every documented command is accepted by the CLI", () => {
   );
   execFileSync("git", ["init", "-q"], { cwd: dir });
   execFileSync("git", ["add", "-A"], { cwd: dir });
+  // A repository with a commit, like a user's: `ts-only migrate` starts from it.
+  execFileSync(
+    "git",
+    ["-c", "user.name=Docs", "-c", "user.email=docs@example.com", "commit", "-q", "-m", "start"],
+    { cwd: dir },
+  );
 
   const unique = new Map(
     documentedArguments().map((args) => [args.join(" "), args]),
