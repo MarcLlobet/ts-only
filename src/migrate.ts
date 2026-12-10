@@ -132,7 +132,11 @@ export const migrate = (
   if (!files.length) return undefined;
   const here = process.cwd();
   checkGitVersion(here);
-  const top = git(here, ["rev-parse", "--show-toplevel"]);
+  // Relative paths from git, never its absolute ones: on Windows an absolute path
+  // from git can name the same folder differently (an 8.3 short name like
+  // RUNNER~1), and mixing the two forms leads back into the user's own folder.
+  const top = path.resolve(here, git(here, ["rev-parse", "--show-cdup"]) || ".");
+  const prefix = git(here, ["rev-parse", "--show-prefix"]);
   if (!succeeds(here, ["rev-parse", "--verify", "--quiet", "HEAD"]))
     throw new Error("migrate starts from your last commit, and there is none yet");
   const branch = options.branch ?? defaultBranch(here);
@@ -153,7 +157,7 @@ export const migrate = (
 
   git(here, ["worktree", "add", "-b", branch, worktree, "HEAD"]);
   // The files are relative to where ts-only runs, so work from the same folder there.
-  const cwd = path.join(worktree, path.relative(top, here));
+  const cwd = path.join(worktree, prefix);
   const [renamed, skipped] = [
     files.filter((file) => !fs.existsSync(path.join(cwd, typescriptName(file)))),
     files.filter((file) => fs.existsSync(path.join(cwd, typescriptName(file)))),

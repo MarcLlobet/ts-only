@@ -53,7 +53,7 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Renamed 5 JavaScript files to TypeScript on the branch main-ts-only/);
   assert.match(result.stdout, /taken\.js/);
-  assert.match(result.stdout, /\.\.\/app-main-ts-only/);
+  assert.match(result.stdout, /\.\.[\\/]app-main-ts-only\b/);
 
   // The user's folder and branch are untouched.
   assert.ok(fs.existsSync(path.join(dir, "a.js")));
@@ -72,12 +72,10 @@ test("migrate renames the JavaScript on a new branch, in its own folder", () => 
     "taken.js",
     "taken.ts",
   ]);
-  assert.equal(fs.readFileSync(path.join(worktree, "a.ts"), "utf8"), "export const a = 1;\n");
+  // What was committed: a checkout can change line endings (core.autocrlf on Windows).
+  assert.equal(git(worktree, "show", "HEAD:a.ts"), "export const a = 1;");
   // Its lines are gone; a file with no pattern left is deleted.
-  assert.equal(
-    fs.readFileSync(path.join(worktree, ".tsonlyignore"), "utf8"),
-    "# legacy\n/taken.js\n",
-  );
+  assert.equal(git(worktree, "show", "HEAD:.tsonlyignore"), "# legacy\n/taken.js");
   assert.equal(git(worktree, "status", "--porcelain"), "");
   assert.match(git(worktree, "log", "-1", "--format=%s"), /rename 5 JavaScript files/);
   assert.match(git(dir, "diff", "--name-status", "-M", "HEAD...main-ts-only"), /R100\ta\.js\ta\.ts/);
