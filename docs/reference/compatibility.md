@@ -38,10 +38,11 @@ The [Compatibility workflow](https://github.com/MarcLlobet/ts-only/blob/main/.gi
 | --- | --- |
 | Node.js 18 with git 2.0 | The oldest setup ts-only supports. |
 | Node.js 18 on Windows | Windows paths, line endings and Git for Windows, on the oldest Node.js. |
-| Node.js 18 on macOS | Apple's git, a temporary folder behind a symlink, on the oldest Node.js. |
 | The newest Node.js | An API removed or changed since Node.js 18 would show here. |
 
-The unit tests also run from source on Windows, macOS and Linux, and on git 2.0. Every combination would be dozens of jobs. Each one above covers a risk the others don't.
+The unit tests also run from source on Windows and on git 2.0, and macOS has one job that runs the unit tests and then the package on Node.js 18: Apple's git, a temporary folder behind a symlink and case-insensitive files. Every combination would be dozens of jobs. Each one covers a risk the others don't.
+
+The workflow runs only when `src/` or the script that runs the package changes.
 
 ## Git
 
