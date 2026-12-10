@@ -1,7 +1,8 @@
 name: Git compatibility
 
 # Builds older git releases from source and runs the unit tests against each,
-# to find the oldest git that ts-only works with.
+# to find the oldest git that ts-only works with. `migrate` needs git worktree
+# (2.5), so the releases before it run only the tests of the check and `ignore`.
 on:
   push:
     branches: [git-compat]
@@ -15,6 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         git: [v2.5.0, v2.9.0, v2.13.0, v2.17.0, v2.22.0, v2.25.0, system]
+        tests: ["src/*.test.ts"]
+        include:
+          - { git: v1.7.10, tests: "src/ts-only.test.ts" }
+          - { git: v1.8.2, tests: "src/ts-only.test.ts" }
+          - { git: v1.8.5, tests: "src/ts-only.test.ts" }
+          - { git: v1.9.0, tests: "src/ts-only.test.ts" }
+          - { git: v2.0.0, tests: "src/ts-only.test.ts" }
+          - { git: v2.3.0, tests: "src/ts-only.test.ts" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -46,4 +55,4 @@ jobs:
       - run: git --version
 
       # The src tests need no dependencies, so nothing is installed.
-      - run: node --test "src/*.test.ts"
+      - run: node --test ${{ matrix.tests }}
