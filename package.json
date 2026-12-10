@@ -69,7 +69,7 @@
     "markdown-it": "^15.0.3",
     "prettier": "^3.9.10",
     "shiki": "^4.6.1",
-    "typescript": "^5.0.0",
+    "typescript": "^7.0.0",
     "typescript-eslint": "^8.32.1",
     "yaml": "^2.9.1"
   },
