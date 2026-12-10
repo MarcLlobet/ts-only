@@ -32,7 +32,11 @@ const git = (cwd: string, ...args: string[]): string =>
 
 /** What a form prints, or nothing if it fails, as callers read it. */
 const run = (cwd: string, args: readonly string[], input?: string): string => {
-  const { stdout, status } = spawnSync("git", args, { cwd, encoding: "utf8", input });
+  const { stdout, status } = spawnSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    input,
+  });
   return status === 0 ? stdout.trim() : "";
 };
 
@@ -61,7 +65,10 @@ const formsHere = (operation: GitOperation): readonly GitForm[] =>
   );
 
 test("reads git's version from what `git --version` prints", () => {
-  assert.deepEqual(parseGitVersion("git version 2.39.5 (Apple Git-154)"), [2, 39]);
+  assert.deepEqual(
+    parseGitVersion("git version 2.39.5 (Apple Git-154)"),
+    [2, 39],
+  );
   assert.deepEqual(parseGitVersion("git version 2.47.1.windows.2"), [2, 47]);
   assert.deepEqual(parseGitVersion("git version 1.8.5"), [1, 8]);
   // Read once: the same answer every time, without asking git again.
@@ -69,12 +76,21 @@ test("reads git's version from what `git --version` prints", () => {
 });
 
 test("picks the newest form the git version has", () => {
-  assert.deepEqual(formFor("currentBranch", [2, 22]), ["branch", "--show-current"]);
-  assert.deepEqual(formFor("currentBranch", [3, 0]), ["branch", "--show-current"]);
+  assert.deepEqual(formFor("currentBranch", [2, 22]), [
+    "branch",
+    "--show-current",
+  ]);
+  assert.deepEqual(formFor("currentBranch", [3, 0]), [
+    "branch",
+    "--show-current",
+  ]);
   const [older] = formFor("currentBranch", [2, 21]);
   assert.equal(older, "symbolic-ref");
   assert.deepEqual(formFor("worktreeAdd", [2, 5]), ["worktree", "add"]);
-  assert.throws(() => formFor("worktreeAdd", [2, 4]), /needs git 2\.5 or later, and this is git 2\.4/);
+  assert.throws(
+    () => formFor("worktreeAdd", [2, 4]),
+    /needs git 2\.5 or later, and this is git 2\.4/,
+  );
 });
 
 test("lists every operation's forms newest first", () => {
@@ -143,7 +159,11 @@ test("every form of worktreeAdd checks out the new branch in the folder", () => 
     const dir = repo();
     const folder = `${dir}-tree`;
     run(dir, [...args, "-b", "copy", folder, "HEAD"]);
-    assert.equal(git(folder, "symbolic-ref", "--short", "HEAD"), "copy", args.join(" "));
+    assert.equal(
+      git(folder, "symbolic-ref", "--short", "HEAD"),
+      "copy",
+      args.join(" "),
+    );
     assert.ok(fs.existsSync(path.join(folder, "a.js")));
   });
 });
@@ -165,11 +185,18 @@ const SRC = path.dirname(fileURLToPath(import.meta.url));
  * GIT_NEEDS has to list. Only static imports count, as the CLI's lazy imports
  * are other commands.
  */
-const operationsUsed = (file: string, seen: readonly string[] = []): string[] => {
+const operationsUsed = (
+  file: string,
+  seen: readonly string[] = [],
+): string[] => {
   if (seen.includes(file)) return [];
   const source = fs.readFileSync(path.join(SRC, file), "utf8");
-  const own = [...source.matchAll(/gitArgs\("(\w+)"\)/g)].map(([, name = ""]) => name);
-  const imported = [...source.matchAll(/^import[^;]*? from "\.\/([\w-]+\.ts)";/gms)]
+  const own = [...source.matchAll(/gitArgs\("(\w+)"\)/g)].map(
+    ([, name = ""]) => name,
+  );
+  const imported = [
+    ...source.matchAll(/^import[^;]*? from "\.\/([\w-]+\.ts)";/gms),
+  ]
     .map(([, name = ""]) => name)
     .flatMap((name) => operationsUsed(name, [...seen, file]));
   return [...new Set([...own, ...imported])];
@@ -187,10 +214,15 @@ test("each command declares exactly the git operations its code runs", () => {
 
 test("the git each command needs, as the compatibility page says", () => {
   assert.deepEqual(
-    Object.fromEntries(COMMANDS.map(([command, , needs]) => [command, minimumGit(needs)])),
+    Object.fromEntries(
+      COMMANDS.map(([command, , needs]) => [command, minimumGit(needs)]),
+    ),
     { check: [2, 0], ignore: [2, 0], migrate: [2, 5], skill: undefined },
   );
-  const page = fs.readFileSync(path.join(SRC, "../docs/reference/compatibility.md"), "utf8");
+  const page = fs.readFileSync(
+    path.join(SRC, "../docs/reference/compatibility.md"),
+    "utf8",
+  );
   assert.match(page, /2\.0 to 2\.4.*✅.*❌/);
   assert.match(page, /2\.5 or later.*✅.*✅/);
 });
@@ -214,9 +246,17 @@ test("without git, a command that runs it says so, and skill still works", () =>
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ts-only-nogit-"));
   // A PATH with no git on it: the CLI itself runs on this Node.js, by its full path.
   const env = { ...process.env, PATH: path.join(dir, "empty"), HOME: dir };
-  const check = spawnSync(process.execPath, [cli], { cwd: dir, encoding: "utf8", env });
+  const check = spawnSync(process.execPath, [cli], {
+    cwd: dir,
+    encoding: "utf8",
+    env,
+  });
   assert.equal(check.status, 2);
   assert.match(check.stderr, /^ts-only: git is not installed/);
-  const skill = spawnSync(process.execPath, [cli, "skill"], { cwd: dir, encoding: "utf8", env });
+  const skill = spawnSync(process.execPath, [cli, "skill"], {
+    cwd: dir,
+    encoding: "utf8",
+    env,
+  });
   assert.equal(skill.status, 0, skill.stderr);
 });

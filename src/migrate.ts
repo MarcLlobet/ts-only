@@ -44,7 +44,9 @@ const git = (cwd: string, args: string[], input?: string): string => {
   } catch (error) {
     const { stderr, message } = error as Error & { stderr?: string };
     const [name] = args;
-    throw new Error(`git ${name} failed: ${String(stderr ?? "").trim() || message}`);
+    throw new Error(
+      `git ${name} failed: ${String(stderr ?? "").trim() || message}`,
+    );
   }
 };
 
@@ -76,15 +78,13 @@ const output = (cwd: string, args: string[]): string => {
  */
 export const defaultBranch = (cwd = process.cwd()): string => {
   const current =
-    output(cwd, gitArgs("currentBranch")) ||
-    git(cwd, gitArgs("shortCommit"));
+    output(cwd, gitArgs("currentBranch")) || git(cwd, gitArgs("shortCommit"));
   return `${current}-ts-only`;
 };
 
 /** Stages exactly these paths, added, changed or deleted. */
 const stage = (cwd: string, files: string[]): void => {
-  if (files.length)
-    git(cwd, gitArgs("stagePaths"), `${files.join("\0")}\0`);
+  if (files.length) git(cwd, gitArgs("stagePaths"), `${files.join("\0")}\0`);
 };
 
 /** Runs `fn` with `dir` as the current folder, which the git helpers read from. */
@@ -140,7 +140,9 @@ const plan = (
   options: Options,
 ): { branch: string; worktree: string; prefix: string } => {
   if (!succeeds(here, [...gitArgs("refExists"), "HEAD"]))
-    throw new Error("migrate starts from your last commit, and there is none yet");
+    throw new Error(
+      "migrate starts from your last commit, and there is none yet",
+    );
   // From git, relative: never mix git's absolute paths with this folder's (see toRoot in src/git.ts).
   const top = path.resolve(here, git(here, gitArgs("toRoot")) || ".");
   const branch = options.branch ?? defaultBranch(here);
@@ -156,18 +158,24 @@ const plan = (
       ),
   );
   if (fs.existsSync(worktree))
-    throw new Error(`${worktree} already exists. Pass --dir <folder> to use another one`);
+    throw new Error(
+      `${worktree} already exists. Pass --dir <folder> to use another one`,
+    );
   return { branch, worktree, prefix: git(here, gitArgs("fromRoot")) };
 };
 
 /** Renames the files that can be, in `cwd`, and stages that. Returns those renamed and those left. */
 const rename = (cwd: string, files: string[]): [string[], string[]] => {
-  const taken = (file: string) => fs.existsSync(path.join(cwd, typescriptName(file)));
+  const taken = (file: string) =>
+    fs.existsSync(path.join(cwd, typescriptName(file)));
   const renamed = files.filter((file) => !taken(file));
   renamed.forEach((file) =>
     fs.renameSync(path.join(cwd, file), path.join(cwd, typescriptName(file))),
   );
-  stage(cwd, renamed.flatMap((file) => [file, typescriptName(file)]));
+  stage(
+    cwd,
+    renamed.flatMap((file) => [file, typescriptName(file)]),
+  );
   return [renamed, files.filter(taken)];
 };
 
@@ -198,7 +206,10 @@ export const migrate = (
   // The files are relative to where ts-only runs, so work from the same folder there.
   const cwd = path.join(worktree, prefix);
   const [renamed, skipped] = rename(cwd, files);
-  stage(cwd, within(cwd, () => dropLines(findUnusedIgnoreLines(paths))));
+  stage(
+    cwd,
+    within(cwd, () => dropLines(findUnusedIgnoreLines(paths))),
+  );
   if (renamed.length) commit(cwd, renamed.length);
   return { branch, dir: worktree, renamed, skipped };
 };
@@ -234,7 +245,9 @@ export const run = (args: string[]): void => {
         ]
       : []),
     ...(dirty
-      ? ["Your uncommitted changes are not in it: it starts from your last commit."]
+      ? [
+          "Your uncommitted changes are not in it: it starts from your last commit.",
+        ]
       : []),
     "",
     `It is checked out in ${where}, so your folder and branch are untouched.`,

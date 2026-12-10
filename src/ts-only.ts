@@ -38,15 +38,11 @@ const gitFiles = (targets: string[], ...options: string[]): string[] => {
   // Outside the try: a git too old or missing explains itself.
   const args = [...gitArgs("listFiles"), ...options, "--", ...targets];
   try {
-    return execFileSync(
-      "git",
-      args,
-      {
-        encoding: "utf8",
-        maxBuffer: 1024 * 1024 * 1024,
-        stdio: ["ignore", "pipe", "pipe"],
-      },
-    )
+    return execFileSync("git", args, {
+      encoding: "utf8",
+      maxBuffer: 1024 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "pipe"],
+    })
       .split("\0")
       .filter(Boolean);
   } catch (error) {

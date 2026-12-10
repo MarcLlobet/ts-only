@@ -32,7 +32,10 @@ export const GIT_COMMANDS = {
   checkIgnore: [
     // --no-index arrived in 1.8.5, but until 2.0 a pattern with a slash in the
     // middle (`pkg/x.js`) did not match from core.excludesFile.
-    { since: [2, 0], args: ["check-ignore", "--verbose", "-z", "--no-index", "--stdin"] },
+    {
+      since: [2, 0],
+      args: ["check-ignore", "--verbose", "-z", "--no-index", "--stdin"],
+    },
   ],
   /** The .git folder. Resolve the result: the old form may print it relative to the current folder. */
   gitDir: [
@@ -65,9 +68,18 @@ export const GIT_COMMANDS = {
     {
       since: [2, 25],
       // --force: like update-index, stage a listed path even if a .gitignore matches it.
-      args: ["add", "--all", "--force", "--pathspec-from-file=-", "--pathspec-file-nul"],
+      args: [
+        "add",
+        "--all",
+        "--force",
+        "--pathspec-from-file=-",
+        "--pathspec-file-nul",
+      ],
     },
-    { since: [1, 0], args: ["update-index", "--add", "--remove", "-z", "--stdin"] },
+    {
+      since: [1, 0],
+      args: ["update-index", "--add", "--remove", "-z", "--stdin"],
+    },
   ],
   /** Checks out a new branch in a new folder. Append `-b <branch> <folder> <commit>`. */
   worktreeAdd: [
@@ -113,12 +125,16 @@ export const minimumGit = (
   operations
     .map(oldestFor)
     .reduce<GitVersion | undefined>(
-      (newest, version) => (newest && atLeast(newest, version) ? newest : version),
+      (newest, version) =>
+        newest && atLeast(newest, version) ? newest : version,
       undefined,
     );
 
 /** The arguments for `operation` on git `version`: its newest form that git has. */
-export const formFor = (operation: GitOperation, version: GitVersion): readonly string[] => {
+export const formFor = (
+  operation: GitOperation,
+  version: GitVersion,
+): readonly string[] => {
   const form = formsOf(operation).find(({ since }) => atLeast(version, since));
   if (form) return form.args;
   throw new Error(
