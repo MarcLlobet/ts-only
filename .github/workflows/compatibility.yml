@@ -16,8 +16,7 @@ on:
       - ".github/actions/git-from-source/**"
       - ".github/workflows/compatibility.yml"
   push:
-    # git-compat: only to try this workflow before it is merged; drop it then.
-    branches: [main, git-compat]
+    branches: [main]
     paths:
       - "src/**"
       - "e2e/node/**"
