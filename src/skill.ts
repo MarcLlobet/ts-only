@@ -100,10 +100,16 @@ const copySkill = (dir: string, version: string): void => {
  * is newer, or has no version (written or edited by hand), is left alone
  * unless `force` is set.
  */
+
+type InstallSkillOptions = {
+  force?: boolean;
+  version: string;
+}
 export const installSkill = (
   dir: string,
-  { force = false, version = packageVersion() } = {},
+  options: InstallSkillOptions
 ): Installed => {
+  const { force, version } = options ?? {};
   const outcome = classify(readInstalled(dir), version);
   if (outcome.status === "installed" || outcome.status === "updated") {
     copySkill(dir, version);
@@ -114,9 +120,11 @@ export const installSkill = (
     (outcome.status === "newer" || outcome.status === "unversioned")
   ) {
     copySkill(dir, version);
-    return outcome.status === "newer"
-      ? { status: "replaced", from: outcome.from, to: version }
-      : { status: "replaced", to: version };
+    return { 
+      status: "replaced", 
+      to: version, 
+      ...(outcome.status === "newer" && { from: outcome.from }) 
+    }
   }
   return outcome;
 };

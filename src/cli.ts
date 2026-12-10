@@ -10,6 +10,7 @@ import { report } from "./report.ts";
 import {
   installMessage,
   installSkill,
+  packageVersion,
   skillsDir,
   staleSkillWarning,
 } from "./skill.ts";
@@ -33,7 +34,8 @@ const option = (args: string[], flag: string): string | undefined => {
 
 const installSkillCommand = (args: string[]): void => {
   const dir = option(args, "--dir") ?? skillsDir(args.includes("--global"));
-  const result = installSkill(dir, { force: args.includes("--force") });
+  const version = packageVersion();
+  const result = installSkill(dir, { force: args.includes("--force"), version });
   const message = installMessage(result, dir);
   if (result.status === "newer" || result.status === "unversioned")
     console.warn(message);
