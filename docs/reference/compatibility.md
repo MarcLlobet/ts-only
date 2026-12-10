@@ -34,16 +34,15 @@ The command line tool needs **Node.js 18 or later**. In CI, the [E2E workflow](h
 
 ## Git
 
-ts-only reads the file list from git, so git has to be installed. `package.json` has no way to declare that, so ts-only says so when it is missing.
+ts-only reads the file list from git, so git has to be installed. `package.json` has no way to declare that, so ts-only says so when it is missing. Every command checks the installed git before it starts, and stops with the git version it needs if this one is too old. `ts-only skill` runs no git, so it works without it.
 
 | git | Check and `ts-only ignore` | `ts-only migrate` |
 | --- | --- | --- |
 | 2.5 or later (2015) | ✅ | ✅ |
 | 2.0 to 2.4 (2014) | ✅ | ❌ It needs `git worktree`, and says so. |
-| 1.8.5 and 1.9 (2013) | ⚠️ Finds JavaScript correctly, but reports a `.tsonlyignore` line with a slash in the middle (`pkg/x.js`) as unused when it is not. | ❌ |
-| 1.8.4 and older | ❌ Fails with a git error, and before 1.8 a folder in a nested `.tsonlyignore` is not ignored. | ❌ |
+| 1.9 and older | ❌ It stops before it starts and says which git it needs. | ❌ The same. |
 
-These are measured, not guessed: the [Git compatibility workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/git-compat.yml) builds git 2.0 and 2.5 from source and runs the tests on them, next to the newest git. The older releases in the table were tried the same way.
+These are measured, not guessed: the [Git compatibility workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/git-compat.yml) builds git 2.0 and 2.5 from source and runs the tests on them, next to the newest git. Older releases were tried the same way: git 1.8.5 and 1.9 find JavaScript correctly but report some `.tsonlyignore` lines as unused when they are not, and older ones fail outright.
 
 ## Package managers
 

@@ -8,14 +8,28 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { option } from "./args.ts";
-import { gitArgs } from "./git.ts";
+import { gitArgs, type GitOperation } from "./git.ts";
 import { typescriptName } from "./report.ts";
 import {
   countLabel,
   findAllJavaScript,
   findUnusedIgnoreLines,
+  GIT_NEEDS as CHECK_GIT_NEEDS,
   type UnusedLine,
 } from "./ts-only.ts";
+
+/** The git commands migrate runs, its own and the check's (see src/git.ts). */
+export const GIT_NEEDS = [
+  ...CHECK_GIT_NEEDS,
+  "topLevel",
+  "refExists",
+  "currentBranch",
+  "shortCommit",
+  "changes",
+  "stagePaths",
+  "worktreeAdd",
+  "commit",
+] as const satisfies readonly GitOperation[];
 
 const git = (cwd: string, args: string[], input?: string): string => {
   try {
@@ -28,7 +42,8 @@ const git = (cwd: string, args: string[], input?: string): string => {
     }).trim();
   } catch (error) {
     const { stderr, message } = error as Error & { stderr?: string };
-    throw new Error(`git ${args[0]} failed: ${String(stderr ?? "").trim() || message}`);
+    const [name] = args;
+    throw new Error(`git ${name} failed: ${String(stderr ?? "").trim() || message}`);
   }
 };
 
@@ -61,7 +76,7 @@ const output = (cwd: string, args: string[]): string => {
 export const defaultBranch = (cwd = process.cwd()): string => {
   const current =
     output(cwd, gitArgs("currentBranch")) ||
-    git(cwd, ["rev-parse", "--short", "HEAD"]);
+    git(cwd, gitArgs("shortCommit"));
   return `${current}-ts-only`;
 };
 
@@ -69,15 +84,6 @@ export const defaultBranch = (cwd = process.cwd()): string => {
 const stage = (cwd: string, files: string[]): void => {
   if (files.length)
     git(cwd, gitArgs("stagePaths"), `${files.join("\0")}\0`);
-};
-
-/** The `git worktree add` arguments, or why this git cannot run migrate. */
-const worktreeAdd = (): string[] => {
-  try {
-    return gitArgs("worktreeAdd");
-  } catch (error) {
-    throw new Error(`migrate ${(error as Error).message}`);
-  }
 };
 
 /** Runs `fn` with `dir` as the current folder, which the git helpers read from. */
@@ -134,13 +140,12 @@ export const migrate = (
   const files = findAllJavaScript(paths);
   if (!files.length) return undefined;
   const here = process.cwd();
-  const addWorktree = worktreeAdd();
-  const top = git(here, ["rev-parse", "--show-toplevel"]);
-  if (!succeeds(here, ["rev-parse", "--verify", "--quiet", "HEAD"]))
+  const top = git(here, gitArgs("topLevel"));
+  if (!succeeds(here, [...gitArgs("refExists"), "HEAD"]))
     throw new Error("migrate starts from your last commit, and there is none yet");
   const branch = options.branch ?? defaultBranch(here);
   const { dir } = options;
-  if (succeeds(here, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]))
+  if (succeeds(here, [...gitArgs("refExists"), `refs/heads/${branch}`]))
     throw new Error(
       `the branch ${branch} already exists. Delete it (git worktree remove, then git branch -D ${branch}) or pass --branch <name>`,
     );
@@ -154,7 +159,7 @@ export const migrate = (
   if (fs.existsSync(worktree))
     throw new Error(`${worktree} already exists. Pass --dir <folder> to use another one`);
 
-  git(here, [...addWorktree, "-b", branch, worktree, "HEAD"]);
+  git(here, [...gitArgs("worktreeAdd"), "-b", branch, worktree, "HEAD"]);
   // The files are relative to where ts-only runs, so work from the same folder there.
   const cwd = path.join(worktree, path.relative(top, here));
   const [renamed, skipped] = [
@@ -169,11 +174,8 @@ export const migrate = (
   stage(cwd, within(cwd, () => dropLines(findUnusedIgnoreLines(paths))));
   if (renamed.length)
     git(cwd, [
-      "commit",
-      "--quiet",
-      // The renamed code is not expected to compile yet, so hooks that check it would only stop the commit.
-      "--no-verify",
-      "-m",
+      // The renamed code is not expected to compile yet, so the commit skips hooks that check it.
+      ...gitArgs("commit"),
       `chore: rename ${countLabel(renamed.length)} to TypeScript
 
 Created by ts-only migrate. The files are only renamed: run the compiler to see what is left to fix.`,
@@ -191,7 +193,7 @@ export const run = (args: string[]): void => {
       !arg.startsWith("--") &&
       !["--branch", "--dir"].includes(args[index - 1] ?? ""),
   );
-  const dirty = git(process.cwd(), ["status", "--porcelain"]) !== "";
+  const dirty = git(process.cwd(), gitArgs("changes")) !== "";
   const result = migrate(paths, {
     ...(branch && { branch }),
     ...(dir && { dir }),

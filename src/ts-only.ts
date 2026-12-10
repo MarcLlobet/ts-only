@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { gitArgs } from "./git.ts";
+import { gitArgs, type GitOperation } from "./git.ts";
 import { isJavaScript, type UnusedLine } from "./report.ts";
 
 export {
@@ -14,6 +14,13 @@ export {
 } from "./report.ts";
 
 export const IGNORE_FILE = ".tsonlyignore";
+
+/** The git commands the check runs (see src/git.ts). */
+export const GIT_NEEDS = [
+  "listFiles",
+  "checkIgnore",
+  "gitDir",
+] as const satisfies readonly GitOperation[];
 
 const gitError = (error: unknown, targets: string[]): Error => {
   const { code, stderr, message } = error as NodeJS.ErrnoException & {
@@ -28,10 +35,12 @@ const gitError = (error: unknown, targets: string[]): Error => {
 };
 
 const gitFiles = (targets: string[], ...options: string[]): string[] => {
+  // Outside the try: a git too old or missing explains itself.
+  const args = [...gitArgs("listFiles"), ...options, "--", ...targets];
   try {
     return execFileSync(
       "git",
-      ["ls-files", "-z", "--cached", ...options, "--", ...targets],
+      args,
       {
         encoding: "utf8",
         maxBuffer: 1024 * 1024 * 1024,
@@ -92,11 +101,7 @@ const decidingLines = (ignoreFile: string, files: string[]): Set<number> => {
       `core.excludesFile=${path.resolve(ignoreFile)}`,
       `--git-dir=${gitDir}`,
       `--work-tree=${directory}`,
-      "check-ignore",
-      "--verbose",
-      "-z",
-      "--no-index",
-      "--stdin",
+      ...gitArgs("checkIgnore"),
     ],
     { encoding: "utf8", input: `${files.join("\0")}\0`, maxBuffer: 1 << 30 },
   );
