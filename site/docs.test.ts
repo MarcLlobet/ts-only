@@ -101,6 +101,8 @@ test("the examples only use options the CLI has", () => {
   const known = new Set([
     "--init",
     "--install-skill",
+    "--version",
+    "--help",
     "--global",
     "--dir",
     "--force",

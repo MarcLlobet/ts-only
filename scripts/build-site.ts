@@ -12,7 +12,11 @@ import { buildLlmsFullTxt, buildLlmsTxt } from "../site/llms-build.ts";
 import { redirectDocument, renderDocument } from "../site/docs-template.ts";
 import { expandIncludes } from "../site/includes.ts";
 import { readSnippet } from "../site/snippets.ts";
-import { compatibilityTable, renderTools } from "../site/tools.ts";
+import {
+  compatibilityTable,
+  renderTools,
+  type Results,
+} from "../site/tools.ts";
 import { badges, npmPack, packageSize, sizeTable } from "./size.ts";
 
 const OUT = "_site";
@@ -26,9 +30,16 @@ const render = await createRenderer();
 
 const size = packageSize(npmPack(), (file) => fs.readFileSync(file));
 
+// What each integration's last E2E run did, downloaded by the Pages workflow.
+// Absent in a local build: the pages then say "Not run yet".
+const RESULTS = "_results/e2e-results.json";
+const results = fs.existsSync(RESULTS)
+  ? (JSON.parse(fs.readFileSync(RESULTS, "utf8")) as Results)
+  : undefined;
+
 /** The tables the pages ask for with `<<< table <name>`. */
 const table = (name: string): string =>
-  name === "size" ? sizeTable(size) : compatibilityTable(name);
+  name === "size" ? sizeTable(size) : compatibilityTable(name, results);
 
 /** A page's Markdown with its `<<<` directives expanded. */
 const load = (docPath: string): ReturnType<typeof parseFrontMatter> => {
@@ -94,7 +105,7 @@ write(
   "index.html",
   fs
     .readFileSync("site/index.html", "utf8")
-    .replace("<!-- tools -->", renderTools(readSnippet)),
+    .replace("<!-- tools -->", renderTools(readSnippet, results)),
 );
 
 ["base.css", "landing.css", "docs.css", "logo.svg"].forEach((file) =>

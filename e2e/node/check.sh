@@ -1,45 +1,72 @@
 #!/bin/sh
-# The packed CLI on whichever Node.js is first on PATH. The E2E workflow runs it
-# once per Node.js version: `sh e2e/node/check.sh path/to/ts-only-x.y.z.tgz`.
-# It has to fail on a JavaScript file, pass after --init, and report a missing
-# path as an error.
+# The packed CLI on whichever Node.js and git are first on PATH, as a user gets
+# it: installed from the tarball into a throwaway project, then run command by
+# command. The Compatibility workflow runs it on each system, Node.js and git it
+# checks: `sh e2e/node/check.sh path/to/ts-only-x.y.z.tgz`.
 set -eu
 
-tarball=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-dir=$(mktemp -d)
+# Git Bash on Windows: npm needs C:/... rather than /c/..., which `pwd -W` gives.
+absolute() { (cd "$1" && (pwd -W 2>/dev/null || pwd)); }
+tarball=$(absolute "$(dirname "$1")")/$(basename "$1")
+
+dir=$(mktemp -d)/app
+mkdir -p "$dir"
 cd "$dir"
 
 git init -q
 echo '{"name":"fixture","private":true}' > package.json
+echo 'node_modules/' > .gitignore
 mkdir src
 echo 'export const answer: number = 42;' > src/index.ts
 echo 'module.exports = 42;' > src/legacy.js
 npm install --silent --no-save "$tarball"
+# ts-only reads what git tracks, so the files are added; nothing needs committing.
 git add -A
 
-# Runs the command and prints only its exit code.
+# Runs the command, keeping what it printed in output.txt, and prints only its exit code.
 status() {
   set +e
-  "$@" > output.txt 2>&1
+  "$@" > "$dir/../output.txt" 2>&1
   code=$?
   set -e
   echo "$code"
+}
+
+fail() {
+  echo "node $(node --version), $(git --version): $*" >&2
+  cat "$dir/../output.txt" >&2
+  exit 1
 }
 
 expect() {
   want=$1
   shift
   got=$(status "$@")
-  if [ "$got" != "$want" ]; then
-    echo "node $(node --version): '$*' exited with $got, expected $want" >&2
-    cat output.txt >&2
-    exit 1
-  fi
+  [ "$got" = "$want" ] || fail "'$*' exited with $got, expected $want"
 }
 
-echo "node $(node --version)"
+# Fails unless the last command printed this (a fixed string).
+printed() {
+  grep -qF -- "$1" "$dir/../output.txt" || fail "expected the output to include: $1"
+}
+
+echo "node $(node --version), $(git --version)"
+
 expect 1 npx ts-only
+printed "src/legacy.js"
+expect 2 npx ts-only missing
+
+expect 0 npx ts-only --help
+printed "--init"
+expect 0 npx ts-only --version
+expect 2 npx ts-only --verbose
+printed "--verbose is not an option"
+
+expect 0 npx ts-only --install-skill --dir agents
+[ -f agents/ts-only/SKILL.md ] || fail "--install-skill did not install agents/ts-only/SKILL.md"
+
+# --init lists the JavaScript, so the check passes.
 expect 0 npx ts-only --init
 expect 0 npx ts-only
-expect 2 npx ts-only missing
+
 echo "ok"

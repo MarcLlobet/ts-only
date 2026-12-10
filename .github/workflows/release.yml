@@ -15,7 +15,13 @@ env:
 
 jobs:
   release:
-    if: ${{ !startsWith(github.event.head_commit.message, 'release:') }}
+    # Only a merge titled patch:, minor: or major: can release. For the others
+    # (skip:, or no prefix) the job would only install everything to find that out.
+    if: >-
+      ${{ !startsWith(github.event.head_commit.message, 'release:') &&
+      (contains(github.event.head_commit.message, 'patch:') ||
+      contains(github.event.head_commit.message, 'minor:') ||
+      contains(github.event.head_commit.message, 'major:')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

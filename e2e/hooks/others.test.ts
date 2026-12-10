@@ -7,7 +7,7 @@ import { assertBlocksJavaScript, install, writePackage } from "./helpers.ts";
 const only = process.env.HOOKS_TOOL;
 const run = (tool: string): boolean => !only || only === tool;
 
-test("Lefthook blocks JavaScript on commit", { skip: !run("lefthook") }, () => {
+test("[lefthook] Lefthook blocks JavaScript on commit", { skip: !run("lefthook") }, () => {
   const dir = makeRepo({
     "lefthook.yml": snippet("lefthook"),
   });
@@ -18,7 +18,7 @@ test("Lefthook blocks JavaScript on commit", { skip: !run("lefthook") }, () => {
 });
 
 test(
-  "simple-git-hooks blocks JavaScript on commit",
+  "[simple-git-hooks] simple-git-hooks blocks JavaScript on commit",
   { skip: !run("simple-git-hooks") },
   () => {
     const dir = makeRepo();
@@ -30,7 +30,7 @@ test(
 );
 
 test(
-  "pre-commit blocks JavaScript on commit",
+  "[pre-commit] pre-commit blocks JavaScript on commit",
   { skip: !run("pre-commit") || (!only && !available("pre-commit")) },
   () => {
     const dir = makeRepo({
@@ -43,7 +43,7 @@ test(
   },
 );
 
-test("the package script fails on JavaScript", { skip: !run("script") }, () => {
+test("[scripts] the package script fails on JavaScript", { skip: !run("script") }, () => {
   const dir = makeRepo();
   writePackage(dir, json(snippet("scripts")));
   install(dir, "npm");

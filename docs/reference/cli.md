@@ -9,7 +9,11 @@ description: The ts-only command, its arguments, its output and its exit codes.
 ts-only [paths...]
 ts-only --init
 ts-only --install-skill [--global | --dir <folder>] [--force]
+ts-only --version
+ts-only --help
 ```
+
+A flag the command doesn't take fails with exit code `2` and changes nothing. `--help` prints the commands wherever it appears, and runs nothing else.
 
 ## Check
 
@@ -68,6 +72,10 @@ What it does depends on what is already there:
 | A newer version              | Leaves it, unless you add `--force` |
 | A `SKILL.md` with no version | Leaves it, unless you add `--force` |
 
+## `--version` and `--help`
+
+`--version` prints the version of ts-only. `--help` prints the commands and their options.
+
 ## Output
 
 When it finds nothing, it prints to the standard output:
@@ -95,8 +103,8 @@ If a `.tsonlyignore` has lines that match no JavaScript file, they are reported 
 
 | Code | Meaning                                                                                                                                                                   |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | No JavaScript files were found (or `--init` or `--install-skill` succeeded).                                                                                              |
+| `0`  | No JavaScript files were found, or `--init`, `--install-skill`, `--version` or `--help` succeeded. |
 | `1`  | At least one JavaScript file, or one unused line in a `.tsonlyignore`, was found.                                                                                         |
-| `2`  | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, `--init` found a `.tsonlyignore` already, or `--dir` has no folder. |
+| `2`  | It could not run: a flag it doesn't take, a path that does not exist, not inside a git repository, git missing or failing, `--init` finding a `.tsonlyignore` already, or `--dir` with no folder. |
 
 Errors that stop it from running print `ts-only: ` followed by the reason. See [Troubleshooting](/guide/troubleshooting).

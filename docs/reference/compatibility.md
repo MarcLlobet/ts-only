@@ -5,7 +5,7 @@ description: The tools ts-only is documented for, and how each one is verified.
 
 # Compatibility
 
-Every tool this documentation shows is checked by an automated test, and the page says how. The end-to-end checks run when the documentation, the source or the tests change, after every release, and on demand. They don't run on a schedule.
+Every tool this documentation shows is checked by an automated test, and the page says how. Each tool has its own job in the [E2E workflow](https://github.com/MarcLlobet/ts-only/actions/workflows/e2e.yml), and the **Last run** column links to its latest run on the main branch, with the versions of the tool it tested. The jobs run when the documentation, the source or the tests change, after every release, every week, and whenever a tool publishes a new version: the versions are pinned, and [Renovate](https://docs.renovatebot.com) proposes each new one in a pull request that runs that tool's job first.
 
 [![CI](https://github.com/MarcLlobet/ts-only/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarcLlobet/ts-only/actions/workflows/ci.yml)
 [![E2E](https://github.com/MarcLlobet/ts-only/actions/workflows/e2e.yml/badge.svg?branch=main)](https://github.com/MarcLlobet/ts-only/actions/workflows/e2e.yml)
@@ -28,9 +28,27 @@ Each snippet on the documentation and on the landing page is a file in `docs/sni
 
 <<< table local
 
-## Node.js
+## Systems and Node.js
 
-The command line tool needs **Node.js 18 or later**. In CI, the [E2E workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/e2e.yml) installs the packed package on every Node.js line from that minimum to the newest, and checks that it fails on a JavaScript file, passes after `--init`, and reports a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
+The command line tool runs on **Linux, macOS and Windows**, with **Node.js 18 or later**. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
+
+The [Compatibility workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/compatibility.yml) checks this on every pull request that changes the code. It packs ts-only as npm would publish it, installs it into a throwaway project and runs every command (the check, `--init`, `--install-skill`, `--help`, `--version`) on:
+
+| Job | Why it is there |
+| --- | --- |
+| Node.js 18 with git 2.0 | The oldest setup ts-only supports. |
+| Node.js 18 on Windows | Windows paths, line endings and Git for Windows, on the oldest Node.js. |
+| The newest Node.js | An API removed or changed since Node.js 18 would show here. |
+
+The unit tests also run from source on Windows and on git 2.0, and macOS has one job that runs the unit tests and then the package on Node.js 18: Apple's git, a temporary folder behind a symlink and case-insensitive files. Every combination would be dozens of jobs. Each one covers a risk the others don't.
+
+The workflow runs only when `src/` or the script that runs the package changes.
+
+## Git
+
+ts-only reads the file list from git, so git has to be installed. `package.json` has no way to declare that, so ts-only says so when it is missing.
+
+Every command works with **git 2.0 or later** (2014). That is measured, not guessed: the Compatibility workflow builds git 2.0 from source and runs the tests and the packed package on it, next to the newest git. Older releases were tried the same way: git 1.8.5 and 1.9 find JavaScript correctly but report some `.tsonlyignore` lines as unused when they are not, and older ones fail.
 
 ## Package managers
 
