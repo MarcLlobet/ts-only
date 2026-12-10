@@ -64,7 +64,7 @@ const workspace = (manager: Manager): string => {
 };
 
 managers.forEach((manager) =>
-  test(`workspaces with ${manager}: the aggregated command fails when a package has JavaScript`, () => {
+  test(`[workspaces] workspaces with ${manager}: the aggregated command fails when a package has JavaScript`, () => {
     const dir = workspace(manager);
     const command = snippet(`workspaces-${manager}`);
     const check = (): ReturnType<typeof sh> =>

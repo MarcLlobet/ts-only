@@ -1,0 +1,236 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Generated from site/tools.ts by `pnpm run renovate:update`. Watches the integrations ts-only documents; Dependabot handles the rest.",
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "commitMessagePrefix": "skip:",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The versions the integration tests install (site/tools.ts)",
+      "managerFilePatterns": [
+        "/^site/tools\\.ts$/"
+      ],
+      "matchStrings": [
+        "datasource: \"(?<datasource>[^\"]+)\",\\s*name: \"(?<depName>[^\"]+)\",\\s*version: \"(?<currentValue>[^\"]+)\""
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "The Docker images the documented configurations name (docs/snippets)",
+      "managerFilePatterns": [
+        "/^docs/snippets/.+$/"
+      ],
+      "matchStrings": [
+        "image:\\s*[\"']?(?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)",
+        "image '(?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)'"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "GitHub Actions: the versions its test installs",
+      "matchFileNames": [
+        "site/tools.ts"
+      ],
+      "matchDepNames": [
+        "nektos/act"
+      ],
+      "addLabels": [
+        "integration:github"
+      ]
+    },
+    {
+      "description": "GitLab CI: the versions its test installs",
+      "matchFileNames": [
+        "site/tools.ts"
+      ],
+      "matchDepNames": [
+        "gitlab-ci-local"
+      ],
+      "addLabels": [
+        "integration:gitlab"
+      ]
+    },
+    {
+      "description": "Husky: the versions its test installs",
+      "matchFileNames": [
+        "site/tools.ts"
+      ],
+      "matchDepNames": [
+        "husky"
+      ],
+      "addLabels": [
+        "integration:husky"
+      ]
+    },
+    {
+      "description": "lint-staged: the versions its test installs",
+      "matchFileNames": [
+        "site/tools.ts"
+      ],
+      "matchDepNames": [
+        "lint-staged",
+        "husky"
+      ],
+      "addLabels": [
+        "integration:lint-staged"
+      ]
+    },
+    {
+      "description": "Lefthook: the versions its test installs",
+      "matchFileNames": [
+        "site/tools.ts"
+      ],
+      "matchDepNames": [
+        "lefthook"
+      ],
+      "addLabels": [
+        "integration:lefthook"
+      ]
+    },
+    {
+      "description": "simple-git-hooks: the versions its test installs",
+      "matchFileNames": [
+        "site/tools.ts"
+      ],
+      "matchDepNames": [
+        "simple-git-hooks"
+      ],
+      "addLabels": [
+        "integration:simple-git-hooks"
+      ]
+    },
+    {
+      "description": "pre-commit: the versions its test installs",
+      "matchFileNames": [
+        "site/tools.ts"
+      ],
+      "matchDepNames": [
+        "pre-commit"
+      ],
+      "addLabels": [
+        "integration:pre-commit"
+      ]
+    },
+    {
+      "description": "GitHub Actions: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/github-actions/**"
+      ],
+      "addLabels": [
+        "integration:github"
+      ]
+    },
+    {
+      "description": "GitLab CI: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/gitlab/**"
+      ],
+      "addLabels": [
+        "integration:gitlab"
+      ]
+    },
+    {
+      "description": "CircleCI: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/circleci/**"
+      ],
+      "addLabels": [
+        "integration:circleci"
+      ]
+    },
+    {
+      "description": "Bitbucket: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/bitbucket/**"
+      ],
+      "addLabels": [
+        "integration:bitbucket"
+      ]
+    },
+    {
+      "description": "Azure Pipelines: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/azure/**"
+      ],
+      "addLabels": [
+        "integration:azure"
+      ]
+    },
+    {
+      "description": "Jenkins: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/jenkins/**"
+      ],
+      "addLabels": [
+        "integration:jenkins"
+      ]
+    },
+    {
+      "description": "Husky: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/husky-npm/**"
+      ],
+      "addLabels": [
+        "integration:husky"
+      ]
+    },
+    {
+      "description": "lint-staged: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/lint-staged/**"
+      ],
+      "addLabels": [
+        "integration:lint-staged"
+      ]
+    },
+    {
+      "description": "Lefthook: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/lefthook/**"
+      ],
+      "addLabels": [
+        "integration:lefthook"
+      ]
+    },
+    {
+      "description": "simple-git-hooks: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/simple-git-hooks/**"
+      ],
+      "addLabels": [
+        "integration:simple-git-hooks"
+      ]
+    },
+    {
+      "description": "pre-commit: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/pre-commit/**"
+      ],
+      "addLabels": [
+        "integration:pre-commit"
+      ]
+    },
+    {
+      "description": "Package scripts: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/scripts/**"
+      ],
+      "addLabels": [
+        "integration:scripts"
+      ]
+    },
+    {
+      "description": "VS Code: the images its documented configuration names",
+      "matchFileNames": [
+        "docs/snippets/vscode/**"
+      ],
+      "addLabels": [
+        "integration:vscode"
+      ]
+    }
+  ]
+}

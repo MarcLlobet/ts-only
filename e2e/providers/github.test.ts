@@ -55,14 +55,14 @@ const act = (files: Files): Result =>
     },
   );
 
-test("GitHub Actions: a clean repository passes", { timeout }, () => {
+test("[github] a clean repository passes", { timeout }, () => {
   const { status, output } = act(clean);
   assert.equal(status, 0, output);
   assert.match(output, /Job succeeded/);
 });
 
 test(
-  "GitHub Actions: JavaScript fails the job with an annotation",
+  "[github] JavaScript fails the job with an annotation",
   { timeout },
   () => {
     const { status, output } = act(dirty);

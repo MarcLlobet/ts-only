@@ -1,21 +1,29 @@
 name: E2E
 
-# End-to-end tests of the documented integrations with the real tools (Git hook
-# tools, act, gitlab-ci-local, Docker images). They need
-# network and Docker, so they are not part of `pnpm test`. No schedule: they run
-# on pull requests that touch what they cover, and after every release.
+# End-to-end tests of every documented integration with the real tool (Git hook
+# tools, act, gitlab-ci-local, Docker images). They need network and Docker, so
+# they are not part of `pnpm test`.
 #
-# Every job checks out the code and sets up the environment it needs, and only
-# that. The tests are TypeScript run directly, so the repository's own tools
-# use the Node.js in .nvmrc. The packed CLI on each system, Node.js and git is
-# the Compatibility workflow.
+# The jobs come from the integrations in site/tools.ts (scripts/e2e.ts): one
+# job per integration, named `<name> [<id>]`, running the tests whose names
+# start with `[<id>] `, with the tool versions pinned there. Renovate opens a
+# pull request labelled `integration:<id>` when one of those tools releases a
+# new version, and only that integration runs. The last job records what each
+# one did (e2e-results.json), which the website shows next to the integration.
+#
+# They run on pull requests that touch what they cover, when main's pins,
+# snippets or tests change, after every release, and weekly, for what changes without a version: a floating image tag like
+# cimg/node:lts. The packed CLI on each system, Node.js and git is the
+# Compatibility workflow.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - "docs/**"
       - "e2e/**"
       - "src/**"
       - "site/**"
+      - "scripts/e2e.ts"
       - "action.yml"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -23,10 +31,21 @@ on:
       - ".nvmrc"
       - ".github/actions/setup/**"
       - ".github/workflows/e2e.yml"
+  # A merged update of a pinned version or a snippet, so the site shows it soon.
+  push:
+    branches: [main]
+    paths:
+      - "site/tools.ts"
+      - "docs/snippets/**"
+      - "e2e/**"
+      - "scripts/e2e.ts"
+      - ".github/workflows/e2e.yml"
   workflow_run:
     workflows: [Release]
     types: [completed]
     branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -42,114 +61,91 @@ env:
   REF: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || github.ref }}
 
 jobs:
-  hooks:
-    name: Hooks (${{ matrix.name }})
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+  plan:
+    name: Plan the integrations
+    # After a release only if it succeeded; on a label only if it names an integration.
+    if: >-
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
+      (github.event.action != 'labeled' || startsWith(github.event.label.name, 'integration:'))
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.REF }}
+      - uses: ./.github/actions/setup
+      - id: matrix
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node scripts/e2e.ts matrix >> "$GITHUB_OUTPUT"
+
+  integration:
+    name: ${{ matrix.name }} [${{ matrix.id }}]
+    needs: plan
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { name: Husky npm, file: husky, env: HOOKS_PM=npm }
-          - { name: Husky pnpm, file: husky, env: HOOKS_PM=pnpm }
-          - { name: Husky yarn, file: husky, env: HOOKS_PM=yarn }
-          - {
-              name: lint-staged,
-              file: lint-staged,
-              env: HOOKS_TOOL=lint-staged,
-            }
-          - { name: Lefthook, file: others, env: HOOKS_TOOL=lefthook }
-          - {
-              name: simple-git-hooks,
-              file: others,
-              env: HOOKS_TOOL=simple-git-hooks,
-            }
-          - { name: package script, file: others, env: HOOKS_TOOL=script }
-          - { name: workspaces npm, file: monorepo, env: HOOKS_PM=npm }
-          - { name: workspaces pnpm, file: monorepo, env: HOOKS_PM=pnpm }
-          - { name: workspaces yarn, file: monorepo, env: HOOKS_PM=yarn }
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
-      - run: pnpm run build
-      - run: env ${{ matrix.env }} node --test "e2e/hooks/${{ matrix.file }}.test.ts"
 
-  bun:
-    name: Hooks (Husky bun)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
-      - uses: ./.github/actions/setup
-      - uses: oven-sh/setup-bun@v2
-      - run: pnpm run build
-      - run: env HOOKS_PM=bun node --test e2e/hooks/husky.test.ts
-
-  pre-commit:
-    name: Hooks (pre-commit)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
-      - uses: ./.github/actions/setup
-      - uses: actions/setup-python@v7
+      # What each integration needs besides Node.js and pnpm (`setup` in site/tools.ts).
+      - if: contains(matrix.setup, 'bun')
+        uses: oven-sh/setup-bun@v2
+      - if: contains(matrix.setup, 'python')
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - run: pip install pre-commit
-      - run: pnpm run build
-      - run: env HOOKS_TOOL=pre-commit node --test e2e/hooks/others.test.ts
-
-  github:
-    name: GitHub Actions (act)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
-      - uses: ./.github/actions/setup
-      - name: Install act
+      - if: contains(matrix.setup, 'python')
+        run: pip install "pre-commit==${{ matrix.versions['pre-commit'] }}"
+      - if: contains(matrix.setup, 'act')
         run: |
-          curl -fsSL https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash -s -- -b /usr/local/bin
+          curl -fsSL "https://github.com/nektos/act/releases/download/${{ matrix.versions['nektos/act'] }}/act_Linux_x86_64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin act
           act --version
-      - run: node --test e2e/providers/github.test.ts
+      - if: contains(matrix.setup, 'gitlab-ci-local')
+        run: npm install --global "gitlab-ci-local@${{ matrix.versions['gitlab-ci-local'] }}"
 
-  gitlab:
-    name: GitLab CI (gitlab-ci-local)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+      - run: pnpm run build
+      - name: Run the tests of ${{ matrix.id }}
+        run: |
+          node --test --test-concurrency=1 --test-name-pattern "^\[${{ matrix.id }}\] " \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=tap --test-reporter-destination=results.tap \
+            ${{ matrix.files }}
+          # A test named without its [id] would be skipped, and the job would pass with nothing run.
+          grep -Eq '^# pass [1-9]' results.tap || {
+            echo "::error::No test of ${{ matrix.id }} ran: name its tests [${{ matrix.id }}] …"
+            exit 1
+          }
+
+  report:
+    name: Record the results
+    needs: [plan, integration]
+    if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
-      - run: npm install --global gitlab-ci-local
-      - run: node --test e2e/providers/gitlab.test.ts
-
-  images:
-    name: Images (CircleCI, Bitbucket, Azure, Jenkins)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100" > jobs.json
+          node scripts/e2e.ts report jobs.json > e2e-results.json
+          cat e2e-results.json
+      - uses: actions/upload-artifact@v7
         with:
-          ref: ${{ env.REF }}
-      - uses: ./.github/actions/setup
-      - run: node --test e2e/providers/images.test.ts
-
-  schemas:
-    name: Schemas (Bitbucket, Azure, VS Code tasks)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
-      - uses: ./.github/actions/setup
-      - run: node --test e2e/schemas/schemas.test.ts
+          name: e2e-results
+          path: e2e-results.json
+          retention-days: 90

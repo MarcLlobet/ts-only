@@ -5,7 +5,7 @@ description: The tools ts-only is documented for, and how each one is verified.
 
 # Compatibility
 
-Every tool this documentation shows is checked by an automated test, and the page says how. The end-to-end checks run when the documentation, the source or the tests change, after every release, and on demand. They don't run on a schedule.
+Every tool this documentation shows is checked by an automated test, and the page says how. Each tool has its own job in the [E2E workflow](https://github.com/MarcLlobet/ts-only/actions/workflows/e2e.yml), and the **Last run** column links to its latest run on the main branch, with the versions of the tool it tested. The jobs run when the documentation, the source or the tests change, after every release, every week, and whenever a tool publishes a new version: the versions are pinned, and [Renovate](https://docs.renovatebot.com) proposes each new one in a pull request that runs that tool's job first.
 
 [![CI](https://github.com/MarcLlobet/ts-only/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarcLlobet/ts-only/actions/workflows/ci.yml)
 [![E2E](https://github.com/MarcLlobet/ts-only/actions/workflows/e2e.yml/badge.svg?branch=main)](https://github.com/MarcLlobet/ts-only/actions/workflows/e2e.yml)
