@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { gitArgs, type GitOperation } from "./git.ts";
+import { gitArgs } from "./git.ts";
 import { isJavaScript, type UnusedLine } from "./report.ts";
 
 export {
@@ -14,13 +14,6 @@ export {
 } from "./report.ts";
 
 export const IGNORE_FILE = ".tsonlyignore";
-
-/** The git commands the check runs (see src/git.ts). */
-export const GIT_NEEDS = [
-  "listFiles",
-  "checkIgnore",
-  "gitDir",
-] as const satisfies readonly GitOperation[];
 
 const gitError = (error: unknown, targets: string[]): Error => {
   const { code, stderr, message } = error as NodeJS.ErrnoException & {

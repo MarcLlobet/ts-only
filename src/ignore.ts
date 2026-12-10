@@ -2,18 +2,7 @@
 // on every commit and in the GitHub Action, never loads it. The CLI imports it
 // only when `ignore` is given.
 import fs from "node:fs";
-import type { GitOperation } from "./git.ts";
-import {
-  countLabel,
-  findJavaScript,
-  GIT_NEEDS as CHECK_GIT_NEEDS,
-  IGNORE_FILE,
-} from "./ts-only.ts";
-
-/** The git commands `ignore` runs: the check's, which it uses (see src/git.ts). */
-export const GIT_NEEDS = [
-  ...CHECK_GIT_NEEDS,
-] as const satisfies readonly GitOperation[];
+import { countLabel, findJavaScript, IGNORE_FILE } from "./ts-only.ts";
 
 /** Escapes a path so a .gitignore-style line matches only that file. */
 const toPattern = (file: string): string =>

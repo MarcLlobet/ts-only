@@ -8,29 +8,14 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { option } from "./args.ts";
-import { gitArgs, type GitOperation } from "./git.ts";
+import { gitArgs } from "./git.ts";
 import { typescriptName } from "./report.ts";
 import {
   countLabel,
   findAllJavaScript,
   findUnusedIgnoreLines,
-  GIT_NEEDS as CHECK_GIT_NEEDS,
   type UnusedLine,
 } from "./ts-only.ts";
-
-/** The git commands migrate runs, its own and the check's (see src/git.ts). */
-export const GIT_NEEDS = [
-  ...CHECK_GIT_NEEDS,
-  "toRoot",
-  "fromRoot",
-  "refExists",
-  "currentBranch",
-  "shortCommit",
-  "changes",
-  "stagePaths",
-  "worktreeAdd",
-  "commit",
-] as const satisfies readonly GitOperation[];
 
 const git = (cwd: string, args: string[], input?: string): string => {
   try {

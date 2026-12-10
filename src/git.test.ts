@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  COMMAND_NEEDS,
   formFor,
   GIT_COMMANDS,
   gitProblem,
@@ -16,10 +17,6 @@ import {
   type GitOperation,
   type GitVersion,
 } from "./git.ts";
-import { GIT_NEEDS as IGNORE } from "./ignore.ts";
-import { GIT_NEEDS as MIGRATE } from "./migrate.ts";
-import { GIT_NEEDS as SKILL } from "./skill.ts";
-import { GIT_NEEDS as CHECK } from "./ts-only.ts";
 
 // A git hook exports GIT_DIR and friends, which would point the repos below at the real one.
 Object.keys(process.env)
@@ -170,19 +167,19 @@ test("every form of worktreeAdd checks out the new branch in the folder", () => 
 
 // ---- what each command needs -------------------------------------------------
 
-/** Each command, the module that declares its GIT_NEEDS, and those needs. */
-const COMMANDS: [string, string, readonly GitOperation[]][] = [
-  ["check", "ts-only.ts", CHECK],
-  ["ignore", "ignore.ts", IGNORE],
-  ["migrate", "migrate.ts", MIGRATE],
-  ["skill", "skill.ts", SKILL],
-];
+/** Each command and the module that runs it. */
+const MODULES = {
+  check: "ts-only.ts",
+  ignore: "ignore.ts",
+  migrate: "migrate.ts",
+  skill: "skill.ts",
+} as const satisfies Record<keyof typeof COMMAND_NEEDS, string>;
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * The git operations a module asks for, with the modules it imports: what its
- * GIT_NEEDS has to list. Only static imports count, as the CLI's lazy imports
+ * COMMAND_NEEDS has to list. Only static imports count, as the CLI's lazy imports
  * are other commands.
  */
 const operationsUsed = (
@@ -202,12 +199,16 @@ const operationsUsed = (
   return [...new Set([...own, ...imported])];
 };
 
-test("each command declares exactly the git operations its code runs", () => {
-  COMMANDS.forEach(([command, file, needs]) =>
+test("COMMAND_NEEDS lists exactly the git operations each command's code runs", () => {
+  Object.entries(MODULES).forEach(([command, file]) =>
     assert.deepEqual(
-      [...new Set(needs)].sort(),
+      [
+        ...new Set<string>(
+          COMMAND_NEEDS[command as keyof typeof COMMAND_NEEDS],
+        ),
+      ].sort(),
       [...operationsUsed(file)].sort(),
-      `${command}: GIT_NEEDS in src/${file}`,
+      `${command}: COMMAND_NEEDS in src/git.ts, and src/${file}`,
     ),
   );
 });
@@ -215,7 +216,10 @@ test("each command declares exactly the git operations its code runs", () => {
 test("the git each command needs, as the compatibility page says", () => {
   assert.deepEqual(
     Object.fromEntries(
-      COMMANDS.map(([command, , needs]) => [command, minimumGit(needs)]),
+      Object.entries(COMMAND_NEEDS).map(([command, needs]) => [
+        command,
+        minimumGit(needs),
+      ]),
     ),
     { check: [2, 0], ignore: [2, 0], migrate: [2, 5], skill: undefined },
   );
@@ -228,17 +232,26 @@ test("the git each command needs, as the compatibility page says", () => {
 });
 
 test("says which git a command needs, and what is missing", () => {
-  assert.equal(gitProblem("ts-only migrate", MIGRATE, [2, 56]), undefined);
-  assert.equal(gitProblem("ts-only migrate", MIGRATE, [2, 5]), undefined);
   assert.equal(
-    gitProblem("ts-only migrate", MIGRATE, [2, 4]),
+    gitProblem("ts-only migrate", COMMAND_NEEDS.migrate, [2, 56]),
+    undefined,
+  );
+  assert.equal(
+    gitProblem("ts-only migrate", COMMAND_NEEDS.migrate, [2, 5]),
+    undefined,
+  );
+  assert.equal(
+    gitProblem("ts-only migrate", COMMAND_NEEDS.migrate, [2, 4]),
     "ts-only migrate needs git 2.5 or later, and this is git 2.4. It is missing `git worktree add`.",
   );
   assert.equal(
-    gitProblem("ts-only", CHECK, [1, 9]),
+    gitProblem("ts-only", COMMAND_NEEDS.check, [1, 9]),
     "ts-only needs git 2.0 or later, and this is git 1.9. It is missing `git check-ignore`.",
   );
-  assert.equal(gitProblem("ts-only skill", SKILL, [0, 1]), undefined);
+  assert.equal(
+    gitProblem("ts-only skill", COMMAND_NEEDS.skill, [0, 1]),
+    undefined,
+  );
 });
 
 test("without git, a command that runs it says so, and skill still works", () => {

@@ -4,8 +4,8 @@
 // and every operation then runs the newest form that this git has.
 //
 // The forms of one operation take the same input and print the same thing, so
-// callers never need to know which one ran. Each command declares the
-// operations it uses (`GIT_NEEDS`), so the CLI can say before it starts that a
+// callers never need to know which one ran. `COMMAND_NEEDS` lists the
+// operations each command uses, so the CLI can say before it starts that a
 // git is too old, and the minimum git of every command is computed from here.
 // docs/reference/compatibility.md lists those minimums.
 import { execFileSync } from "node:child_process";
@@ -211,3 +211,35 @@ export const requireGit = (
   const problem = gitProblem(command, operations, gitVersion());
   if (problem) throw new Error(problem);
 };
+
+const CHECK_NEEDS = [
+  "listFiles",
+  "checkIgnore",
+  "gitDir",
+] as const satisfies readonly GitOperation[];
+
+/**
+ * The operations each command runs, itself and through the modules it imports
+ * (`src/git.test.ts` fails when this and the code disagree). `ignore` lists
+ * the check's because it reads the same files; `skill` copies files and runs
+ * no git.
+ */
+export const COMMAND_NEEDS = {
+  check: CHECK_NEEDS,
+  ignore: CHECK_NEEDS,
+  migrate: [
+    ...CHECK_NEEDS,
+    "toRoot",
+    "fromRoot",
+    "refExists",
+    "currentBranch",
+    "shortCommit",
+    "changes",
+    "stagePaths",
+    "worktreeAdd",
+    "commit",
+  ],
+  skill: [],
+} as const satisfies Record<string, readonly GitOperation[]>;
+
+export type GitCommand = keyof typeof COMMAND_NEEDS;

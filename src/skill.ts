@@ -7,10 +7,6 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { option } from "./args.ts";
-import type { GitOperation } from "./git.ts";
-
-/** `skill` copies files and runs no git command (see src/git.ts). */
-export const GIT_NEEDS = [] as const satisfies readonly GitOperation[];
 
 export const SKILL_NAME = "ts-only";
 const SKILL_FILE = "SKILL.md";
