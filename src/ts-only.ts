@@ -125,21 +125,61 @@ const isInside = (file: string, target: string): boolean => {
   return root === "." || file === root || file.startsWith(`${root}/`);
 };
 
+const ancestors = (folder: string): string[] =>
+  folder === "." ? ["."] : [folder, ...ancestors(path.posix.dirname(folder))];
+
+/**
+ * The .tsonlyignore files that are on disk but that git ignores. ts-only would
+ * read them, but a CI checkout doesn't have them, so what they hide would fail
+ * there. A new file that git has not been told about yet is fine.
+ */
+const hiddenIgnoreFiles = (
+  tracked: string[],
+  visible: string[],
+  targets: string[],
+): string[] => {
+  const known = new Set(visible);
+  const folders = new Set(
+    tracked.flatMap((file) => ancestors(path.posix.dirname(file))),
+  );
+  return [...folders]
+    .map((folder) =>
+      folder === "." ? IGNORE_FILE : `${folder}/${IGNORE_FILE}`,
+    )
+    .filter(
+      (file) =>
+        targets.some((item) => isInside(file, item)) &&
+        fs.existsSync(file) &&
+        !known.has(file),
+    );
+};
+
+const hiddenMessage = (files: string[]): string => {
+  const [is, it, they] =
+    files.length > 1 ? ["are", "them", "they"] : ["is", "it", "it"];
+  return `${files.join(", ")} ${is} ignored by git (see .gitignore), so a CI checkout won't have ${it} and the files ${they} hide will fail there. Remove ${it} from .gitignore and commit ${it}.`;
+};
+
 /**
  * The lines of every .tsonlyignore that match no JavaScript file git tracks, so
- * they can be deleted. Only the files inside `target` are looked at.
+ * they can be deleted. Only the files inside `target` are looked at. Fails if a
+ * .tsonlyignore is ignored by git, because then CI would not see it.
  */
 export const findUnusedIgnoreLines = (
   target: string | string[] = ".",
 ): UnusedLine[] => {
   const targets = toTargets(target);
-  const ignoreFiles = gitFiles(["."], "--others", "--exclude-standard").filter(
+  const tracked = gitFiles(["."]);
+  const visible = gitFiles(["."], "--others", "--exclude-standard");
+  const hidden = hiddenIgnoreFiles(tracked, visible, targets);
+  if (hidden.length) throw new Error(hiddenMessage(hidden));
+  const ignoreFiles = visible.filter(
     (file) =>
       path.posix.basename(file) === IGNORE_FILE &&
       targets.some((item) => isInside(file, item)),
   );
   if (!ignoreFiles.length) return [];
-  const javaScript = gitFiles(["."]).filter(
+  const javaScript = tracked.filter(
     (file) => isJavaScript(file) && fs.existsSync(file),
   );
   return ignoreFiles.flatMap((file) => unusedIn(file, javaScript));

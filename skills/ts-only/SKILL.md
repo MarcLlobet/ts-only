@@ -67,6 +67,7 @@ Rules:
 - `git is not installed`: slim images such as `node:24-slim` have no git. Install it or use a full image.
 - `git failed: ... dubious ownership`: run `git config --global --add safe.directory "$PWD"`.
 - `does not exist`: a path you passed is wrong; paths are relative to the current folder.
+- `.tsonlyignore is ignored by git`: remove it from `.gitignore` and commit it; CI would not see it otherwise.
 - A JavaScript file is not reported: it is untracked (`git add` it), a `.tsonlyignore` matches it, or its extension is not JavaScript.
 
 ## Documentation

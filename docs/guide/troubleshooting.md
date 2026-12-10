@@ -47,6 +47,12 @@ A line of a `.tsonlyignore` matches no JavaScript file git tracks, usually becau
 
 If you expected the line to match something, check that the file is tracked (`git add` it) and that the pattern is anchored where you think. See [Patterns](/guide/ignoring#patterns).
 
+## .tsonlyignore is ignored by git
+
+A `.tsonlyignore` is listed in your `.gitignore` (or in one of its folders), so git doesn't track it. ts-only could read it on your machine, but a CI checkout doesn't have it, and the files it hides would fail there. Remove it from `.gitignore` and commit the file. The message names each one.
+
+A new `.tsonlyignore` that you haven't added to git yet is fine: only a file that git ignores is an error.
+
 ## A file is not reported
 
 - It is not tracked by git yet. Run `git add` on it.

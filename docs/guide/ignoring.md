@@ -32,6 +32,10 @@ legacy/*
 
 Start a pattern with `/` to anchor a single name to the folder of the `.tsonlyignore`. `npx ts-only --init` writes anchored paths, so a file with the same name elsewhere is still checked.
 
+## Commit it
+
+Commit the `.tsonlyignore` like any other file. If your `.gitignore` matches it, ts-only fails with an error (exit code `2`), because a CI checkout wouldn't have it and the files it lists would fail there. See [Troubleshooting](/guide/troubleshooting#tsonlyignore-is-ignored-by-git).
+
 ## Several files in one repository
 
 You can put a `.tsonlyignore` in any folder, and its patterns apply to that folder and below. That is handy in a [monorepo](/guide/monorepos), where each package decides about its own exceptions.

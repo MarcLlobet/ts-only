@@ -293,6 +293,53 @@ test("the CLI fails on an unused line, and passes once it is deleted", () => {
   assert.equal(run("./cli.ts", [], dir).status, 0);
 });
 
+test("a .tsonlyignore that git ignores is an error: CI would not have it", () => {
+  const dir = repo({
+    ".gitignore": ".tsonlyignore\n",
+    ".tsonlyignore": "/legacy.js\n",
+    "legacy.js": "",
+    "src/a.ts": "",
+  });
+  assert.throws(
+    () => inRepo(dir, () => findUnusedIgnoreLines()),
+    /\.tsonlyignore is ignored by git .*won't have it/,
+  );
+  const result = run("./cli.ts", [], dir);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /ts-only: \.tsonlyignore is ignored by git/);
+});
+
+test("a nested .tsonlyignore that git ignores is found too, and named", () => {
+  const dir = repo({
+    ".gitignore": "src/.tsonlyignore\n",
+    "src/.tsonlyignore": "/old.js\n",
+    "src/old.js": "",
+    "other/b.ts": "",
+  });
+  assert.throws(
+    () => inRepo(dir, () => findUnusedIgnoreLines()),
+    /src\/\.tsonlyignore is ignored by git/,
+  );
+  // Only the paths asked for are looked at.
+  assert.deepEqual(
+    inRepo(dir, () => findUnusedIgnoreLines("other")),
+    [],
+  );
+});
+
+test("a new .tsonlyignore that git has not been told about is fine", () => {
+  const dir = repo({ "legacy.js": "", "a.ts": "" }, [".tsonlyignore"]);
+  fs.writeFileSync(path.join(dir, ".tsonlyignore"), "/legacy.js\n");
+  assert.deepEqual(
+    inRepo(dir, () => findUnusedIgnoreLines()),
+    [],
+  );
+  assert.deepEqual(
+    inRepo(dir, () => findJavaScript()),
+    [],
+  );
+});
+
 test("--init writes lines that are all in use", () => {
   const dir = repo({ "a.js": "", "src/b.mjs": "" });
   assert.equal(run("./cli.ts", ["--init"], dir).status, 0);

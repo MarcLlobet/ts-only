@@ -93,10 +93,10 @@ If a `.tsonlyignore` has lines that match no JavaScript file, they are reported 
 
 ## Exit codes
 
-| Code | Meaning                                                                                                                                                                   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | No JavaScript files were found (or `--init` or `--install-skill` succeeded).                                                                                              |
-| `1`  | At least one JavaScript file, or one unused line in a `.tsonlyignore`, was found.                                                                                         |
-| `2`  | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, `--init` found a `.tsonlyignore` already, or `--dir` has no folder. |
+| Code | Meaning                                                                                                                                                                                                        |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | No JavaScript files were found (or `--init` or `--install-skill` succeeded).                                                                                                                                   |
+| `1`  | At least one JavaScript file, or one unused line in a `.tsonlyignore`, was found.                                                                                                                              |
+| `2`  | It could not run: a path does not exist, it is not inside a git repository, git is missing or failed, a `.tsonlyignore` is ignored by git, `--init` found a `.tsonlyignore` already, or `--dir` has no folder. |
 
 Errors that stop it from running print `ts-only: ` followed by the reason. See [Troubleshooting](/guide/troubleshooting).

@@ -31,7 +31,7 @@ It has no configuration to learn. The only file it reads is an optional [`.tsonl
 3. For each file left, it prints the TypeScript name it should have: `.ts`, `.tsx`, `.mts` or `.cts`. Config files such as `eslint.config.mjs` also get a hint about the loader the tool needs.
 4. It exits with `0` when there is nothing to report, `1` when it found JavaScript and `2` when it could not run. See the [CLI reference](/reference/cli).
 
-It has no dependencies, and it needs Node.js 18 or later and git.
+It has no npm dependencies. It needs Node.js 18 or later and git installed, and it must run inside a git repository.
 
 ## Why not just `allowJs: false`?
 
