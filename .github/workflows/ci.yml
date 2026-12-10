@@ -22,43 +22,6 @@ jobs:
       - run: pnpm run smoke
       - run: pnpm run build:site
 
-  # The packed CLI on every Node.js line from the oldest that package.json
-  # supports ("engines") to the newest. It's built once, on the Node version the
-  # repository uses, and then only run on each version, as users would.
-  node:
-    name: Node.js ${{ matrix.node }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [18, 20, 22, 24, 26]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
-      - run: npm pack --pack-destination "$RUNNER_TEMP"
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node }}
-      - name: Run the packed CLI
-        working-directory: ${{ runner.temp }}
-        run: |
-          node --version
-          mkdir project && cd project
-          git init -q && npm init -y --silent > /dev/null
-          npm install --silent ../ts-only-*.tgz
-          expect() { set +e; npx ts-only "${@:2}"; code=$?; set -e; [ "$code" -eq "$1" ] || { echo "Expected exit $1, got $code"; exit 1; }; }
-          touch legacy.js && git add -A
-          expect 1
-          expect 0 --init
-          expect 0
-          expect 2 missing
-
   ts-only:
     runs-on: ubuntu-latest
     steps:

@@ -46,7 +46,7 @@ The snippets are read from this documentation when the tests run, so a page can'
 
 ## Node.js
 
-The command line tool needs **Node.js 18 or later**. On every pull request, CI installs the packed package and runs it on Node.js **18, 20, 22, 24 and 26**: it has to fail on a JavaScript file, pass after `--init`, and report a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
+The command line tool needs **Node.js 18 or later**. An end-to-end test (`pnpm run test:e2e:node`) installs the packed package and runs it on Node.js **18, 20, 22, 24 and 26**, each fetched with npx: it has to fail on a JavaScript file, pass after `--init`, and report a missing path as an error. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
 
 ## Package managers
 

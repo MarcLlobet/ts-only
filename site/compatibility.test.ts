@@ -77,16 +77,16 @@ test("the badges point at workflows that exist", () => {
   );
 });
 
-test("CI runs the CLI on the Node.js versions package.json and this page promise", () => {
+test("the Node.js test covers the versions package.json and this page promise", () => {
   const { engines } = JSON.parse(read("package.json")) as {
     engines: { node: string };
   };
   const [, oldest = ""] = /^>=(\d+)$/.exec(engines.node) ?? [];
   const [, list = ""] =
-    /node: \[([\d, ]+)\]/.exec(read(".github/workflows/ci.yml")) ?? [];
+    /VERSIONS = \[([\d, ]+)\]/.exec(read("e2e/node/versions.test.ts")) ?? [];
   const tested = list.split(",").map((version) => version.trim());
   const [first] = tested;
-  assert.equal(first, oldest, "the matrix starts at the engines minimum");
+  assert.equal(first, oldest, "the test starts at the engines minimum");
   const [, documented = ""] =
     /Node\.js \*\*([\d, and]+)\*\*/.exec(compatibility) ?? [];
   assert.deepEqual(
