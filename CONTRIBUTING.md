@@ -26,7 +26,7 @@ Releases are automatic. Start the pull request title with `patch:`, `minor:` or 
 | `test:e2e:providers` | the documented GitHub workflow (run with `act`, using this branch's Action) and GitLab job (`gitlab-ci-local`); the CircleCI, Bitbucket, Azure and Jenkins commands in the images they name, and what the docs claim about those images | Docker, `act` and `gitlab-ci-local`: practically CI-only           |
 | `test:e2e:schemas`   | the Bitbucket, Azure and VS Code tasks examples are valid for their vendor schema (vendored in `e2e/schemas/`; `pnpm run schemas:update` refreshes them); the tools with a schema are the ones marked in `site/tools.ts`                | nothing                                                            |
 
-In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`). It also installs the packed CLI on Node.js 18 to 26 (`e2e/node/check.sh`, one job per version), which is only done in CI. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), after each `Release` workflow completes on `main`, and on demand. There is no schedule.
+In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`). It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), after each `Release` workflow completes on `main`, and on demand. There is no schedule.
 
 ## Git versions
 
@@ -38,4 +38,4 @@ Each command module exports `GIT_NEEDS`, the operations it runs, and the CLI che
 2. Call it with `gitArgs("yourOperation")`, and add it to `GIT_NEEDS` of each command that runs it. `src/git.test.ts` fails until the lists match the code.
 3. If it has several forms, compare them in `src/git.test.ts`: every form of an operation must take the same input and print the same thing.
 
-The `Git compatibility` workflow runs the tests on git 2.0, 2.5 and the newest, so the old forms are tested on the gits that need them. If a new operation raises a command's minimum git, the test of minimums and the compatibility page change with it.
+The `Compatibility` workflow (`.github/workflows/compatibility.yml`) runs the unit tests on Windows, macOS and git 2.0 and 2.5, and installs the packed CLI and runs every command (`e2e/node/check.sh`) on Node.js 18 with git 2.0 and 2.5, on Windows and macOS, and on the newest Node.js. The compatibility page says why each job is there. A new command belongs in `e2e/node/check.sh` too. If a new operation raises a command's minimum git, the test of minimums and the compatibility page change with it.
