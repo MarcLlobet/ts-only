@@ -100,7 +100,10 @@ test("the examples only use options the CLI has", () => {
     .map((flag) => flag.trim());
   const known = new Set([
     "--init",
+    "--migrate",
     "--install-skill",
+    "--version",
+    "--help",
     "--global",
     "--dir",
     "--force",

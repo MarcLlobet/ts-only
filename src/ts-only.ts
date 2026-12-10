@@ -12,7 +12,7 @@ export {
   type UnusedLine,
 } from "./report.ts";
 
-const IGNORE_FILE = ".tsonlyignore";
+export const IGNORE_FILE = ".tsonlyignore";
 
 const gitError = (error: unknown, targets: string[]): Error => {
   const { code, stderr, message } = error as NodeJS.ErrnoException & {
@@ -76,9 +76,10 @@ const patternLines = (content: string): { line: number; pattern: string }[] =>
 const decidingLines = (ignoreFile: string, files: string[]): Set<number> => {
   if (!files.length) return new Set();
   const directory = path.resolve(path.dirname(ignoreFile));
-  const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], {
-    encoding: "utf8",
-  }).trim();
+  // `--git-dir` may print a relative path, so resolve it (`--absolute-git-dir` needs git 2.13).
+  const gitDir = path.resolve(
+    execFileSync("git", ["rev-parse", "--git-dir"], { encoding: "utf8" }).trim(),
+  );
   const { stdout, status, stderr } = spawnSync(
     "git",
     [
@@ -129,6 +130,10 @@ const isInside = (file: string, target: string): boolean => {
  * The lines of every .tsonlyignore that match no JavaScript file git tracks, so
  * they can be deleted. Only the files inside `target` are looked at.
  */
+/** Every JavaScript file git has in `target`, including the ones a .tsonlyignore lists. */
+export const findAllJavaScript = (target: string | string[] = "."): string[] =>
+  gitFiles(toTargets(target)).filter(isJavaScript);
+
 export const findUnusedIgnoreLines = (
   target: string | string[] = ".",
 ): UnusedLine[] => {
@@ -143,31 +148,4 @@ export const findUnusedIgnoreLines = (
   if (!ignoreFiles.length) return [];
   const javaScript = gitFiles(["."]).filter(isJavaScript);
   return ignoreFiles.flatMap((file) => unusedIn(file, javaScript));
-};
-
-/** Escapes a path so a .gitignore-style line matches only that file. */
-const toPattern = (file: string): string =>
-  `/${file.replace(/^[#!]|[*?[\]\\]/g, "\\$&")}`;
-
-/**
- * Writes a .tsonlyignore listing every JavaScript file there is today, so that
- * only new ones fail. Returns the files it listed.
- */
-export const init = (): string[] => {
-  const ignoreFile = IGNORE_FILE;
-  if (fs.existsSync(ignoreFile))
-    throw new Error(
-      `${ignoreFile} already exists. --init only creates the first one.
-To keep a new file as JavaScript, add its path to it. To start over, delete it and run --init again.`,
-    );
-  const files = findJavaScript();
-  fs.writeFileSync(
-    ignoreFile,
-    [
-      "# JavaScript files that existed when ts-only was added.",
-      "# Convert them to TypeScript and delete their line.",
-      ...files.map(toPattern),
-    ].join("\n") + "\n",
-  );
-  return files;
 };

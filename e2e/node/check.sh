@@ -3,15 +3,11 @@
 # it: installed from the tarball into a throwaway project, then run command by
 # command. The Compatibility workflow runs it on each system, Node.js and git it
 # checks: `sh e2e/node/check.sh path/to/ts-only-x.y.z.tgz`.
-#
-# EXPECT_MIGRATE says what `ts-only migrate` should do with this git: `works`
-# (the default) or `refuses` (a git older than 2.5).
 set -eu
 
 # Git Bash on Windows: npm needs C:/... rather than /c/..., which `pwd -W` gives.
 absolute() { (cd "$1" && (pwd -W 2>/dev/null || pwd)); }
 tarball=$(absolute "$(dirname "$1")")/$(basename "$1")
-expect_migrate=${EXPECT_MIGRATE:-works}
 
 dir=$(mktemp -d)/app
 mkdir -p "$dir"
@@ -64,31 +60,27 @@ expect 1 npx ts-only
 printed "src/legacy.js"
 expect 2 npx ts-only missing
 
-expect 0 npx ts-only help
-printed "ts-only migrate"
+expect 0 npx ts-only --help
+printed "--migrate"
+expect 0 npx ts-only --version
+expect 2 npx ts-only --verbose
+printed "--verbose is not an option"
 
-expect 0 npx ts-only skill --dir agents
-[ -f agents/ts-only/SKILL.md ] || fail "skill did not install agents/ts-only/SKILL.md"
+expect 0 npx ts-only --install-skill --dir agents
+[ -f agents/ts-only/SKILL.md ] || fail "--install-skill did not install agents/ts-only/SKILL.md"
 
-case "$expect_migrate" in
-  works)
-    expect 0 npx ts-only migrate
-    printed "Renamed 1 JavaScript file to TypeScript on the branch main-ts-only."
-    worktree="../app-main-ts-only"
-    [ -f "$worktree/src/legacy.ts" ] || fail "migrate did not create $worktree/src/legacy.ts"
-    [ ! -e "$worktree/src/legacy.js" ] || fail "migrate left $worktree/src/legacy.js"
-    [ -f src/legacy.js ] || fail "migrate changed the user's own folder"
-    ;;
-  refuses)
-    expect 2 npx ts-only migrate
-    printed "needs git 2.5 or later"
-    ;;
-  *) fail "EXPECT_MIGRATE must be works or refuses, not $expect_migrate" ;;
-esac
-
-# The v2 flag still works, with a warning; then the check passes.
+# --init lists the JavaScript, so the check passes.
 expect 0 npx ts-only --init
-printed "--init is now"
+expect 0 npx ts-only
+
+# --migrate renames it in place, staged, and removes its now-unused line.
+expect 0 npx ts-only --migrate
+printed "Renamed 1 JavaScript file to TypeScript, staged as renames."
+[ -f src/legacy.ts ] || fail "--migrate did not create src/legacy.ts"
+[ ! -e src/legacy.js ] || fail "--migrate left src/legacy.js"
+git diff --cached --name-status -M | grep -q "^R[0-9]*	src/legacy.js	src/legacy.ts$" \
+  || fail "--migrate did not stage the rename"
+[ ! -e .tsonlyignore ] || fail "--migrate left a .tsonlyignore with no pattern in it"
 expect 0 npx ts-only
 
 echo "ok"
