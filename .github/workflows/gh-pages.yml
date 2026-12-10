@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - main
+  # So each integration's result on the site is the latest.
+  workflow_run:
+    workflows: [E2E]
+    types: [completed]
+    branches: [main]
+
+# A newer build replaces one still waiting; one already deploying finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 env:
   # actions/checkout runs `git init`, which prints a hint about the default
@@ -17,6 +27,9 @@ jobs:
     permissions:
       pages: write
       id-token: write
+      # To download the latest E2E results.
+      actions: read
+      contents: read
 
     environment:
       name: github-pages
@@ -26,8 +39,25 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # After an E2E run, build main as it is now, not the commit E2E tested.
+          ref: main
 
       - uses: ./.github/actions/setup
+
+      # The site shows each integration's last result. A pull request's run is
+      # partial, so only main's count; the newest run that recorded results wins.
+      - name: Download the latest integration results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh run list --repo "${{ github.repository }}" --workflow e2e.yml --branch main \
+            --status completed --limit 10 --json databaseId --jq '.[].databaseId')
+          for run in $runs; do
+            gh run download "$run" --repo "${{ github.repository }}" --name e2e-results --dir _results 2>/dev/null \
+              && { echo "Results of run $run"; exit 0; }
+          done
+          echo "No integration results yet: the site says so."
 
       - name: Build the site
         run: pnpm run build:site

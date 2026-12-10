@@ -23,7 +23,7 @@ const managers = (Object.keys(EXEC) as Manager[]).filter((manager) =>
 );
 
 managers.forEach((manager) =>
-  test(`Husky with ${manager}: blocks JavaScript on commit`, () => {
+  test(`[husky] Husky with ${manager}: blocks JavaScript on commit`, () => {
     const dir = makeRepo();
     writePackage(dir);
     install(dir, manager, { tools: ["husky"] });

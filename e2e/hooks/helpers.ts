@@ -1,6 +1,7 @@
 // Pieces specific to the Git hook tests: install the packed CLI plus a tool with a
 // package manager, and check the three behaviours every hook must have.
 import assert from "node:assert/strict";
+import { pinnedVersion } from "../../site/tools.ts";
 import { commit, eol, must, pack, write, type Result } from "../lib.ts";
 
 const PACKAGE = { name: "hooks-test", version: "1.0.0", private: true };
@@ -24,14 +25,18 @@ const ADD: Record<Manager, (packages: string) => string> = {
 
 type InstallOptions = { tools: string[]; tarball: string; flags: string };
 
-/** Install the packed CLI and the given tools as devDependencies, like a user would. */
+/**
+ * Install the packed CLI and the given tools as devDependencies, like a user
+ * would, each at the version pinned in site/tools.ts.
+ */
 export const install = (
   dir: string,
   manager: Manager,
   { tools = [], tarball = pack(), flags = "" }: Partial<InstallOptions> = {},
 ): void => {
   const target = manager === "yarn" ? `ts-only@file:${tarball}` : tarball;
-  must(dir, `${ADD[manager]([target, ...tools].join(" "))} ${flags}`);
+  const pinned = tools.map((tool) => `${tool}@${pinnedVersion(tool)}`);
+  must(dir, `${ADD[manager]([target, ...pinned].join(" "))} ${flags}`);
 };
 
 const headMessage = (dir: string): string =>

@@ -25,13 +25,13 @@ const job = (files: Files): Result =>
     ),
   });
 
-test("GitLab CI: a clean repository passes", { timeout }, () => {
+test("[gitlab] a clean repository passes", { timeout }, () => {
   const { status, output } = job(clean);
   assert.equal(status, 0, output);
   assert.match(output, /No JavaScript files found/);
 });
 
-test("GitLab CI: JavaScript fails the job", { timeout }, () => {
+test("[gitlab] JavaScript fails the job", { timeout }, () => {
   const { status, output } = job(dirty);
   assert.notEqual(status, 0, output);
   assert.match(output, /1 JavaScript file found/);
