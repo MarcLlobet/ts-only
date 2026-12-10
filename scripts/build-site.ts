@@ -97,7 +97,7 @@ write(
     .replace("<!-- tools -->", renderTools(readSnippet)),
 );
 
-["base.css", "landing.css", "docs.css"].forEach((file) =>
+["base.css", "landing.css", "docs.css", "logo.svg"].forEach((file) =>
   fs.copyFileSync(`site/${file}`, `${OUT}/${file}`),
 );
 

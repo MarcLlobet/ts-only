@@ -5,10 +5,21 @@
   "keywords": [
     "typescript",
     "javascript",
+    "typescript-only",
+    "no-javascript",
+    "lint",
+    "linter",
+    "migration",
+    "monorepo",
+    "git-hooks",
     "github-action",
+    "cli",
     "ci"
   ],
-  "homepage": "https://github.com/MarcLlobet/ts-only#readme",
+  "homepage": "https://marcllobet.github.io/ts-only/",
+  "bugs": {
+    "url": "https://github.com/MarcLlobet/ts-only/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MarcLlobet/ts-only.git"
