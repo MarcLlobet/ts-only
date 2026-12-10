@@ -32,7 +32,7 @@ Each snippet on the documentation and on the landing page is a file in `docs/sni
 
 The command line tool runs on **Linux, macOS and Windows**, with **Node.js 18 or later**. The GitHub Action doesn't depend on your Node.js version, because it runs on the one GitHub provides.
 
-The [Compatibility workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/compatibility.yml) checks this on every pull request that changes the code. It packs ts-only as npm would publish it, installs it into a throwaway project and runs every command (the check, `--init`, `--migrate`, `--install-skill`, `--help`, `--version`) on:
+The [Compatibility workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/compatibility.yml) checks this on every pull request that changes the code. It packs ts-only as npm would publish it, installs it into a throwaway project and runs every command (the check, `--init`, `--install-skill`, `--help`, `--version`) on:
 
 | Job | Why it is there |
 | --- | --- |

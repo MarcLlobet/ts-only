@@ -14,7 +14,6 @@ const COMMANDS: Record<string, { load: () => Promise<Command>; options: string[]
     load: () => import("./skill.ts"),
     options: ["--global", "--dir", "--force"],
   },
-  "--migrate": { load: () => import("./migrate.ts"), options: [] },
 };
 
 /** Options whose next argument is their value, not a path. */
@@ -26,8 +25,6 @@ Fails if git tracks a JavaScript file, outside what a .tsonlyignore lists.
 
   ts-only [paths...]        Check the repository, or only these folders and files
   ts-only --init            Write a .tsonlyignore listing today's JavaScript, so only new files fail
-  ts-only --migrate [paths...]
-                            Rename the JavaScript files to TypeScript, in place, staged as renames
   ts-only --install-skill   Install the agent skill in .claude/skills
       --global              In ~/.claude/skills, for every project
       --dir <folder>        In <folder>/ts-only

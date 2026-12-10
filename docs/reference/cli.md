@@ -8,7 +8,6 @@ description: The ts-only command, its arguments, its output and its exit codes.
 ```text
 ts-only [paths...]
 ts-only --init
-ts-only --migrate [paths...]
 ts-only --install-skill [--global | --dir <folder>] [--force]
 ts-only --version
 ts-only --help
@@ -48,18 +47,6 @@ npx ts-only --init
 Writes a `.tsonlyignore` in the current folder with one anchored line for each JavaScript file there is. See [Adopting it in an existing codebase](/guide/adopting).
 
 If a `.tsonlyignore` exists, `--init` changes nothing and exits with `2`.
-
-## `--migrate`
-
-```sh
-npx ts-only --migrate
-```
-
-Renames every JavaScript file git tracks to its TypeScript name: `.js` to `.ts`, `.jsx` to `.tsx`, `.mjs` to `.mts` and `.cjs` to `.cts`. It renames them in place with `git mv`, so each rename is staged and `git status` shows it as one, and any other change to those files, staged or not, stays as it was. The files listed in a `.tsonlyignore` are renamed too, and their lines are removed from it. Pass folders or files to rename only those.
-
-Nothing is committed, and nothing is type-checked: the code is only renamed, so it may not compile yet. Run your compiler, fix what it reports, and commit when it builds. A file is left as it is when a file with its TypeScript name already exists, or when git tracks it but it is no longer in your folder; both are listed.
-
-Some files have to stay JavaScript, such as a configuration file that a tool only reads as `.js`. Rename them back with `git mv` and list them in a `.tsonlyignore`.
 
 ## `--install-skill`
 
@@ -116,7 +103,7 @@ If a `.tsonlyignore` has lines that match no JavaScript file, they are reported 
 
 | Code | Meaning                                                                                                                                                                   |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | No JavaScript files were found, or `--init`, `--migrate`, `--install-skill`, `--version` or `--help` succeeded. |
+| `0`  | No JavaScript files were found, or `--init`, `--install-skill`, `--version` or `--help` succeeded. |
 | `1`  | At least one JavaScript file, or one unused line in a `.tsonlyignore`, was found.                                                                                         |
 | `2`  | It could not run: a flag it doesn't take, a path that does not exist, not inside a git repository, git missing or failing, `--init` finding a `.tsonlyignore` already, or `--dir` with no folder. |
 

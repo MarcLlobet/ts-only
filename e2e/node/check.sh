@@ -61,7 +61,7 @@ printed "src/legacy.js"
 expect 2 npx ts-only missing
 
 expect 0 npx ts-only --help
-printed "--migrate"
+printed "--init"
 expect 0 npx ts-only --version
 expect 2 npx ts-only --verbose
 printed "--verbose is not an option"
@@ -71,16 +71,6 @@ expect 0 npx ts-only --install-skill --dir agents
 
 # --init lists the JavaScript, so the check passes.
 expect 0 npx ts-only --init
-expect 0 npx ts-only
-
-# --migrate renames it in place, staged, and removes its now-unused line.
-expect 0 npx ts-only --migrate
-printed "Renamed 1 JavaScript file to TypeScript, staged as renames."
-[ -f src/legacy.ts ] || fail "--migrate did not create src/legacy.ts"
-[ ! -e src/legacy.js ] || fail "--migrate left src/legacy.js"
-git diff --cached --name-status -M | grep -q "^R[0-9]*	src/legacy.js	src/legacy.ts$" \
-  || fail "--migrate did not stage the rename"
-[ ! -e .tsonlyignore ] || fail "--migrate left a .tsonlyignore with no pattern in it"
 expect 0 npx ts-only
 
 echo "ok"

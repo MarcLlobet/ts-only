@@ -130,10 +130,6 @@ const isInside = (file: string, target: string): boolean => {
  * The lines of every .tsonlyignore that match no JavaScript file git tracks, so
  * they can be deleted. Only the files inside `target` are looked at.
  */
-/** Every JavaScript file git has in `target`, including the ones a .tsonlyignore lists. */
-export const findAllJavaScript = (target: string | string[] = "."): string[] =>
-  gitFiles(toTargets(target)).filter(isJavaScript);
-
 export const findUnusedIgnoreLines = (
   target: string | string[] = ".",
 ): UnusedLine[] => {

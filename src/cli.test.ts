@@ -39,12 +39,12 @@ const untouched = (dir: string): void => {
 
 test("--help, anywhere, prints the help and runs nothing", () => {
   const dir = repo();
-  [["--help"], ["-h"], ["--migrate", "--help"], ["--install-skill", "-h"], ["--init", "--help"]].forEach(
+  [["--help"], ["-h"], ["--install-skill", "-h"], ["--init", "--help"]].forEach(
     (args) => {
       const { status, stdout } = run(dir, ...args);
       assert.equal(status, 0, args.join(" "));
       assert.match(stdout, /^Usage: ts-only/);
-      ["--init", "--migrate", "--install-skill", "--version"].forEach((flag) =>
+      ["--init", "--install-skill", "--version"].forEach((flag) =>
         assert.ok(stdout.includes(flag), `the help names ${flag}`),
       );
     },
@@ -66,17 +66,17 @@ test("an unknown flag fails, naming it, and runs nothing", () => {
   const check = run(dir, "--verbose");
   assert.equal(check.status, 2);
   assert.match(check.stderr, /--verbose is not an option\. See ts-only --help/);
-  const migrate = run(dir, "--migrate", "--dry-run");
-  assert.equal(migrate.status, 2);
-  assert.match(migrate.stderr, /--dry-run is not an option of --migrate/);
+  const init = run(dir, "--init", "--dry-run");
+  assert.equal(init.status, 2);
+  assert.match(init.stderr, /--dry-run is not an option of --init/);
   untouched(dir);
 });
 
 test("two commands at once fail, and run nothing", () => {
   const dir = repo();
-  const { status, stderr } = run(dir, "--init", "--migrate");
+  const { status, stderr } = run(dir, "--init", "--install-skill");
   assert.equal(status, 2);
-  assert.match(stderr, /--init and --migrate are separate commands/);
+  assert.match(stderr, /--init and --install-skill are separate commands/);
   untouched(dir);
 });
 
