@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.3.0 (2026-12-10)
+
+### Features
+
+- Install the agent skill with npx ts-only --install-skill ([#29](https://github.com/MarcLlobet/ts-only/pull/29))
+
+### Other changes
+
+- Simplify the workflows: one setup action, each job only what it needs ([#31](https://github.com/MarcLlobet/ts-only/pull/31))
+- List skip: changes in the next release's notes ([#32](https://github.com/MarcLlobet/ts-only/pull/32))
+
 ## v2.2.1 (2026-12-10)
 
 ### Fixes
