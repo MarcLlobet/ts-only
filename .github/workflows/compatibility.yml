@@ -6,8 +6,9 @@ name: Compatibility
 # for a risk the others don't cover. docs/reference/compatibility.md lists what
 # they prove.
 #
-# It runs only when what it tests changes: the code, the script that runs the
-# package, and this workflow. The CI workflow covers everything else.
+# On a pull request it runs only when what it tests changes: the code, the
+# script that runs the package, and this workflow. On main, the Main workflow
+# (release.yml) runs it on every merge, before releasing.
 on:
   pull_request:
     paths:
@@ -15,13 +16,7 @@ on:
       - "e2e/node/**"
       - ".github/actions/git-from-source/**"
       - ".github/workflows/compatibility.yml"
-  push:
-    branches: [main]
-    paths:
-      - "src/**"
-      - "e2e/node/**"
-      - ".github/actions/git-from-source/**"
-      - ".github/workflows/compatibility.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:

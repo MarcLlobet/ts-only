@@ -12,7 +12,7 @@ The documentation is Markdown in `docs/`. Add a page there and list it in `site/
 
 ## Releases
 
-Releases are automatic. Start the pull request title with `patch:`, `minor:` or `major:` (a check enforces it), or with `skip:` for a change that should not release, such as documentation or the website. When it is merged into `main` (squash or merge commit), the Release workflow bumps the version, adds the title to [`CHANGELOG.md`](CHANGELOG.md) and the GitHub release notes, moves the major tag (`v2`) and publishes to npm with Trusted Publishing (no token needed). A `skip:` pull request never releases by itself, but it is listed under **Other changes** in the notes of the next release that does, so nothing you merged goes unmentioned. Commits without a prefix are not listed at all. The workflow does not even start for a merge whose message has no `patch:`, `minor:` or `major:`, so if a release fails, re-run the failed run from the Actions tab: a later `skip:` merge will not retry it.
+Releases are automatic. Start the pull request title with `patch:`, `minor:` or `major:` (a check enforces it), or with `skip:` for a change that should not release, such as documentation or the website. When it is merged into `main` (squash or merge commit), the Main workflow (`.github/workflows/release.yml`) runs CI, Compatibility and E2E, and only if they all pass it bumps the version, adds the title to [`CHANGELOG.md`](CHANGELOG.md) and the GitHub release notes, moves the major tag (`v2`) and publishes to npm with Trusted Publishing (no token needed). Then it rebuilds the website, once per merge, whether or not it released. A `skip:` pull request never releases by itself, but it is listed under **Other changes** in the notes of the next release that does, so nothing you merged goes unmentioned. Commits without a prefix are not listed at all. The release job does not even start for a merge whose message has no `patch:`, `minor:` or `major:`, so if a release fails, re-run the failed run from the Actions tab: a later `skip:` merge will not retry it.
 
 ## Tests
 
@@ -26,7 +26,7 @@ Releases are automatic. Start the pull request title with `patch:`, `minor:` or 
 | `test:e2e:providers` | the documented GitHub workflow (run with `act`, using this branch's Action) and GitLab job (`gitlab-ci-local`); the CircleCI, Bitbucket, Azure and Jenkins commands in the images they name, and what the docs claim about those images | Docker, `act` and `gitlab-ci-local`: practically CI-only           |
 | `test:e2e:schemas`   | the Bitbucket, Azure and VS Code tasks examples are valid for their vendor schema (vendored in `e2e/schemas/`; `pnpm run schemas:update` refreshes them); the tools with a schema are the ones marked in `site/tools.ts`                | nothing                                                            |
 
-In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`), with one job per integration. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), when `main`'s pinned versions, snippets or tests change, after each `Release` workflow completes on `main`, every Monday, and on demand.
+In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`), with one job per integration. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), on every merge to `main` as part of the Main workflow, and on demand.
 
 ## Integrations
 
