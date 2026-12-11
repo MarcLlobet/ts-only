@@ -37,6 +37,8 @@ env:
 
 jobs:
   deploy:
+    # After E2E only if it finished: a run that a newer one replaced has no new results.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     permissions:
       pages: write
       id-token: write
@@ -46,7 +48,7 @@ jobs:
 
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
 
     runs-on: ubuntu-latest
     steps:
@@ -80,6 +82,20 @@ jobs:
         with:
           path: _site
 
+      # deploy-pages looks the artifact up right after it is uploaded, and
+      # GitHub's API sometimes doesn't list it yet ("No artifacts named
+      # github-pages were found"). One retry after a pause gets past that; a
+      # second failure is real, and fails the job.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry)
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5

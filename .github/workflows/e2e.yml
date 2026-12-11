@@ -51,11 +51,20 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request replaces its run; releases, weekly runs and
-# manual ones are never cancelled.
+# A newer run of the same code replaces one still running: a new push to a pull
+# request, and on main the run after a release, which replaces the one its
+# merge started (the release commit only changes the version). Each finished
+# run on main rebuilds the site, so this keeps it to one per merge. A release
+# that failed tests nothing, so it replaces nothing; weekly and manual runs
+# never replace another one.
 concurrency:
   group: e2e-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: >-
+    ${{
+      github.event_name == 'pull_request' ||
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    }}
 
 env:
   # actions/checkout runs `git init`, which prints a hint about the default
