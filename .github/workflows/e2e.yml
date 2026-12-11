@@ -11,10 +11,10 @@ name: E2E
 # new version, and only that integration runs. The last job records what each
 # one did (e2e-results.json), which the website shows next to the integration.
 #
-# They run on pull requests that touch what they cover, when main's pins,
-# snippets or tests change, after every release, and weekly, for what changes without a version: a floating image tag like
-# cimg/node:lts. The packed CLI on each system, Node.js and git is the
-# Compatibility workflow.
+# They run on pull requests that touch what they cover, and on main the Main
+# workflow (release.yml) runs them on every merge, before releasing; the site
+# then shows that run's results. The packed CLI on each system, Node.js and git
+# is the Compatibility workflow.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
@@ -31,27 +31,13 @@ on:
       - ".nvmrc"
       - ".github/actions/setup/**"
       - ".github/workflows/e2e.yml"
-  # A merged update of a pinned version or a snippet, so the site shows it soon.
-  push:
-    branches: [main]
-    paths:
-      - "site/tools.ts"
-      - "docs/snippets/**"
-      - "e2e/**"
-      - "scripts/e2e.ts"
-      - ".github/workflows/e2e.yml"
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
-    branches: [main]
-  schedule:
-    - cron: "17 5 * * 1"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A new push to a pull request replaces its run; releases, weekly runs and
+# A new push to a pull request replaces its run; the Main workflow's and
 # manual ones are never cancelled.
 concurrency:
   group: e2e-${{ github.ref }}
@@ -63,23 +49,17 @@ env:
   GIT_CONFIG_COUNT: 1
   GIT_CONFIG_KEY_0: init.defaultBranch
   GIT_CONFIG_VALUE_0: main
-  # Pull requests and manual runs test their own checkout; after a release, the default branch.
-  REF: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || github.ref }}
 
 jobs:
   plan:
     name: Plan the integrations
-    # After a release only if it succeeded; on a label only if it names an integration.
-    if: >-
-      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
-      (github.event.action != 'labeled' || startsWith(github.event.label.name, 'integration:'))
+    # On a label only if it names an integration.
+    if: github.event.action != 'labeled' || startsWith(github.event.label.name, 'integration:')
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
       - id: matrix
         env:
@@ -95,8 +75,6 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
 
       # What each integration needs besides Node.js and pnpm (`setup` in site/tools.ts).
@@ -139,8 +117,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
       - env:
           GH_TOKEN: ${{ github.token }}

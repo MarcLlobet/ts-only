@@ -1,9 +1,23 @@
-name: Release
+name: Main
 
+# Everything that runs on a merge to main, in order:
+#
+#   CI ─────────────┐
+#   Compatibility ──┼─▶ Release ─▶ Pages
+#   E2E ────────────┘
+#
+# The checks run first (the same workflows a pull request runs), and only if
+# they all pass is a release made, for a merge titled patch:, minor: or major:.
+# Pages runs last, whether or not something was released, so the site shows
+# the new version and this run's E2E results, and deploys once per merge.
+#
+# The file is called release.yml because npm's trusted publishing is tied to
+# the workflow file that publishes.
 on:
   push:
     branches: [main]
 
+# Merges are handled one at a time, in order.
 concurrency: release
 
 env:
@@ -14,9 +28,26 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  compatibility:
+    name: Compatibility
+    uses: ./.github/workflows/compatibility.yml
+
+  e2e:
+    name: E2E
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      actions: read
+      contents: read
+
   release:
-    # Only a merge titled patch:, minor: or major: can release. For the others
-    # (skip:, or no prefix) the job would only install everything to find that out.
+    needs: [ci, compatibility, e2e]
+    # Only a merge titled patch:, minor: or major: can release, and not the
+    # release commit itself. For the others the job would only install
+    # everything to find that out.
     if: >-
       ${{ !startsWith(github.event.head_commit.message, 'release:') &&
       (contains(github.event.head_commit.message, 'patch:') ||
@@ -49,3 +80,16 @@ jobs:
           gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
           npm install -g npm@^11.5.1
           pnpm run build && npm publish
+
+  pages:
+    name: Pages
+    needs: release
+    # After a release, or when there was none to make (the release job was
+    # skipped); not when a check failed or the release did.
+    if: ${{ !cancelled() && !failure() }}
+    uses: ./.github/workflows/gh-pages.yml
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+      contents: read

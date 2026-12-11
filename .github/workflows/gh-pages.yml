@@ -1,27 +1,11 @@
 name: Pages
 
-# The site is built from the documentation, the site's own files, the scripts
-# that build it and the package it measures (src/, skills/, package.json). A
-# push that changes none of them (the README, a workflow) does not rebuild it.
+# The Main workflow (release.yml) runs it last on every merge to main, after
+# CI, Compatibility, E2E and the release: the site shows the released version
+# and that run's E2E results. It can also be run by hand.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "docs/**"
-      - "site/**"
-      - "scripts/**"
-      - "src/**"
-      - "skills/**"
-      - "package.json"
-      - "tsconfig*.json"
-      - ".github/actions/setup/**"
-      - ".github/workflows/gh-pages.yml"
-  # So each integration's result on the site is the latest.
-  workflow_run:
-    workflows: [E2E]
-    types: [completed]
-    branches: [main]
+  workflow_call:
+  workflow_dispatch:
 
 # A newer build replaces one still waiting; one already deploying finishes.
 concurrency:
@@ -53,19 +37,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # After an E2E run, build main as it is now, not the commit E2E tested.
+          # main as it is now: after a release, with its version and changelog.
           ref: main
 
       - uses: ./.github/actions/setup
 
-      # The site shows each integration's last result. A pull request's run is
-      # partial, so only main's count; the newest run that recorded results wins.
-      - name: Download the latest integration results
+      # The integration results: from this run's E2E when Main runs it, or from
+      # the last Main run that recorded them when it is run by hand.
+      - name: Download this run's integration results
+        id: results
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-results
+          path: _results
+      - name: Download the last recorded integration results
+        if: steps.results.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          runs=$(gh run list --repo "${{ github.repository }}" --workflow e2e.yml --branch main \
-            --status completed --limit 10 --json databaseId --jq '.[].databaseId')
+          runs=$(gh run list --repo "${{ github.repository }}" --workflow release.yml --branch main \
+            --status success --limit 10 --json databaseId --jq '.[].databaseId')
           for run in $runs; do
             gh run download "$run" --repo "${{ github.repository }}" --name e2e-results --dir _results 2>/dev/null \
               && { echo "Results of run $run"; exit 0; }
