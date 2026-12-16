@@ -2,7 +2,8 @@ name: Pages
 
 # The Main workflow (release.yml) runs it last on every merge to main, after
 # CI, Compatibility, E2E and the release: the site shows the released version
-# and that run's E2E results. It can also be run by hand.
+# and that run's E2E results. It also runs when a pull request has a new preview
+# of the website (docs-preview-deploy.yml), and by hand.
 on:
   workflow_call:
   workflow_dispatch:
@@ -27,6 +28,8 @@ jobs:
       # To download the latest E2E results.
       actions: read
       contents: read
+      # To find the open ones, whose previews the site includes.
+      pull-requests: read
 
     environment:
       name: github-pages
@@ -66,6 +69,13 @@ jobs:
 
       - name: Build the site
         run: pnpm run build:site
+
+      # A problem with a preview must not stop the website.
+      - name: Add the previews of open pull requests
+        continue-on-error: true
+        run: node scripts/previews.ts add
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

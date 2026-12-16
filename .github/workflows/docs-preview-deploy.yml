@@ -1,0 +1,55 @@
+name: Docs preview deploy
+
+# Publishes the preview that docs-preview.yml built, at /pr/<number>/ of the
+# website, and links it from the pull request's checks. It runs main's code, not
+# the pull request's. Pages replaces the whole website on each deploy, so this
+# deploys main's website again with the previews of all open pull requests
+# (scripts/previews.ts); the preview of a closed one is gone on the next deploy.
+#
+# Only branches of this repository: a fork could publish anything on the website.
+on:
+  workflow_run:
+    workflows: [Docs preview]
+    types: [completed]
+
+permissions:
+  contents: read
+
+env:
+  # actions/checkout runs `git init`, which prints a hint about the default
+  # branch name unless one is configured. This sets it for every git in the job.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  deploy:
+    name: Deploy
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository }}
+    uses: ./.github/workflows/gh-pages.yml
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+      contents: read
+      pull-requests: read
+
+  link:
+    name: Link it from the pull request
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/previews.ts link
+        env:
+          GH_TOKEN: ${{ github.token }}
