@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { INTEGRATIONS, lastRun, pinnedVersion, SHARED, type Results } from "../site/tools.ts";
-import { e2eMatrix, e2eResults } from "./e2e.ts";
+import { INTEGRATIONS, lastRun, type Results } from "../site/tools.ts";
+import { readSnippet, snippetIds } from "../site/snippets.ts";
+import { versionsIn } from "../e2e/lib/versions.ts";
+import { e2eMatrix, e2eResults, imagesIn } from "./e2e.ts";
 
 test("outside a pull request, every integration runs, and the shared claims", () => {
   const ids = e2eMatrix().include.map(({ id }) => id);
@@ -10,101 +12,40 @@ test("outside a pull request, every integration runs, and the shared claims", ()
   assert.equal(new Set(ids).size, ids.length, "ids are unique");
 });
 
-const ids = (labels: string[], files: string[]): string[] =>
-  e2eMatrix(labels, files).include.map(({ id }) => id);
+const ids = (...files: string[]): string[] =>
+  e2eMatrix(files).include.map(({ id }) => id);
 
-test("a labelled update runs only that integration", () => {
-  const { include } = e2eMatrix(
-    ["dependencies", "integration:husky"],
-    ["site/tools.ts"],
-  );
-  assert.deepEqual(include, [
-    {
-      id: "husky",
-      name: "Husky",
-      files: "e2e/hooks/husky.test.ts",
-      setup: ["bun"],
-      versions: { husky: pinnedVersion("husky") },
-    },
-  ]);
-  assert.throws(
-    () => e2eMatrix(["integration:nope"], []),
-    /No integration nope/,
-  );
-});
-
-test("a label doesn't hide what else the pull request changes", () => {
+test("a pull request runs the integrations whose folders it changes", () => {
+  assert.deepEqual(ids("e2e/lefthook/lefthook.test.ts"), ["lefthook"]);
+  assert.deepEqual(ids("e2e/pre-commit/versions.json"), ["pre-commit"]);
+  assert.deepEqual(ids("docs/snippets/husky-bun/.husky/pre-commit"), ["husky"]);
   assert.deepEqual(
-    ids(["integration:husky"], ["site/tools.ts", "docs/snippets/gitlab/.gitlab-ci.yml"]),
-    ["gitlab", "husky"],
-  );
-  assert.ok(ids(["integration:husky"], ["src/cli.ts"]).length > 1);
-});
-
-test("a change to one integration runs only that one", () => {
-  const only: Record<string, string[]> = {
-    "docs/snippets/lefthook/lefthook.yml": ["lefthook"],
-    "docs/snippets/husky-bun/.husky/pre-commit": ["husky"],
-    "docs/snippets/github-actions/.github/workflows/ts-only.yml": ["github"],
-    "docs/snippets/workspaces-yarn/Terminal": ["workspaces"],
-    "docs/snippets/monorepo-package/package.json": ["workspaces"],
-    "e2e/hooks/pre-commit.test.ts": ["pre-commit"],
-    "e2e/providers/gitlab.test.ts": ["gitlab"],
-    "e2e/schemas/vscode-tasks.json": ["vscode", "shared"],
-    "action.yml": ["github"],
-    "src/action.ts": ["github"],
-  };
-  Object.entries(only).forEach(([file, expected]) =>
-    assert.deepEqual(ids([], [file]), expected, file),
+    ids("docs/snippets/gitlab/.gitlab-ci.yml", "e2e/azure/schema.json"),
+    ["gitlab", "azure"],
   );
 });
 
-test("ts-only itself, what all tests use, or an unknown file runs them all", () => {
-  ["src/cli.ts", "e2e/lib.ts", "package.json", ".github/workflows/e2e.yml", "e2e/hooks/new.test.ts"].forEach(
-    (file) => assert.equal(ids([], [file]).length, INTEGRATIONS.length + 1, file),
+test("what every test uses runs them all", () => {
+  ["e2e/lib/hooks.ts", "e2e/run.sh", ".github/workflows/e2e.yml"].forEach(
+    (file) => assert.equal(ids(file).length, INTEGRATIONS.length + 1, file),
   );
 });
 
-test("text, the website and unit tests run none", () => {
+test("the command, the documentation and the website run none", () => {
   assert.deepEqual(
-    ids([], ["docs/guide/introduction.md", "site/landing.css", "README.md", "src/cli.test.ts", "e2e/node/check.sh"]),
+    ids("src/cli.ts", "docs/guide/ignoring.md", "site/landing.css", "e2e/node/check.sh", "package.json"),
     [],
   );
 });
 
-test("every snippet belongs to one integration", () => {
+test("every snippet belongs to one integration, by the name of its folder", () => {
   fs.readdirSync("docs/snippets").forEach((folder) =>
-    assert.equal(ids([], [`docs/snippets/${folder}/x`]).length, 1, folder),
+    assert.equal(ids(`docs/snippets/${folder}/x`).length, 1, folder),
   );
 });
 
-test("every end-to-end test names an integration that lists its file", () => {
-  const files = fs
-    .readdirSync("e2e", { recursive: true, encoding: "utf8" })
-    .map((file) => `e2e/${file.replaceAll("\\", "/")}`)
-    .filter((file) => file.endsWith(".test.ts"));
-  files.forEach((file) => {
-    const code = fs.readFileSync(file, "utf8");
-    const owners = [...INTEGRATIONS, SHARED]
-      .filter(({ check }) => check.evidence.includes(file))
-      .map(({ id }) => id);
-    assert.ok(owners.length, `${file} belongs to no integration`);
-    // `test("[id] …"`, or a name built from the ids of a list (`${name} …`).
-    const names = [...code.matchAll(/\btest\(\s*["'`](.*)/g)].map(
-      ([, name = ""]) => name,
-    );
-    names.forEach((name) => {
-      const id = /^\[([\w-]+)\] /.exec(name)?.at(1);
-      assert.ok(
-        id ? owners.includes(id) : /^(\$\{name\}|\[\$\{\w+\}\]) /.test(name),
-        `${file}: "${name}" has to start with the [id] of an integration that lists it`,
-      );
-    });
-  });
-});
-
 test("the report records each job by the id in its name", () => {
-  const matrix = e2eMatrix(["integration:husky", "integration:vscode"], []);
+  const matrix = e2eMatrix(["e2e/husky/x", "e2e/vscode/x"]);
   const results = e2eResults(
     [
       { name: "Plan", conclusion: "success", html_url: "u0", completed_at: "t0" },
@@ -134,8 +75,50 @@ test("the pages show each integration's last run", () => {
 
 test("an image-based integration records the image its configuration names", () => {
   const versions = (id: string) =>
-    e2eMatrix([`integration:${id}`], []).include.map((job) => job.versions);
+    e2eMatrix([`e2e/${id}/x`]).include.map((job) => job.versions);
   assert.deepEqual(versions("bitbucket"), [{ image: "node:24" }]);
   assert.deepEqual(versions("circleci"), [{ image: "cimg/node:lts" }]);
   assert.deepEqual(versions("gitlab"), [{ "gitlab-ci-local": "4.78.0", image: "node:24" }]);
+});
+
+// ---- renovate.json, which keeps those versions up to date -----------------
+
+type Manager = { matchStrings: string[] };
+const { customManagers } = JSON.parse(
+  fs.readFileSync("renovate.json", "utf8"),
+) as { customManagers: [Manager, Manager] };
+const [versionsManager, imagesManager] = customManagers;
+
+/** What Renovate reads with its patterns: JavaScript's named groups work the same. */
+const found = ({ matchStrings }: Manager, text: string): string[] =>
+  matchStrings.flatMap((pattern) =>
+    [...text.matchAll(new RegExp(pattern, "g"))].map(
+      ({ groups: { depName, currentValue } = {} }) => `${depName}:${currentValue}`,
+    ),
+  );
+
+test("Renovate reads every version the tests install", () => {
+  INTEGRATIONS.filter(({ id }) => versionsIn(id).length).forEach(({ id }) =>
+    assert.deepEqual(
+      found(versionsManager, fs.readFileSync(`e2e/${id}/versions.json`, "utf8")),
+      versionsIn(id).map(({ name, version }) => `${name}:${version}`),
+    ),
+  );
+});
+
+test("Renovate reads the image of every snippet that names one", () => {
+  const codes = snippetIds().map((id) => readSnippet(id).code);
+  const images = codes.flatMap(imagesIn);
+  assert.ok(images.length);
+  assert.deepEqual(codes.flatMap((code) => found(imagesManager, code)), images);
+});
+
+test("a tool that several integrations install has one version", () => {
+  const versions = INTEGRATIONS.flatMap(({ id }) => versionsIn(id));
+  versions.forEach(({ name, version }) =>
+    assert.ok(
+      versions.every((other) => other.name !== name || other.version === version),
+      `${name} has two versions`,
+    ),
+  );
 });

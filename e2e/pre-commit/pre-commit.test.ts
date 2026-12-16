@@ -2,11 +2,11 @@
 // Python's pre-commit; in CI its job installs it, so there it has to run.
 import process from "node:process";
 import { test } from "node:test";
-import { available, makeRepo, must, snippet } from "../lib.ts";
-import { assertBlocksJavaScript, install, writePackage } from "./helpers.ts";
+import { available, makeRepo, must, snippet } from "../lib/repository.ts";
+import { assertBlocksJavaScript, install, writePackage } from "../lib/hooks.ts";
 
 test(
-  "[pre-commit] pre-commit blocks JavaScript on commit",
+  "pre-commit blocks JavaScript on commit",
   { skip: !process.env.CI && !available("pre-commit") },
   () => {
     const dir = makeRepo({

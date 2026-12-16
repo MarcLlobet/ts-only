@@ -1,9 +1,9 @@
 // Lefthook with the documented configuration.
 import { test } from "node:test";
-import { makeRepo, must, snippet } from "../lib.ts";
-import { assertBlocksJavaScript, install, writePackage } from "./helpers.ts";
+import { makeRepo, must, snippet } from "../lib/repository.ts";
+import { assertBlocksJavaScript, install, writePackage } from "../lib/hooks.ts";
 
-test("[lefthook] Lefthook blocks JavaScript on commit", () => {
+test("Lefthook blocks JavaScript on commit", () => {
   const dir = makeRepo({
     "lefthook.yml": snippet("lefthook"),
   });

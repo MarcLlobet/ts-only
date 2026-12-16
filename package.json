@@ -44,15 +44,11 @@
     "lint": "eslint --config ./eslint.config.ts",
     "tscheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "test:e2e": "pnpm run build && node --test --test-concurrency=1 \"e2e/*/*.test.ts\"",
-    "test:e2e:hooks": "pnpm run build && node --test --test-concurrency=1 \"e2e/hooks/*.test.ts\"",
-    "test:e2e:providers": "node --test --test-concurrency=1 \"e2e/providers/*.test.ts\"",
-    "test:e2e:schemas": "node --test \"e2e/schemas/*.test.ts\"",
     "smoke": "pnpm run build && node scripts/smoke.ts",
     "ts-only": "node src/cli.ts",
     "prepare": "husky || true",
     "build:site": "pnpm run build && rm -rf _site && tsc -p tsconfig.site.json && node scripts/build-site.ts",
-    "schemas:update": "node e2e/schemas/update.ts",
-    "renovate:update": "node scripts/renovate.ts"
+    "schemas:update": "node e2e/lib/update-schemas.ts"
   },
   "publishConfig": {
     "access": "public"

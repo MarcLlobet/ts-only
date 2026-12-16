@@ -1,9 +1,9 @@
 // The documented package script.
 import { test } from "node:test";
-import { json, makeRepo, sh, snippet } from "../lib.ts";
-import { assertBlocksJavaScript, install, writePackage } from "./helpers.ts";
+import { json, makeRepo, sh, snippet } from "../lib/repository.ts";
+import { assertBlocksJavaScript, install, writePackage } from "../lib/hooks.ts";
 
-test("[scripts] the package script fails on JavaScript", () => {
+test("the package script fails on JavaScript", () => {
   const dir = makeRepo();
   writePackage(dir, json(snippet("scripts")));
   install(dir, "npm");

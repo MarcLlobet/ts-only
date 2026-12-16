@@ -1,0 +1,4 @@
+[
+  { "datasource": "npm", "name": "lint-staged", "version": "17.7.0" },
+  { "datasource": "npm", "name": "husky", "version": "9.1.7" }
+]

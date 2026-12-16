@@ -10,7 +10,9 @@ import { readSnippet, snippetIds } from "./snippets.ts";
 import {
   compatibilityTable,
   GROUPS,
+  INTEGRATIONS,
   renderTools,
+  SHARED,
   TOOLS,
   WORKSPACES,
 } from "./tools.ts";
@@ -48,10 +50,12 @@ test("every tool shows a snippet file that runs ts-only", () => {
   });
 });
 
-test("every check names tests that exist, and its schema if it has one", () => {
-  [...TOOLS.flatMap(({ check }) => (check ? [check] : [])), WORKSPACES.check]
-    .flatMap(({ evidence }) => evidence)
-    .forEach((file) => assert.ok(fs.existsSync(file), `${file} is missing`));
+test("every integration has its tests in e2e/<id>/, and every folder is one", () => {
+  const folders = fs
+    .readdirSync("e2e")
+    .filter((folder) => fs.existsSync(`e2e/${folder}/${folder}.test.ts`));
+  const ids = [...INTEGRATIONS, SHARED].map(({ id }) => id);
+  assert.deepEqual(new Set(folders), new Set(ids));
 });
 
 test("every snippet folder is used by a page of the documentation", () => {

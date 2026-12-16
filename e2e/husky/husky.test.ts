@@ -1,13 +1,13 @@
 // Husky v9, with the line the documentation shows for each package manager.
 // HOOKS_PM=npm,pnpm limits the run; without it, the managers installed here run.
 import { test } from "node:test";
-import { available, makeRepo, must, readSnippet, write } from "../lib.ts";
+import { available, makeRepo, must, readSnippet, write } from "../lib/repository.ts";
 import {
   assertBlocksJavaScript,
   install,
   writePackage,
   type Manager,
-} from "./helpers.ts";
+} from "../lib/hooks.ts";
 
 // How each manager runs a locally installed binary (to initialise Husky).
 const EXEC: Record<Manager, string> = {
@@ -23,7 +23,7 @@ const managers = (Object.keys(EXEC) as Manager[]).filter((manager) =>
 );
 
 managers.forEach((manager) =>
-  test(`[husky] Husky with ${manager}: blocks JavaScript on commit`, () => {
+  test(`Husky with ${manager}: blocks JavaScript on commit`, () => {
     const dir = makeRepo();
     writePackage(dir);
     install(dir, manager, { tools: ["husky"] });

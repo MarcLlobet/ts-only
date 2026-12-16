@@ -4,32 +4,21 @@ name: E2E
 # tools, act, gitlab-ci-local, Docker images). They need network and Docker, so
 # they are not part of `pnpm test`.
 #
-# The jobs come from the integrations in site/tools.ts (scripts/e2e.ts): one
-# job per integration, named `<name> [<id>]`, running the tests whose names
-# start with `[<id>] `, with the tool versions pinned there. Renovate opens a
-# pull request labelled `integration:<id>` when one of those tools releases a
-# new version. A pull request only runs the integrations that its changes or its
-# labels can break (scripts/e2e-scope.ts). The last job records what each one
-# did (e2e-results.json), which the website shows next to the integration.
+# There is one job per integration, which runs the tests in e2e/<id>/. A pull
+# request runs only the integrations whose files it changes: that folder and
+# docs/snippets/<id>/. Nothing here names them (see scripts/e2e.ts). The command
+# itself is tested by CI and Compatibility.
 #
-# They run on pull requests that touch what they cover, and on main the Main
-# workflow (release.yml) runs them on every merge, before releasing; the site
-# then shows that run's results. The packed CLI on each system, Node.js and git
-# is the Compatibility workflow.
+# On main, the Main workflow (release.yml) runs them all on every merge, before
+# releasing; the website then shows that run's results, which the last job
+# records (e2e-results.json). Run it by hand on a branch to try them all there.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
     paths:
-      - "docs/**"
       - "e2e/**"
-      - "src/**"
-      - "site/**"
+      - "!e2e/node/**"
+      - "docs/snippets/**"
       - "scripts/e2e.ts"
-      - "action.yml"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "tsconfig*.json"
-      - ".nvmrc"
       - ".github/actions/setup/**"
       - ".github/workflows/e2e.yml"
   workflow_call:
@@ -54,8 +43,6 @@ env:
 jobs:
   plan:
     name: Plan the integrations
-    # On a label only if it names an integration.
-    if: github.event.action != 'labeled' || startsWith(github.event.label.name, 'integration:')
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
@@ -67,8 +54,6 @@ jobs:
           fetch-depth: 2
       - uses: ./.github/actions/setup
       - id: matrix
-        env:
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: node scripts/e2e.ts matrix >> "$GITHUB_OUTPUT"
 
   integration:
@@ -84,35 +69,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
-      # What each integration needs besides Node.js and pnpm (`setup` in site/tools.ts).
-      - if: contains(matrix.setup, 'bun')
-        uses: oven-sh/setup-bun@v2
-      - if: contains(matrix.setup, 'python')
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-      - if: contains(matrix.setup, 'python')
-        run: pip install "pre-commit==${{ matrix.versions['pre-commit'] }}"
-      - if: contains(matrix.setup, 'act')
-        run: |
-          curl -fsSL "https://github.com/nektos/act/releases/download/${{ matrix.versions['nektos/act'] }}/act_Linux_x86_64.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin act
-          act --version
-      - if: contains(matrix.setup, 'gitlab-ci-local')
-        run: npm install --global "gitlab-ci-local@${{ matrix.versions['gitlab-ci-local'] }}"
-
       - run: pnpm run build
-      - name: Run the tests of ${{ matrix.id }}
-        run: |
-          node --test --test-concurrency=1 --test-name-pattern "^\[${{ matrix.id }}\] " \
-            --test-reporter=spec --test-reporter-destination=stdout \
-            --test-reporter=tap --test-reporter-destination=results.tap \
-            ${{ matrix.files }}
-          # A test named without its [id] would be skipped, and the job would pass with nothing run.
-          grep -Eq '^# pass [1-9]' results.tap || {
-            echo "::error::No test of ${{ matrix.id }} ran: name its tests [${{ matrix.id }}] …"
-            exit 1
-          }
+      - run: sh e2e/run.sh ${{ matrix.id }}
 
   report:
     name: Record the results
@@ -127,7 +85,6 @@ jobs:
       - uses: ./.github/actions/setup
       - env:
           GH_TOKEN: ${{ github.token }}
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100" > jobs.json
