@@ -18,6 +18,8 @@ Releases are automatic. Start the pull request title with `patch:`, `minor:` or 
 
 `pnpm test` is fast and offline: unit tests and the documentation tests (every link and anchor in `docs/`, and that each snippet parses and runs ts-only). It is what the pre-commit hook and the `CI` workflow run.
 
+What the user sees has its own tests: `src/ux.test.ts` runs the real CLI in each situation (it passes, it fails, it can't run; in a terminal, in a pipe, in a Git hook) and compares the whole screen, the stream and the exit code. When you change a message, change it there too, and the diff shows how it will look.
+
 `pnpm run test:e2e` runs the end-to-end tests in `e2e/`. They install and run the real tools the documentation recommends, so they need network access, and some need Docker:
 
 | Command              | What it proves                                                                                                                                                                                                                          | Needs                                                              |
