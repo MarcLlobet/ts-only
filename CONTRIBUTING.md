@@ -26,7 +26,7 @@ Releases are automatic. Start the pull request title with `patch:`, `minor:` or 
 | `test:e2e:providers` | the documented GitHub workflow (run with `act`, using this branch's Action) and GitLab job (`gitlab-ci-local`); the CircleCI, Bitbucket, Azure and Jenkins commands in the images they name, and what the docs claim about those images | Docker, `act` and `gitlab-ci-local`: practically CI-only           |
 | `test:e2e:schemas`   | the Bitbucket, Azure and VS Code tasks examples are valid for their vendor schema (vendored in `e2e/schemas/`; `pnpm run schemas:update` refreshes them); the tools with a schema are the ones marked in `site/tools.ts`                | nothing                                                            |
 
-In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`), with one job per integration. It runs on pull requests that touch `docs/`, `e2e/`, `site/`, `src/` or their dependencies (path-filtered), on every merge to `main` as part of the Main workflow, and on demand.
+In CI they are the `E2E` workflow (`.github/workflows/e2e.yml`), with one job per integration, which runs only that integration's tests. A pull request runs only the integrations it can break, as `scripts/e2e-scope.ts` says: a change to the Lefthook snippet or test runs Lefthook, a change to the Action runs GitHub Actions, and a change to the command runs them all. Every merge to `main` runs them all as part of the Main workflow, and so does running it by hand.
 
 ## Integrations
 

@@ -201,7 +201,7 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "A real commit.",
-      evidence: ["e2e/hooks/others.test.ts"],
+      evidence: ["e2e/hooks/lefthook.test.ts"],
       pins: [{ datasource: "npm", name: "lefthook", version: "2.3.2" }],
     },
   },
@@ -216,7 +216,7 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "A real commit.",
-      evidence: ["e2e/hooks/others.test.ts"],
+      evidence: ["e2e/hooks/simple-git-hooks.test.ts"],
       pins: [{ datasource: "npm", name: "simple-git-hooks", version: "2.14.0" }],
     },
   },
@@ -231,7 +231,7 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "A real commit, with `pre-commit` installed from PyPI.",
-      evidence: ["e2e/hooks/others.test.ts"],
+      evidence: ["e2e/hooks/pre-commit.test.ts"],
       setup: ["python"],
       pins: [{ datasource: "pypi", name: "pre-commit", version: "4.7.0" }],
     },
@@ -247,7 +247,7 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "`npm run check:ts-only`.",
-      evidence: ["e2e/hooks/others.test.ts"],
+      evidence: ["e2e/hooks/scripts.test.ts"],
     },
   },
   {

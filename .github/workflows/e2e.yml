@@ -8,8 +8,9 @@ name: E2E
 # job per integration, named `<name> [<id>]`, running the tests whose names
 # start with `[<id>] `, with the tool versions pinned there. Renovate opens a
 # pull request labelled `integration:<id>` when one of those tools releases a
-# new version, and only that integration runs. The last job records what each
-# one did (e2e-results.json), which the website shows next to the integration.
+# new version. A pull request only runs the integrations that its changes or its
+# labels can break (scripts/e2e-scope.ts). The last job records what each one
+# did (e2e-results.json), which the website shows next to the integration.
 #
 # They run on pull requests that touch what they cover, and on main the Main
 # workflow (release.yml) runs them on every merge, before releasing; the site
@@ -58,8 +59,12 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      jobs: ${{ steps.matrix.outputs.jobs }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The merge and its parents, to see what the pull request changes.
+          fetch-depth: 2
       - uses: ./.github/actions/setup
       - id: matrix
         env:
@@ -69,6 +74,8 @@ jobs:
   integration:
     name: ${{ matrix.name }} [${{ matrix.id }}]
     needs: plan
+    # An empty matrix is an error: with nothing to test, skip it.
+    if: needs.plan.outputs.jobs != '0'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -110,7 +117,7 @@ jobs:
   report:
     name: Record the results
     needs: [plan, integration]
-    if: always() && needs.plan.result == 'success'
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.jobs != '0'
     runs-on: ubuntu-latest
     permissions:
       actions: read

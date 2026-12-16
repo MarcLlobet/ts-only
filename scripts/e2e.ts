@@ -3,9 +3,11 @@
 //   node scripts/e2e.ts matrix            the jobs to run, as a GitHub Actions matrix
 //   node scripts/e2e.ts report jobs.json  what they did, as e2e-results.json
 //
-// A pull request labelled `integration:<id>` (Renovate's, when that tool has
-// a new release) runs only those integrations; anything else runs them all.
+// A pull request runs only the integrations that its changes can break
+// (scripts/e2e-scope.ts) and those of its `integration:<id>` labels (Renovate's,
+// when that tool has a new release). On main, and by hand, they all run.
 // The report is what the website shows next to each integration.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
@@ -17,6 +19,7 @@ import {
   type Integration,
   type Results,
 } from "../site/tools.ts";
+import { scope } from "./e2e-scope.ts";
 import { imagesIn } from "./renovate.ts";
 
 const LABEL = "integration:";
@@ -49,19 +52,24 @@ const job = ({ id, name, check }: Integration): Job => ({
   ]),
 });
 
-/** The jobs for a run: the labelled integrations, or every one (and the shared claims) if none is. */
-export const e2eMatrix = (labels: readonly string[] = []): { include: Job[] } => {
-  const wanted = labels
+/**
+ * The jobs for a run: what a pull request's labels and changed files call for,
+ * or every integration (and the shared claims) when there is no pull request.
+ */
+export const e2eMatrix = (
+  labels: readonly string[] = [],
+  files?: readonly string[],
+): { include: Job[] } => {
+  const all = [...INTEGRATIONS, SHARED];
+  const labelled = labels
     .filter((label) => label.startsWith(LABEL))
     .map((label) => label.slice(LABEL.length));
-  const all = [...INTEGRATIONS, SHARED];
-  const unknown = wanted.filter((id) => !all.some((item) => item.id === id));
+  const unknown = labelled.filter((id) => !all.some((item) => item.id === id));
   if (unknown.length)
     throw new Error(`No integration ${unknown.join(", ")} in site/tools.ts`);
-  const chosen = wanted.length
-    ? all.filter(({ id }) => wanted.includes(id))
-    : all;
-  return { include: chosen.map(job) };
+  if (!files) return { include: all.map(job) };
+  const wanted = scope(labelled, files);
+  return { include: all.filter(({ id }) => wanted.includes(id)).map(job) };
 };
 
 /** A job of the GitHub API's list for a run, as much of it as is read. */
@@ -103,18 +111,27 @@ export const e2eResults = (
   ),
 });
 
+/** What a pull request changes. GitHub checks it out merged, so its base is the first parent. */
+const changedFiles = (): string[] =>
+  execFileSync("git", ["diff", "--name-only", "--no-renames", "HEAD^1", "HEAD"], {
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter(Boolean);
+
 const main = (): void => {
   const [, , command, file] = process.argv;
-  // The pull request's labels; `null` outside pull requests.
-  const labels = (JSON.parse(process.env.LABELS || "null") as string[] | null) ?? [];
-  const matrix = e2eMatrix(labels);
   if (command === "matrix") {
-    console.info(`matrix=${JSON.stringify(matrix)}`);
+    // The pull request's labels; `null` outside pull requests.
+    const labels = JSON.parse(process.env.LABELS || "null") as string[] | null;
+    const matrix = labels ? e2eMatrix(labels, changedFiles()) : e2eMatrix();
+    console.info(`matrix=${JSON.stringify(matrix)}
+jobs=${matrix.include.length}`);
     return;
   }
   if (command === "report" && file) {
     const { jobs } = JSON.parse(fs.readFileSync(file, "utf8")) as { jobs: ApiJob[] };
-    console.info(JSON.stringify(e2eResults(jobs, process.env.RUN_URL ?? "", matrix), null, 2));
+    console.info(JSON.stringify(e2eResults(jobs, process.env.RUN_URL ?? "", e2eMatrix()), null, 2));
     return;
   }
   throw new Error("usage: node scripts/e2e.ts matrix | report <jobs.json>");
