@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.5.0 (2026-12-16)
+
+### Features
+
+- Output UX with PASS, FAIL, a summary and unused files ([#59](https://github.com/MarcLlobet/ts-only/pull/59))
+
+### Other changes
+
+- One Main workflow for merges: checks, then release, then Pages ([#57](https://github.com/MarcLlobet/ts-only/pull/57))
+- A preview of the website for each pull request that changes it ([#62](https://github.com/MarcLlobet/ts-only/pull/62))
+- Update the development dependencies and pnpm ([#60](https://github.com/MarcLlobet/ts-only/pull/60))
+- One folder per integration, and a pull request runs only those it changes ([#61](https://github.com/MarcLlobet/ts-only/pull/61))
+- MacOS runs only by hand, and no longer holds up a release ([#63](https://github.com/MarcLlobet/ts-only/pull/63))
+
 ## v2.4.0 (2026-12-10)
 
 ### Features
