@@ -202,7 +202,7 @@ export const TOOLS: Tool[] = [
       level: "Real tool",
       how: "A real commit.",
       evidence: ["e2e/hooks/others.test.ts"],
-      pins: [{ datasource: "npm", name: "lefthook", version: "2.3.3" }],
+      pins: [{ datasource: "npm", name: "lefthook", version: "2.3.2" }],
     },
   },
   {
