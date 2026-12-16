@@ -40,9 +40,9 @@ The [Compatibility workflow](https://github.com/MarcLlobet/ts-only/blob/main/.gi
 | Node.js 18 on Windows | Windows paths, line endings and Git for Windows, on the oldest Node.js. |
 | The newest Node.js | An API removed or changed since Node.js 18 would show here. |
 
-The unit tests also run from source on Windows and on git 2.0, and macOS has one job that runs the unit tests and then the package on Node.js 18: Apple's git, a temporary folder behind a symlink and case-insensitive files. Every combination would be dozens of jobs. Each one covers a risk the others don't.
+The unit tests also run from source on Windows and on git 2.0. Every combination would be dozens of jobs. Each one covers a risk the others don't. On a pull request, the workflow runs only when `src/` or the script that runs the package changes.
 
-The workflow runs only when `src/` or the script that runs the package changes.
+macOS has [its own workflow](https://github.com/MarcLlobet/ts-only/blob/main/.github/workflows/macos.yml), which is run by hand: the unit tests, and then the package on Node.js 18, with Apple's git, a temporary folder behind a symlink and case-insensitive files.
 
 ## Git
 
