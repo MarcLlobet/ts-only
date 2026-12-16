@@ -1,0 +1,39 @@
+name: macOS
+
+# Everything macOS has to prove: Apple's git, /var being a symlink to /private/var
+# and case-insensitive files. The unit tests run on the Node.js in .nvmrc, then
+# the package on the oldest Node.js.
+#
+# Once a week and by hand, not on pull requests nor before a release: GitHub often
+# has no macOS runner free, and cancels the job after 15 minutes of waiting.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # actions/checkout runs `git init`, which prints a hint about the default
+  # branch name unless one is configured. This sets it for every git in the job.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: node --test src/*.test.ts
+      - run: pnpm run build
+      - run: |
+          mkdir package
+          npm pack --ignore-scripts --silent --pack-destination package
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 18
+      - run: sh e2e/node/check.sh package/*.tgz
