@@ -93,3 +93,4 @@ jobs:
       id-token: write
       actions: read
       contents: read
+      pull-requests: read
