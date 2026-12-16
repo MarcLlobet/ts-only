@@ -1,8 +1,8 @@
 name: Docs preview deploy
 
 # Publishes the preview that docs-preview.yml built, at /pr/<number>/ of the
-# website, and links it from the pull request's checks. It runs main's code, not
-# the pull request's. Pages replaces the whole website on each deploy, so this
+# website, and writes the link in a comment on the pull request. It runs main's
+# code, not the pull request's. Pages replaces the whole website on each deploy, so this
 # deploys main's website again with the previews of all open pull requests
 # (scripts/previews.ts); the preview of a closed one is gone on the next deploy.
 #
@@ -36,20 +36,19 @@ jobs:
       contents: read
       pull-requests: read
 
-  link:
-    name: Link it from the pull request
+  comment:
+    name: Comment on the pull request
     needs: deploy
     runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
-      pull-requests: read
-      statuses: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - run: node scripts/previews.ts link
+      - run: node scripts/previews.ts comment
         env:
           GH_TOKEN: ${{ github.token }}

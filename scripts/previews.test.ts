@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  commentBody,
   hideFromSearch,
+  ownComment,
   previews,
   type Artifact,
   type Pull,
@@ -12,7 +14,7 @@ const FORK = 2;
 
 const pull = (number: number, ref: string, repo: number | null = REPO): Pull => ({
   number,
-  head: { ref, sha: `sha-${number}`, repo: repo === null ? null : { id: repo } },
+  head: { ref, repo: repo === null ? null : { id: repo } },
   base: { repo: { id: REPO } },
 });
 
@@ -23,7 +25,7 @@ const artifact = (
 ): Artifact => ({
   expired,
   created_at: `2026-12-0${day}T10:00:00Z`,
-  workflow_run: { id, head_branch: branch, head_repository_id: repo },
+  workflow_run: { id, head_branch: branch, head_sha: `sha-${id}`, head_repository_id: repo },
 });
 
 test("each pull request gets its newest preview", () => {
@@ -38,8 +40,8 @@ test("each pull request gets its newest preview", () => {
       ],
     ),
     [
-      { number: 7, sha: "sha-7", run: 71 },
-      { number: 8, sha: "sha-8", run: 80 },
+      { number: 7, sha: "sha-71", run: 71 },
+      { number: 8, sha: "sha-80", run: 80 },
     ],
   );
 });
@@ -64,4 +66,22 @@ test("search engines don't list a preview", () => {
     hideFromSearch("<html><head><title>x</title></head></html>"),
     '<html><head><meta name="robots" content="noindex" /><title>x</title></head></html>',
   );
+});
+
+test("the comment links the preview and names its commit", () => {
+  const body = commentBody({ number: 7, sha: "0123456789", run: 1 });
+  assert.match(body, /https:\/\/marcllobet\.github\.io\/ts-only\/pr\/7\//);
+  assert.match(body, /Built from 0123456\./);
+});
+
+test("the comment is found again, and nobody else's is taken for it", () => {
+  const body = commentBody({ number: 7, sha: "0123456789", run: 1 });
+  const bot = { login: "github-actions[bot]" };
+  const own = { id: 3, body, user: bot };
+  const others = [
+    { id: 1, body, user: { login: "someone" } },
+    { id: 2, body: "Another bot comment", user: bot },
+  ];
+  assert.equal(ownComment([...others, own]), own);
+  assert.equal(ownComment(others), undefined);
 });

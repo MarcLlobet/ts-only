@@ -1,7 +1,7 @@
 // The previews of the website that open pull requests have:
 //
-//   node scripts/previews.ts add    puts each one in _site/pr/<number>/
-//   node scripts/previews.ts link   links each one from its pull request's checks
+//   node scripts/previews.ts add      puts each one in _site/pr/<number>/
+//   node scripts/previews.ts comment  writes its link on each pull request
 //
 // docs-preview.yml builds them, and leaves them as the artifact `site-preview`.
 import { execFileSync } from "node:child_process";
@@ -16,7 +16,7 @@ const ARTIFACT = "site-preview";
 /** A pull request of the GitHub API, as much of it as is read. */
 export type Pull = {
   number: number;
-  head: { ref: string; sha: string; repo: { id: number } | null };
+  head: { ref: string; repo: { id: number } | null };
   base: { repo: { id: number } };
 };
 
@@ -27,6 +27,7 @@ export type Artifact = {
   workflow_run: {
     id: number;
     head_branch: string;
+    head_sha: string;
     head_repository_id: number;
   } | null;
 };
@@ -39,7 +40,7 @@ export const previews = (
   artifacts: readonly Artifact[],
 ): Preview[] =>
   pulls.flatMap(({ number, head, base }) => {
-    const { repo, ref, sha } = head;
+    const { repo, ref } = head;
     if (repo?.id !== base.repo.id) return [];
     const [newest] = artifacts
       .filter(
@@ -50,7 +51,13 @@ export const previews = (
       )
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
     return newest?.workflow_run
-      ? [{ number, sha, run: newest.workflow_run.id }]
+      ? [
+          {
+            number,
+            sha: newest.workflow_run.head_sha,
+            run: newest.workflow_run.id,
+          },
+        ]
       : [];
   });
 
@@ -85,28 +92,47 @@ const add = ({ number, run }: Preview): void => {
   console.info(`Added the preview of #${number}`);
 };
 
-const link = ({ number, sha }: Preview): void => {
-  const url = `${SITE}/pr/${number}/`;
-  const fields = {
-    state: "success",
-    context: "Docs preview",
-    description: "The website with this pull request's changes",
-    target_url: url,
-  };
-  gh(
-    "api",
-    `repos/${repository}/statuses/${sha}`,
-    ...Object.entries(fields).flatMap(([name, value]) => ["-f", `${name}=${value}`]),
+/** Marks the comment as ours, to update it instead of writing another. Not shown on GitHub. */
+const MARK = "<!-- ts-only docs preview -->";
+
+/** The comment a pull request gets, with the commit its preview was built from. */
+export const commentBody = ({ number, sha }: Preview): string =>
+  `${MARK}
+**Docs preview:** ${SITE}/pr/${number}/
+
+Built from ${sha.slice(0, 7)}. This comment is updated on each new preview.`;
+
+/** A comment of the GitHub API, as much of it as is read. */
+export type Comment = { id: number; body: string; user: { login: string } | null };
+
+/** Our comment among a pull request's, if it has one. Anybody can write the mark, so the author counts too. */
+export const ownComment = (comments: readonly Comment[]): Comment | undefined =>
+  comments.find(
+    ({ body, user }) =>
+      user?.login === "github-actions[bot]" && body.startsWith(MARK),
   );
-  console.info(`Linked ${url}`);
+
+const comment = (preview: Preview): void => {
+  const issues = `repos/${repository}/issues`;
+  const comments = JSON.parse(
+    gh("api", "--paginate", `${issues}/${preview.number}/comments?per_page=100`),
+  ) as Comment[];
+  const body = commentBody(preview);
+  const own = ownComment(comments);
+  if (own?.body === body) return;
+  const target = own
+    ? ["--method", "PATCH", `${issues}/comments/${own.id}`]
+    : [`${issues}/${preview.number}/comments`];
+  gh("api", ...target, "-f", `body=${body}`);
+  console.info(`Commented on #${preview.number}`);
 };
 
-const COMMANDS: Record<string, (preview: Preview) => void> = { add, link };
+const COMMANDS: Record<string, (preview: Preview) => void> = { add, comment };
 
 const main = (): void => {
   const [, , command = ""] = process.argv;
   const run = COMMANDS[command];
-  if (!run) throw new Error("usage: node scripts/previews.ts add | link");
+  if (!run) throw new Error("usage: node scripts/previews.ts add | comment");
   open().forEach(run);
 };
 

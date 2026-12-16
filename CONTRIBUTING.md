@@ -10,7 +10,7 @@ pnpm run build:site   # builds the website and the documentation into _site/
 
 The documentation is Markdown in `docs/`. Add a page there and list it in `site/docs-config.ts`; the tests check that every link and anchor in it is valid. A configuration snippet (a workflow, a hook, a task) is not written in the page: it is a file in `docs/snippets/<id>/`, at the path where users put it, and the page includes it with `<<< snippet <id>`. The landing page and the end-to-end tests read that same file. Which tools exist, and how each is verified, is the list in `site/tools.ts`; the picker and the compatibility tables are generated from it.
 
-A pull request that changes the website or the documentation gets a preview at `https://marcllobet.github.io/ts-only/pr/<number>/`, linked from its checks as **Docs preview**. It is for branches of this repository, not for forks. The preview goes away on the first deploy after the pull request is closed.
+A pull request that changes the website or the documentation gets a preview at `https://marcllobet.github.io/ts-only/pr/<number>/`, and a comment with the link, updated on each push. It is for branches of this repository, not for forks. The preview goes away on the first deploy after the pull request is closed.
 
 ## Releases
 
