@@ -34,7 +34,7 @@ Everything about an integration is in folders with its id, and that is how it is
 | Where                                            | What                                                                          |
 | ------------------------------------------------ | ----------------------------------------------------------------------------- |
 | `docs/snippets/<id>/`, or `<id>-<variant>/`      | the configuration that the documentation shows and the tests run              |
-| `e2e/<id>/<id>.test.ts`                          | its tests                                                                     |
+| `e2e/<id>/tool.test.ts`                          | its tests                                                                     |
 | `e2e/<id>/versions.json`                         | the versions of the tools its tests install, if any. Renovate updates them    |
 | `e2e/<id>/setup.sh`                              | what has to be installed before its tests, if anything                        |
 | `e2e/<id>/schema.json`                           | the vendor's schema, if it is validated (`pnpm run schemas:update`)           |

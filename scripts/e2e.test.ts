@@ -16,7 +16,7 @@ const ids = (...files: string[]): string[] =>
   e2eMatrix(files).include.map(({ id }) => id);
 
 test("a pull request runs the integrations whose folders it changes", () => {
-  assert.deepEqual(ids("e2e/lefthook/lefthook.test.ts"), ["lefthook"]);
+  assert.deepEqual(ids("e2e/lefthook/tool.test.ts"), ["lefthook"]);
   assert.deepEqual(ids("e2e/pre-commit/versions.json"), ["pre-commit"]);
   assert.deepEqual(ids("docs/snippets/husky-bun/.husky/pre-commit"), ["husky"]);
   assert.deepEqual(
