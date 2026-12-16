@@ -7,35 +7,10 @@ import type { Snippet } from "./snippets.ts";
 export type Level =
   "Real tool" | "Same image" | "Same image and schema" | "Schema";
 
-export type Schema = "bitbucket-pipelines" | "azure-pipelines" | "vscode-tasks";
-
-/**
- * A version of a third-party tool the end-to-end test installs. Renovate
- * watches each one (renovate.json, generated from this list) and opens a pull
- * request labelled `integration:<id>` when a new release is out, which runs
- * only that integration's job.
- */
-export type Pin = {
-  datasource: "npm" | "pypi" | "github-releases";
-  name: string;
-  version: string;
-};
-
-/** What the integration's job installs before its tests, besides Node.js and pnpm. */
-export type Setup = "bun" | "python" | "act" | "gitlab-ci-local";
-
 export type Check = {
   level: Level;
   /** What the test does, as the compatibility page says it (Markdown). */
   how: string;
-  /** The test files that do it. */
-  evidence: string[];
-  /** The official schema the configuration is validated against, if any. */
-  schema?: Schema;
-  /** What its job installs first (see .github/workflows/e2e.yml). */
-  setup?: Setup[];
-  /** The third-party tools its test installs, at these versions. */
-  pins?: Pin[];
 };
 
 export type Tool = {
@@ -68,9 +43,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "[`act`](https://github.com/nektos/act) runs the documented workflow with this repository's Action.",
-      evidence: ["e2e/providers/github.test.ts"],
-      setup: ["act"],
-      pins: [{ datasource: "github-releases", name: "nektos/act", version: "v0.2.99" }],
     },
   },
   {
@@ -84,9 +56,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "[`gitlab-ci-local`](https://github.com/firecow/gitlab-ci-local) with Docker.",
-      evidence: ["e2e/providers/gitlab.test.ts"],
-      setup: ["gitlab-ci-local"],
-      pins: [{ datasource: "npm", name: "gitlab-ci-local", version: "4.78.0" }],
     },
   },
   {
@@ -100,7 +69,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Same image",
       how: "The commands run in `cimg/node:lts`. The current CircleCI CLI can't run a job locally.",
-      evidence: ["e2e/providers/images.test.ts"],
     },
   },
   {
@@ -114,8 +82,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Same image and schema",
       how: "There is no official local runner. The commands run in `node:24`, and the config is validated.",
-      evidence: ["e2e/providers/images.test.ts", "e2e/schemas/schemas.test.ts"],
-      schema: "bitbucket-pipelines",
     },
   },
   {
@@ -129,8 +95,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Same image and schema",
       how: "There is no official local runner. `node:24` stands in for the hosted agent, and the config is validated.",
-      evidence: ["e2e/providers/images.test.ts", "e2e/schemas/schemas.test.ts"],
-      schema: "azure-pipelines",
     },
   },
   {
@@ -144,7 +108,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Same image",
       how: "No schema exists for a `Jenkinsfile`. The commands run in `node:24`.",
-      evidence: ["e2e/providers/images.test.ts"],
     },
   },
   {
@@ -167,9 +130,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "A real commit, with npm, pnpm, Yarn 1 and Bun.",
-      evidence: ["e2e/hooks/husky.test.ts"],
-      setup: ["bun"],
-      pins: [{ datasource: "npm", name: "husky", version: "9.1.7" }],
     },
   },
   {
@@ -183,11 +143,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "Called from a Husky hook. It only runs ts-only when a JavaScript file is staged.",
-      evidence: ["e2e/hooks/lint-staged.test.ts"],
-      pins: [
-        { datasource: "npm", name: "lint-staged", version: "17.7.0" },
-        { datasource: "npm", name: "husky", version: "9.1.7" },
-      ],
     },
   },
   {
@@ -201,8 +156,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "A real commit.",
-      evidence: ["e2e/hooks/others.test.ts"],
-      pins: [{ datasource: "npm", name: "lefthook", version: "2.3.2" }],
     },
   },
   {
@@ -216,8 +169,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "A real commit.",
-      evidence: ["e2e/hooks/others.test.ts"],
-      pins: [{ datasource: "npm", name: "simple-git-hooks", version: "2.14.0" }],
     },
   },
   {
@@ -231,9 +182,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "A real commit, with `pre-commit` installed from PyPI.",
-      evidence: ["e2e/hooks/others.test.ts"],
-      setup: ["python"],
-      pins: [{ datasource: "pypi", name: "pre-commit", version: "4.7.0" }],
     },
   },
   {
@@ -247,7 +195,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Real tool",
       how: "`npm run check:ts-only`.",
-      evidence: ["e2e/hooks/others.test.ts"],
     },
   },
   {
@@ -261,8 +208,6 @@ export const TOOLS: Tool[] = [
     check: {
       level: "Schema",
       how: "An editor task, so it is validated and not run.",
-      evidence: ["e2e/schemas/schemas.test.ts"],
-      schema: "vscode-tasks",
     },
   },
 ];
@@ -274,16 +219,15 @@ export const WORKSPACES = {
   check: {
     level: "Real tool",
     how: "The aggregated command with npm, pnpm and Yarn 4 in a small monorepo.",
-    evidence: ["e2e/hooks/monorepo.test.ts"],
   } satisfies Check,
 };
 
 // ---- the end-to-end jobs and what they found ------------------------------
 
 /**
- * One job of the E2E workflow. Its id is the one thread through everything: the
- * snippet folder, the prefix of its tests' names (`[husky] …`), the job, the
- * Renovate label `integration:<id>` and its result on the website.
+ * One job of the E2E workflow. Its id is the one thread through everything: its
+ * tests are in e2e/<id>/, its snippets in docs/snippets/<id>/ (or <id>-something),
+ * and the job and its result on the website carry it.
  */
 export type Integration = { id: string; name: string; check: Check };
 
@@ -293,8 +237,7 @@ export const SHARED: Integration = {
   name: "Shared claims",
   check: {
     level: "Same image",
-    how: "What the images include, and that the schemas reject a broken config.",
-    evidence: ["e2e/providers/images.test.ts", "e2e/schemas/schemas.test.ts"],
+    how: "What the images include, and what ts-only says in them.",
   },
 };
 
@@ -304,21 +247,12 @@ export const INTEGRATIONS: Integration[] = [
   WORKSPACES,
 ];
 
-/** The version every test installs of a pinned third-party package. */
-export const pinnedVersion = (name: string): string => {
-  const pin = INTEGRATIONS.flatMap(({ check }) => check.pins ?? []).find(
-    (candidate) => candidate.name === name,
-  );
-  if (!pin) throw new Error(`${name} is not pinned in site/tools.ts`);
-  return pin.version;
-};
-
 /** What one integration's job did, as the E2E workflow's report records it. */
 export type JobResult = {
   status: string;
   url: string;
   finishedAt: string;
-  /** The pinned versions it tested, package → version. */
+  /** The versions it tested, package → version. */
   versions: Record<string, string>;
 };
 

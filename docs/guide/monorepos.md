@@ -43,7 +43,7 @@ A single check at the root is usually enough, and it is fast because it only rea
 
 If your task runner builds a graph of per-package tasks, give each package a script. ts-only works from a subfolder of the repository and checks that folder. The `.tsonlyignore` at the root still applies:
 
-<<< snippet monorepo-package
+<<< snippet workspaces-package
 
 Run them all with your workspace tool:
 

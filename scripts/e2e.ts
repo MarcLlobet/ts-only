@@ -3,9 +3,10 @@
 //   node scripts/e2e.ts matrix            the jobs to run, as a GitHub Actions matrix
 //   node scripts/e2e.ts report jobs.json  what they did, as e2e-results.json
 //
-// A pull request labelled `integration:<id>` (Renovate's, when that tool has
-// a new release) runs only those integrations; anything else runs them all.
+// A pull request runs the integrations whose files it changes: e2e/<id>/ and
+// docs/snippets/<id>/. On main, before a release, and by hand, they all run.
 // The report is what the website shows next to each integration.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
@@ -17,18 +18,20 @@ import {
   type Integration,
   type Results,
 } from "../site/tools.ts";
-import { imagesIn } from "./renovate.ts";
+import { versionsIn } from "../e2e/lib/versions.ts";
 
-const LABEL = "integration:";
-
-/** One job: the integration, the test files to run, what to install first, and at which versions. */
+/** One job: the integration, and the versions it tests. */
 export type Job = {
   id: string;
   name: string;
-  files: string;
-  setup: string[];
   versions: Record<string, string>;
 };
+
+/** The Docker images a snippet names: `image: node:24` (YAML) or `image 'node:24'` (a Jenkinsfile). */
+export const imagesIn = (code: string): string[] =>
+  [...code.matchAll(/\bimage:?\s+["']?([\w./-]+:[\w.-]+)/g)].map(
+    ([, image = ""]) => image,
+  );
 
 /** The images its documented configuration names: for a CI tool, what was tested. */
 const images = (id: string): [string, string][] => {
@@ -38,29 +41,32 @@ const images = (id: string): [string, string][] => {
     : [];
 };
 
-const job = ({ id, name, check }: Integration): Job => ({
+const job = ({ id, name }: Integration): Job => ({
   id,
   name,
-  files: check.evidence.join(" "),
-  setup: check.setup ?? [],
   versions: Object.fromEntries([
-    ...(check.pins ?? []).map(({ name: pin, version }): [string, string] => [pin, version]),
+    ...versionsIn(id).map(({ name: tool, version }) => [tool, version]),
     ...images(id),
-  ]),
+  ]) as Job["versions"],
 });
 
-/** The jobs for a run: the labelled integrations, or every one (and the shared claims) if none is. */
-export const e2eMatrix = (labels: readonly string[] = []): { include: Job[] } => {
-  const wanted = labels
-    .filter((label) => label.startsWith(LABEL))
-    .map((label) => label.slice(LABEL.length));
+/** What every test uses. Changing it runs them all. */
+const COMMON =
+  /^(e2e\/(lib\/|run\.sh$)|scripts\/e2e\.ts$|\.github\/(workflows\/e2e\.yml$|actions\/setup\/))/;
+
+/** Whether a file is of an integration: the folder says it. `husky-bun` is Husky's too. */
+const isOf = (id: string, file: string): boolean => {
+  const folder = /^(?:e2e|docs\/snippets)\/([^/]+)\//.exec(file)?.at(1);
+  return folder === id || Boolean(folder?.startsWith(`${id}-`));
+};
+
+/** The jobs for a run: those of the files a pull request changes, or all of them without a list. */
+export const e2eMatrix = (files?: readonly string[]): { include: Job[] } => {
   const all = [...INTEGRATIONS, SHARED];
-  const unknown = wanted.filter((id) => !all.some((item) => item.id === id));
-  if (unknown.length)
-    throw new Error(`No integration ${unknown.join(", ")} in site/tools.ts`);
-  const chosen = wanted.length
-    ? all.filter(({ id }) => wanted.includes(id))
-    : all;
+  const chosen =
+    !files || files.some((file) => COMMON.test(file))
+      ? all
+      : all.filter(({ id }) => files.some((file) => isOf(id, file)));
   return { include: chosen.map(job) };
 };
 
@@ -103,18 +109,26 @@ export const e2eResults = (
   ),
 });
 
+/** What a pull request changes. GitHub checks it out merged, so its base is the first parent. */
+const changedFiles = (): string[] =>
+  execFileSync("git", ["diff", "--name-only", "--no-renames", "HEAD^1", "HEAD"], {
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter(Boolean);
+
 const main = (): void => {
   const [, , command, file] = process.argv;
-  // The pull request's labels; `null` outside pull requests.
-  const labels = (JSON.parse(process.env.LABELS || "null") as string[] | null) ?? [];
-  const matrix = e2eMatrix(labels);
   if (command === "matrix") {
-    console.info(`matrix=${JSON.stringify(matrix)}`);
+    const isPullRequest = process.env.GITHUB_EVENT_NAME === "pull_request";
+    const matrix = e2eMatrix(isPullRequest ? changedFiles() : undefined);
+    console.info(`matrix=${JSON.stringify(matrix)}
+jobs=${matrix.include.length}`);
     return;
   }
   if (command === "report" && file) {
     const { jobs } = JSON.parse(fs.readFileSync(file, "utf8")) as { jobs: ApiJob[] };
-    console.info(JSON.stringify(e2eResults(jobs, process.env.RUN_URL ?? "", matrix), null, 2));
+    console.info(JSON.stringify(e2eResults(jobs, process.env.RUN_URL ?? "", e2eMatrix()), null, 2));
     return;
   }
   throw new Error("usage: node scripts/e2e.ts matrix | report <jobs.json>");

@@ -1,10 +1,10 @@
 // lint-staged with the documented configuration, called from a Husky hook.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { commit, json, makeRepo, must, sh, snippet, write } from "../lib.ts";
-import { install, writePackage } from "./helpers.ts";
+import { commit, json, makeRepo, must, sh, snippet, write } from "../lib/repository.ts";
+import { install, writePackage } from "../lib/hooks.ts";
 
-test("[lint-staged] passes staged JavaScript to ts-only, and only then", () => {
+test("passes staged JavaScript to ts-only, and only then", () => {
   const dir = makeRepo();
   writePackage(dir, json(snippet("lint-staged")));
   install(dir, "npm", { tools: ["husky", "lint-staged"] });

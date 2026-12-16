@@ -1,0 +1,3 @@
+[
+  { "datasource": "pypi", "name": "pre-commit", "version": "4.7.0" }
+]

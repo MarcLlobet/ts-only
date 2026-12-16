@@ -13,7 +13,7 @@ import {
   snippet,
   type Files,
   type Result,
-} from "../lib.ts";
+} from "../lib/repository.ts";
 
 const WORKFLOW = ".github/workflows/ts-only.yml";
 const timeout = 15 * 60 * 1000;
@@ -55,14 +55,14 @@ const act = (files: Files): Result =>
     },
   );
 
-test("[github] a clean repository passes", { timeout }, () => {
+test("a clean repository passes", { timeout }, () => {
   const { status, output } = act(clean);
   assert.equal(status, 0, output);
   assert.match(output, /Job succeeded/);
 });
 
 test(
-  "[github] JavaScript fails the job with an annotation",
+  "JavaScript fails the job with an annotation",
   { timeout },
   () => {
     const { status, output } = act(dirty);
