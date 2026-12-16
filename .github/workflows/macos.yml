@@ -4,11 +4,9 @@ name: macOS
 # and case-insensitive files. The unit tests run on the Node.js in .nvmrc, then
 # the package on the oldest Node.js.
 #
-# Once a week and by hand, not on pull requests nor before a release: GitHub often
-# has no macOS runner free, and cancels the job after 15 minutes of waiting.
+# Only by hand, from the Actions tab: GitHub often has no macOS runner free, and
+# cancels the job after 15 minutes of waiting.
 on:
-  schedule:
-    - cron: "17 4 * * 1"
   workflow_dispatch:
 
 permissions:
