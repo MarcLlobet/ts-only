@@ -2,8 +2,10 @@
 // The check runs on every commit, so it is the only code loaded up front. The
 // other commands are modules, each imported when its flag is given.
 import process from "node:process";
-import { findJavaScript, findUnusedIgnoreLines } from "./ts-only.ts";
-import { report } from "./report.ts";
+import { check, HintedError } from "./ts-only.ts";
+import { headerLine, report } from "./report.ts";
+import { currentFolder, inGitHook, painter } from "./terminal.ts";
+import { packageVersion } from "./version.ts";
 
 type Command = { run: (args: string[]) => void | Promise<void> };
 
@@ -34,13 +36,43 @@ Fails if git tracks a JavaScript file, outside what a .tsonlyignore lists.
 
 Docs: https://marcllobet.github.io/ts-only/reference/cli`;
 
-const check = (paths: string[]): void => {
-  const { ok, lines } = report(
-    findJavaScript(paths),
-    findUnusedIgnoreLines(paths),
-  );
-  lines.forEach((line) => (ok ? console.info(line) : console.error(line)));
-  if (!ok) process.exitCode = 1;
+const header = (): { version: string; folder: string } => ({
+  version: packageVersion(),
+  folder: currentFolder(),
+});
+
+const runCheck = (paths: string[]): void => {
+  const result = check(paths);
+  const failed = result.files.length + result.unused.length > 0;
+  const stream = failed ? process.stderr : process.stdout;
+  const { lines } = report(result, {
+    paint: painter(stream),
+    ...(stream.isTTY && {
+      header: header(),
+      milliseconds: Math.round(performance.now()),
+      full: !inGitHook(),
+    }),
+  });
+  lines.forEach((line) => (failed ? console.error(line) : console.info(line)));
+  if (failed) process.exitCode = 1;
+};
+
+/** In a terminal, under the same header as the check. Elsewhere, `ts-only: ` and the reason. */
+const printError = (error: Error): void => {
+  const { stderr } = process;
+  const paint = painter(stderr);
+  const { message } = error;
+  const hint = error instanceof HintedError ? error.hint : undefined;
+  const lines = stderr.isTTY
+    ? [
+        "",
+        headerLine(header(), paint),
+        "",
+        `${paint("fail", "ERROR")} ${paint("red", `${message.charAt(0).toUpperCase()}${message.slice(1)}`)}`,
+        ...(hint ? ["", `  ${hint}`] : []),
+      ]
+    : [`ts-only: ${message}`, ...(hint ? [hint] : [])];
+  lines.forEach((line) => console.error(line));
 };
 
 /** The flags given: what starts with `-`, except the value of an option that takes one. */
@@ -73,14 +105,13 @@ const main = async (args: string[]): Promise<void> => {
     return;
   }
   if (args.includes("--version")) {
-    const { packageVersion } = await import("./skill.ts");
     console.info(packageVersion());
     return;
   }
   const command = commandIn(args);
   const entry = command ? COMMANDS[command] : undefined;
   if (!entry) {
-    check(args);
+    runCheck(args);
     return;
   }
   const rest = args.filter((arg) => arg !== command);
@@ -90,6 +121,6 @@ const main = async (args: string[]): Promise<void> => {
 try {
   await main(process.argv.slice(2));
 } catch (error) {
-  console.error(`ts-only: ${(error as Error).message}`);
+  printError(error as Error);
   process.exitCode = 2;
 }

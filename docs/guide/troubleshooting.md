@@ -5,7 +5,7 @@ description: What the errors mean and how to fix them.
 
 # Troubleshooting
 
-ts-only prints `ts-only: ` followed by the reason when it can't run, and exits with `2`.
+When it can't run, ts-only prints the reason, after `ERROR` in a terminal or `ts-only: ` elsewhere, and exits with `2`.
 
 ## is not inside a git repository
 
@@ -43,12 +43,13 @@ A path you passed doesn't exist. Check the spelling, and where you run the comma
 
 ## unused line in .tsonlyignore
 
-A line of a `.tsonlyignore` matches no JavaScript file git tracks, usually because the file was converted, renamed or deleted. The message gives the file and the line number: delete that line.
+A line of a `.tsonlyignore` matches no JavaScript file git tracks, usually because the file was converted, renamed or deleted. The message gives the file, the line number and [the reason](/guide/ignoring#lines-that-match-nothing): delete that line.
 
 If you expected the line to match something, check that the file is tracked (`git add` it) and that the pattern is anchored where you think. See [Patterns](/guide/ignoring#patterns).
 
 ## A file is not reported
 
+- The summary says `0 passed (0)`: git tracks no files yet. Run `git add` first.
 - It is not tracked by git yet. Run `git add` on it.
 - A pattern in a [`.tsonlyignore`](/guide/ignoring) matches it. Check the one in its folder and in the folders above.
 - Its extension isn't `.js`, `.jsx`, `.mjs` or `.cjs`.

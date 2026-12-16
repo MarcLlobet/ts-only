@@ -52,6 +52,22 @@ test("--help, anywhere, prints the help and runs nothing", () => {
   untouched(dir);
 });
 
+test("passes in a repository with no files yet, saying it checked none", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ts-only-cli-"));
+  execFileSync("git", ["init", "-q"], { cwd: dir });
+  const { status, stdout } = run(dir);
+  assert.equal(status, 0);
+  assert.equal(stdout.trim(), "✓ No JavaScript files found (0 passed)");
+});
+
+test("outside a repository it says what to do", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ts-only-cli-"));
+  const { status, stderr } = run(dir);
+  assert.equal(status, 2);
+  assert.match(stderr, /^ts-only: this folder is not inside a git repository$/m);
+  assert.match(stderr, /Run git init and git add \. first\./);
+});
+
 test("--version prints the package's version", () => {
   const { version } = JSON.parse(
     fs.readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"),

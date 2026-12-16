@@ -48,3 +48,7 @@ Renovate opens one pull request a month with all the updates of these tools (`re
 ## Git versions
 
 ts-only supports git 2.0 and later, so it only runs git commands that git 2.0 already had: `rev-parse --git-dir` rather than `--absolute-git-dir` (2.13), for instance. The `Compatibility` workflow (`.github/workflows/compatibility.yml`) builds git 2.0 from source and runs the unit tests on it, runs them on Windows, and installs the packed CLI and runs every command (`e2e/node/check.sh`) on Node.js 18 with git 2.0, on Windows, and on the newest Node.js. The `macOS` workflow does the same there, only by hand from the Actions tab, because GitHub often has no macOS runner free. A newer git command fails there; a new command belongs in `e2e/node/check.sh` too.
+
+## What the user sees
+
+What the user sees has its own tests: `src/ux.test.ts` runs the real CLI in each situation (it passes, it fails, it can't run; in a terminal, in a pipe, in a Git hook) and compares the whole screen, the stream and the exit code. When you change a message, change it there too, and the diff shows how it will look.

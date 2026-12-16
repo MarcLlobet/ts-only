@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { option } from "./args.ts";
+import { packageVersion } from "./version.ts";
 
 export const SKILL_NAME = "ts-only";
 const SKILL_FILE = "SKILL.md";
@@ -21,13 +22,6 @@ export const skillsDir = (global = false): string =>
 const packaged = fileURLToPath(
   new URL(`../skills/${SKILL_NAME}`, import.meta.url),
 );
-
-export const packageVersion = (): string =>
-  (
-    JSON.parse(
-      fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-    ) as { version: string }
-  ).version;
 
 /** The skill with `metadata.version` added to its frontmatter. */
 export const stamp = (skill: string, version: string): string => {

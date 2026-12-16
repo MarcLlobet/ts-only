@@ -1,7 +1,12 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { isJavaScript, type UnusedLine } from "./report.ts";
+import {
+  isJavaScript,
+  unusedReason,
+  type Result,
+  type UnusedLine,
+} from "./report.ts";
 
 export {
   annotation,
@@ -14,6 +19,15 @@ export {
 
 export const IGNORE_FILE = ".tsonlyignore";
 
+/** An error with what to do about it, which the CLI prints below the message. */
+export class HintedError extends Error {
+  readonly hint: string;
+  constructor(message: string, hint: string) {
+    super(message);
+    this.hint = hint;
+  }
+}
+
 const gitError = (error: unknown, targets: string[]): Error => {
   const { code, stderr, message } = error as NodeJS.ErrnoException & {
     stderr?: Buffer | string;
@@ -21,7 +35,11 @@ const gitError = (error: unknown, targets: string[]): Error => {
   if (code === "ENOENT") return new Error("git is not installed");
   const detail = String(stderr ?? "").trim();
   if (/not a git repository/i.test(detail)) {
-    return new Error(`${targets.join(", ")} is not inside a git repository`);
+    const where = targets.join(", ");
+    return new HintedError(
+      `${where === "." ? "this folder" : where} is not inside a git repository`,
+      "ts-only checks the files git tracks. Run git init and git add . first.",
+    );
   }
   return new Error(`git failed: ${detail || message}`);
 };
@@ -52,15 +70,26 @@ const toTargets = (target: string | string[]): string[] => {
   return targets;
 };
 
-export const findJavaScript = (target: string | string[] = "."): string[] => {
+type Scan = Omit<Result, "unused">;
+
+/** Sorts the files git tracks: JavaScript, JavaScript that a .tsonlyignore lists, and how many there are. */
+const scan = (target: string | string[]): Scan => {
   const targets = toTargets(target);
-  const ignored = new Set(
+  const listed = new Set(
     gitFiles(targets, "--ignored", `--exclude-per-directory=${IGNORE_FILE}`),
   );
-  return gitFiles(targets).filter(
-    (file) => isJavaScript(file) && !ignored.has(file),
-  );
+  // In a merge conflict git lists a file once per version.
+  const tracked = [...new Set(gitFiles(targets))];
+  const javaScript = tracked.filter(isJavaScript);
+  return {
+    files: javaScript.filter((file) => !listed.has(file)),
+    ignored: javaScript.filter((file) => listed.has(file)),
+    total: tracked.length,
+  };
 };
+
+export const findJavaScript = (target: string | string[] = "."): string[] =>
+  scan(target).files;
 
 /** The lines of a .tsonlyignore that can match a file: not blank, not a comment, not a `!` re-include. */
 const patternLines = (content: string): { line: number; pattern: string }[] =>
@@ -110,15 +139,20 @@ const decidingLines = (ignoreFile: string, files: string[]): Set<number> => {
   );
 };
 
-const unusedIn = (ignoreFile: string, javaScript: string[]): UnusedLine[] => {
+const unusedIn = (ignoreFile: string, tracked: string[]): UnusedLine[] => {
   const directory = path.posix.dirname(ignoreFile);
-  const files = javaScript
+  const files = tracked
     .filter((file) => directory === "." || file.startsWith(`${directory}/`))
     .map((file) => path.posix.relative(directory, file));
-  const used = decidingLines(ignoreFile, files);
+  const used = decidingLines(ignoreFile, files.filter(isJavaScript));
   return patternLines(fs.readFileSync(ignoreFile, "utf8"))
     .filter(({ line }) => !used.has(line))
-    .map(({ line, pattern }) => ({ file: ignoreFile, line, pattern }));
+    .map(({ line, pattern }) => ({
+      file: ignoreFile,
+      line,
+      pattern,
+      reason: unusedReason(pattern, files),
+    }));
 };
 
 const isInside = (file: string, target: string): boolean => {
@@ -142,6 +176,12 @@ export const findUnusedIgnoreLines = (
       fs.existsSync(file),
   );
   if (!ignoreFiles.length) return [];
-  const javaScript = gitFiles(["."]).filter(isJavaScript);
-  return ignoreFiles.flatMap((file) => unusedIn(file, javaScript));
+  const tracked = gitFiles(["."]);
+  return ignoreFiles.flatMap((file) => unusedIn(file, tracked));
 };
+
+/** Everything the CLI reports about `target`. */
+export const check = (target: string | string[] = "."): Result => ({
+  ...scan(target),
+  unused: findUnusedIgnoreLines(target),
+});
