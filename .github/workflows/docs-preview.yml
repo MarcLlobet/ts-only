@@ -1,0 +1,44 @@
+name: Docs preview
+
+# Builds the website of a pull request that changes it. Publishing it is the
+# other half (docs-preview-deploy.yml): this one runs the pull request's code,
+# so it has no permission to publish anything.
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "site/**"
+      - "src/report.ts"
+      - "scripts/build-site.ts"
+      - "scripts/size.ts"
+      - "tsconfig.site.json"
+      - ".github/workflows/docs-preview.yml"
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces its run.
+concurrency:
+  group: docs-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # actions/checkout runs `git init`, which prints a hint about the default
+  # branch name unless one is configured. This sets it for every git in the job.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  build:
+    name: Build the preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm run build:site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-preview
+          path: _site
+          retention-days: 30

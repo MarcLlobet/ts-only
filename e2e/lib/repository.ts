@@ -9,7 +9,7 @@ import path from "node:path";
 export type Result = { status: number | null; output: string };
 export type Files = Record<string, string>;
 
-export const root = path.resolve(import.meta.dirname, "..");
+export const root = path.resolve(import.meta.dirname, "../..");
 
 /** What a user's shell has: no GIT_* from an enclosing git hook, no npm_* from a package script. */
 const cleanEnv = (): NodeJS.ProcessEnv =>
@@ -58,7 +58,7 @@ export const available = (command: string): boolean =>
 // ---- the documented snippets --------------------------------------------
 
 // The files the documentation shows (docs/snippets/<id>), run as they are.
-export { readSnippet, snippet } from "../site/snippets.ts";
+export { readSnippet, snippet } from "../../site/snippets.ts";
 
 /** A text file ends with a line break. */
 export const eol = (text: string): string => [text, ""].join("\n");
@@ -106,6 +106,15 @@ export const makeRepo = (files: Files = {}): string => {
     ].join(" && "),
   );
   write(dir, { ".gitignore": "node_modules\n", ...files });
+  return dir;
+};
+
+/**
+ * Installs this branch's ts-only in a repository, so `npx ts-only` runs it and not
+ * the one published on npm. Git ignores node_modules, so nothing in the repository changes.
+ */
+export const installPacked = (dir: string): string => {
+  must(dir, `npm install --no-save --no-package-lock --silent ${pack()}`);
   return dir;
 };
 

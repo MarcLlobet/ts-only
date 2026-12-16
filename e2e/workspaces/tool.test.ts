@@ -12,8 +12,8 @@ import {
   sh,
   snippet,
   write,
-} from "../lib.ts";
-import { install, writePackage, type Manager } from "./helpers.ts";
+} from "../lib/repository.ts";
+import { install, writePackage, type Manager } from "../lib/hooks.ts";
 
 const PACKAGES = ["ui", "api"];
 
@@ -38,7 +38,7 @@ const workspace = (manager: Manager): string => {
           {
             name,
             version: "1.0.0",
-            ...json(snippet("monorepo-package")),
+            ...json(snippet("workspaces-package")),
           },
           null,
           2,
@@ -64,7 +64,7 @@ const workspace = (manager: Manager): string => {
 };
 
 managers.forEach((manager) =>
-  test(`[workspaces] workspaces with ${manager}: the aggregated command fails when a package has JavaScript`, () => {
+  test(`workspaces with ${manager}: the aggregated command fails when a package has JavaScript`, () => {
     const dir = workspace(manager);
     const command = snippet(`workspaces-${manager}`);
     const check = (): ReturnType<typeof sh> =>

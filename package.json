@@ -43,36 +43,32 @@
     "test": "node --test \"src/*.test.ts\" \"scripts/*.test.ts\" \"site/*.test.ts\"",
     "lint": "eslint --config ./eslint.config.ts",
     "tscheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
-    "test:e2e": "pnpm run build && node --test --test-concurrency=1 \"e2e/*/*.test.ts\"",
-    "test:e2e:hooks": "pnpm run build && node --test --test-concurrency=1 \"e2e/hooks/*.test.ts\"",
-    "test:e2e:providers": "node --test --test-concurrency=1 \"e2e/providers/*.test.ts\"",
-    "test:e2e:schemas": "node --test \"e2e/schemas/*.test.ts\"",
+    "test:e2e": "pnpm run build && node --test --test-concurrency=1 \"e2e/*/tool.test.ts\"",
     "smoke": "pnpm run build && node scripts/smoke.ts",
     "ts-only": "node src/cli.ts",
     "prepare": "husky || true",
     "build:site": "pnpm run build && rm -rf _site && tsc -p tsconfig.site.json && node scripts/build-site.ts",
-    "schemas:update": "node e2e/schemas/update.ts",
-    "renovate:update": "node scripts/renovate.ts"
+    "schemas:update": "node e2e/lib/update-schemas.ts"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "@eslint/js": "^9.27.0",
-    "@types/node": "^22.15.21",
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.8",
     "ajv": "^8.20.0",
-    "eslint": "^9.27.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-functional": "^10.0.1",
     "eslint-plugin-sonarjs": "^4.2.3",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
-    "markdown-it": "^15.0.3",
-    "prettier": "^3.9.10",
+    "markdown-it": "^15.1.0",
+    "prettier": "^3.10.3",
     "shiki": "^4.6.1",
     "typescript": "^5.0.0",
-    "typescript-eslint": "^8.32.1",
+    "typescript-eslint": "^8.76.0",
     "yaml": "^2.9.1"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.29.0"
 }

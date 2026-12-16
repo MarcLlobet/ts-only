@@ -1,30 +1,51 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
-import { INTEGRATIONS, lastRun, pinnedVersion, type Results } from "../site/tools.ts";
-import { e2eMatrix, e2eResults } from "./e2e.ts";
+import { INTEGRATIONS, lastRun, type Results } from "../site/tools.ts";
+import { readSnippet, snippetIds } from "../site/snippets.ts";
+import { versionsIn } from "../e2e/lib/versions.ts";
+import { e2eMatrix, e2eResults, imagesIn } from "./e2e.ts";
 
-test("without labels, every integration runs, and the shared claims", () => {
+test("outside a pull request, every integration runs, and the shared claims", () => {
   const ids = e2eMatrix().include.map(({ id }) => id);
   assert.deepEqual(ids, [...INTEGRATIONS.map(({ id }) => id), "shared"]);
   assert.equal(new Set(ids).size, ids.length, "ids are unique");
 });
 
-test("a pull request labelled integration:<id> runs only those", () => {
-  const { include } = e2eMatrix(["dependencies", "integration:husky"]);
-  assert.deepEqual(include, [
-    {
-      id: "husky",
-      name: "Husky",
-      files: "e2e/hooks/husky.test.ts",
-      setup: ["bun"],
-      versions: { husky: pinnedVersion("husky") },
-    },
-  ]);
-  assert.throws(() => e2eMatrix(["integration:nope"]), /No integration nope/);
+const ids = (...files: string[]): string[] =>
+  e2eMatrix(files).include.map(({ id }) => id);
+
+test("a pull request runs the integrations whose folders it changes", () => {
+  assert.deepEqual(ids("e2e/lefthook/tool.test.ts"), ["lefthook"]);
+  assert.deepEqual(ids("e2e/pre-commit/versions.json"), ["pre-commit"]);
+  assert.deepEqual(ids("docs/snippets/husky-bun/.husky/pre-commit"), ["husky"]);
+  assert.deepEqual(
+    ids("docs/snippets/gitlab/.gitlab-ci.yml", "e2e/azure/schema.json"),
+    ["gitlab", "azure"],
+  );
+});
+
+test("what every test uses runs them all", () => {
+  ["e2e/lib/hooks.ts", "e2e/run.sh", ".github/workflows/e2e.yml"].forEach(
+    (file) => assert.equal(ids(file).length, INTEGRATIONS.length + 1, file),
+  );
+});
+
+test("the command, the documentation and the website run none", () => {
+  assert.deepEqual(
+    ids("src/cli.ts", "docs/guide/ignoring.md", "site/landing.css", "e2e/node/check.sh", "package.json"),
+    [],
+  );
+});
+
+test("every snippet belongs to one integration, by the name of its folder", () => {
+  fs.readdirSync("docs/snippets").forEach((folder) =>
+    assert.equal(ids(`docs/snippets/${folder}/x`).length, 1, folder),
+  );
 });
 
 test("the report records each job by the id in its name", () => {
-  const matrix = e2eMatrix(["integration:husky", "integration:vscode"]);
+  const matrix = e2eMatrix(["e2e/husky/x", "e2e/vscode/x"]);
   const results = e2eResults(
     [
       { name: "Plan", conclusion: "success", html_url: "u0", completed_at: "t0" },
@@ -54,8 +75,50 @@ test("the pages show each integration's last run", () => {
 
 test("an image-based integration records the image its configuration names", () => {
   const versions = (id: string) =>
-    e2eMatrix([`integration:${id}`]).include.map((job) => job.versions);
+    e2eMatrix([`e2e/${id}/x`]).include.map((job) => job.versions);
   assert.deepEqual(versions("bitbucket"), [{ image: "node:24" }]);
   assert.deepEqual(versions("circleci"), [{ image: "cimg/node:lts" }]);
   assert.deepEqual(versions("gitlab"), [{ "gitlab-ci-local": "4.78.0", image: "node:24" }]);
+});
+
+// ---- renovate.json, which keeps those versions up to date -----------------
+
+type Manager = { matchStrings: string[] };
+const { customManagers } = JSON.parse(
+  fs.readFileSync("renovate.json", "utf8"),
+) as { customManagers: [Manager, Manager] };
+const [versionsManager, imagesManager] = customManagers;
+
+/** What Renovate reads with its patterns: JavaScript's named groups work the same. */
+const found = ({ matchStrings }: Manager, text: string): string[] =>
+  matchStrings.flatMap((pattern) =>
+    [...text.matchAll(new RegExp(pattern, "g"))].map(
+      ({ groups: { depName, currentValue } = {} }) => `${depName}:${currentValue}`,
+    ),
+  );
+
+test("Renovate reads every version the tests install", () => {
+  INTEGRATIONS.filter(({ id }) => versionsIn(id).length).forEach(({ id }) =>
+    assert.deepEqual(
+      found(versionsManager, fs.readFileSync(`e2e/${id}/versions.json`, "utf8")),
+      versionsIn(id).map(({ name, version }) => `${name}:${version}`),
+    ),
+  );
+});
+
+test("Renovate reads the image of every snippet that names one", () => {
+  const codes = snippetIds().map((id) => readSnippet(id).code);
+  const images = codes.flatMap(imagesIn);
+  assert.ok(images.length);
+  assert.deepEqual(codes.flatMap((code) => found(imagesManager, code)), images);
+});
+
+test("a tool that several integrations install has one version", () => {
+  const versions = INTEGRATIONS.flatMap(({ id }) => versionsIn(id));
+  versions.forEach(({ name, version }) =>
+    assert.ok(
+      versions.every((other) => other.name !== name || other.version === version),
+      `${name} has two versions`,
+    ),
+  );
 });

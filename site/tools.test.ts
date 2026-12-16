@@ -3,6 +3,7 @@
 // points at a snippet file, a guide section and a test that exist.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { parseFrontMatter, sectionTitles } from "./docs-build.ts";
 import { includedSnippets } from "./includes.ts";
@@ -10,7 +11,9 @@ import { readSnippet, snippetIds } from "./snippets.ts";
 import {
   compatibilityTable,
   GROUPS,
+  INTEGRATIONS,
   renderTools,
+  SHARED,
   TOOLS,
   WORKSPACES,
 } from "./tools.ts";
@@ -48,10 +51,12 @@ test("every tool shows a snippet file that runs ts-only", () => {
   });
 });
 
-test("every check names tests that exist, and its schema if it has one", () => {
-  [...TOOLS.flatMap(({ check }) => (check ? [check] : [])), WORKSPACES.check]
-    .flatMap(({ evidence }) => evidence)
-    .forEach((file) => assert.ok(fs.existsSync(file), `${file} is missing`));
+test("every integration has its tests in e2e/<id>/, and every folder is one", () => {
+  const folders = fs
+    .readdirSync("e2e")
+    .filter((folder) => fs.existsSync(`e2e/${folder}/tool.test.ts`));
+  const ids = [...INTEGRATIONS, SHARED].map(({ id }) => id);
+  assert.deepEqual(new Set(folders), new Set(ids));
 });
 
 test("every snippet folder is used by a page of the documentation", () => {
@@ -99,4 +104,11 @@ test("the picker escapes what it shows", () => {
   }));
   assert.ok(!html.includes("<script>"));
   assert.ok(html.includes("&lt;script&gt;"));
+});
+
+test("an integration's only test file is tool.test.ts: no other would run", () => {
+  const tests = fs
+    .readdirSync("e2e", { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".test.ts"));
+  tests.forEach((file) => assert.equal(path.basename(file), "tool.test.ts", file));
 });
