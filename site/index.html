@@ -172,8 +172,13 @@
                 class="terminal"
                 aria-live="polite"
               ><span class="prompt">$ npx ts-only</span>
-<span class="bad">🚨 1 JavaScript file found:</span>
-<span class="bad">  src/legacy.js: Rename it to legacy.ts, or add it to .tsonlyignore if it has to stay JavaScript.</span></pre>
+<span class="bad">FAIL 1 JavaScript file found</span>
+
+<span class="bad">  ✗ src/legacy.js → legacy.ts</span>
+
+<span class="bad">  Rename it, or add it to .tsonlyignore if it has to stay JavaScript.</span>
+
+<span class="bad"> Files  1 failed | 3 passed (4)</span></pre>
               <button id="run" class="button" type="button">
                 Run <code>npx ts-only</code> again
               </button>

@@ -9,10 +9,10 @@ import {
   compareVersions,
   installMessage,
   installSkill,
-  packageVersion,
   stamp,
   stampedVersion,
 } from "./skill.ts";
+import { packageVersion } from "./version.ts";
 
 const packaged = fs.readFileSync("skills/ts-only/SKILL.md", "utf8");
 const tmp = (): string =>

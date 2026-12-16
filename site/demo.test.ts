@@ -30,7 +30,7 @@ test("the demo starts with a JavaScript file that fails the check", () => {
   const { ok, lines } = run(initialRepo);
   assert.equal(ok, false);
   assert.match(lines.join("\n"), /1 JavaScript file found/);
-  assert.match(lines.join("\n"), /src\/legacy\.js: Rename it to legacy\.ts/);
+  assert.match(lines.join("\n"), /✗ src\/legacy\.js → legacy\.ts/);
 });
 
 test("removing, renaming or ignoring the file makes the check pass", () => {
@@ -49,8 +49,14 @@ test("converting a file you ignored leaves an unused line, until you delete it",
   const { ok, lines } = run(converted);
   assert.equal(ok, false);
   assert.deepEqual(lines, [
-    "🚨 1 unused line in .tsonlyignore:",
-    "  .tsonlyignore:1: /src/legacy.js matches no JavaScript file. Delete the line.",
+    "FAIL 1 unused line in .tsonlyignore",
+    "",
+    "  ✗ .tsonlyignore:1  /src/legacy.js  migrated to legacy.ts",
+    "",
+    "  Delete this line from .tsonlyignore.",
+    "",
+    " Files  5 passed (5)",
+    "Ignore  1 unused line",
   ]);
   assert.deepEqual(
     annotations(converted).map(({ title, file }) => [title, file]),
@@ -117,7 +123,7 @@ test("the demo says exactly what the real CLI says", () => {
     "src/legacy.js",
   );
   const clean = removeFile(initialRepo, "src/legacy.js");
-  [withConfig, ignoredThenConverted, clean].forEach((repo) =>
+  [withConfig, ignoredThenConverted, ignoreFile(initialRepo, "src/legacy.js"), clean].forEach((repo) =>
     assert.equal(sayWhatTheCliSays(repo), run(repo).lines.join("\n")),
   );
 });

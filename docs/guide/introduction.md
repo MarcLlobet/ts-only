@@ -9,9 +9,15 @@ ts-only is a check that fails when a JavaScript file (`.js`, `.jsx`, `.mjs` or `
 
 ```text
 $ npx ts-only
-🚨 2 JavaScript files found:
-  src/legacy.js: Rename it to legacy.ts, or add it to .tsonlyignore if it has to stay JavaScript.
-  vite.config.mjs: Rename it to vite.config.mts, or add it to .tsonlyignore if it has to stay JavaScript.
+FAIL 2 JavaScript files found
+
+  ✗ src/legacy.js → legacy.ts
+  ✗ vite.config.mjs → vite.config.mts
+
+  Rename them, or add them to .tsonlyignore if they have to stay JavaScript.
+  Tools only load a TypeScript config with a loader (ESLint needs jiti) or on Node 22.18+.
+
+ Files  2 failed | 40 passed (42)
 ```
 
 It has no configuration to learn. The only file it reads is an optional [`.tsonlyignore`](/guide/ignoring), and it works like `.gitignore`.

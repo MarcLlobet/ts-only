@@ -11,7 +11,6 @@ import {
   suggestion,
 } from "./ts-only.ts";
 import { init } from "./init.ts";
-import { report } from "./report.ts";
 
 // A git hook exports GIT_DIR, GIT_INDEX_FILE and friends, which would make the
 // throwaway repos below point at the repository being committed to.
@@ -110,7 +109,7 @@ test("the CLI takes an optional path and exits with 1 when JavaScript is found",
   const all = run("./cli.ts", [], dir);
   assert.equal(all.status, 1);
   assert.match(all.stderr, /3 JavaScript files found/);
-  assert.match(all.stderr, /a\.js: Rename it to a\.ts/);
+  assert.match(all.stderr, /✗ a\.js → a\.ts/);
 
   assert.equal(run("./cli.ts", ["src/old"], dir).status, 0);
   assert.equal(run("./cli.ts", ["missing"], dir).status, 2);
@@ -230,9 +229,9 @@ pkg/x.js
 test("reports the lines of a .tsonlyignore that match no JavaScript file", () => {
   const unused = inRepo(withIgnore(), () => findUnusedIgnoreLines());
   assert.deepEqual(unused, [
-    { file: ".tsonlyignore", line: 3, pattern: "/gone.js" },
-    { file: ".tsonlyignore", line: 6, pattern: "/c.ts" },
-    { file: "src/.tsonlyignore", line: 2, pattern: "/missing.js" },
+    { file: ".tsonlyignore", line: 3, pattern: "/gone.js", reason: "matches no file" },
+    { file: ".tsonlyignore", line: 6, pattern: "/c.ts", reason: "already TypeScript" },
+    { file: "src/.tsonlyignore", line: 2, pattern: "/missing.js", reason: "matches no file" },
   ]);
 });
 
@@ -259,20 +258,6 @@ test("only looks at the .tsonlyignore files inside the paths it is given", () =>
   );
 });
 
-test("the report lists JavaScript files and unused lines together", () => {
-  const { ok, lines } = report(
-    ["a.js"],
-    [{ file: ".tsonlyignore", line: 3, pattern: "/gone.js" }],
-  );
-  assert.equal(ok, false);
-  assert.deepEqual(lines, [
-    "🚨 1 JavaScript file found:",
-    `  a.js: ${suggestion("a.js")}`,
-    "🚨 1 unused line in .tsonlyignore:",
-    "  .tsonlyignore:3: /gone.js matches no JavaScript file. Delete the line.",
-  ]);
-});
-
 test("the CLI fails on an unused line, and passes once it is deleted", () => {
   const dir = repo({
     ".tsonlyignore": `/legacy.js
@@ -286,7 +271,7 @@ test("the CLI fails on an unused line, and passes once it is deleted", () => {
   assert.match(failing.stderr, /1 unused line in \.tsonlyignore/);
   assert.match(
     failing.stderr,
-    /\.tsonlyignore:2: \/converted\.js matches no JavaScript file\. Delete the line\./,
+    /✗ \.tsonlyignore:2 {2}\/converted\.js {2}migrated to converted\.ts/,
   );
 
   fs.writeFileSync(path.join(dir, ".tsonlyignore"), "/legacy.js\n");
@@ -301,7 +286,7 @@ test("--init writes lines that are all in use", () => {
   execFileSync("git", ["add", "-A"], { cwd: dir });
   const afterDelete = run("./cli.ts", [], dir);
   assert.equal(afterDelete.status, 1);
-  assert.match(afterDelete.stderr, /\/a\.js matches no JavaScript file/);
+  assert.match(afterDelete.stderr, /\/a\.js {2}matches no file/);
 });
 
 test("what counts is what git tracks, not what is on disk", () => {
@@ -355,7 +340,7 @@ test("the Action annotates the unused line and counts it", () => {
   assert.equal(result.status, 1);
   assert.match(
     result.stdout,
-    /^::error file=\.tsonlyignore,line=2,title=Unused ignore line::\/gone\.js matches no JavaScript file\. Delete the line\.$/m,
+    /^::error file=\.tsonlyignore,line=2,title=Unused ignore line::\/gone\.js: matches no file\. Delete the line\.$/m,
   );
   assert.match(fs.readFileSync(output, "utf8"), /^unused=1$/m);
 });

@@ -7,6 +7,7 @@ import {
   report,
   typescriptName,
   unusedMessage,
+  unusedReason,
   type Report,
   type UnusedLine,
 } from "../src/report.ts";
@@ -69,6 +70,7 @@ export const unusedLines = ({ files, ignored }: Repo): UnusedLine[] =>
       file: ".tsonlyignore",
       line: index + 1,
       pattern: `/${file}`,
+      reason: unusedReason(`/${file}`, files),
     }))
     .filter(
       ({ pattern }) =>
@@ -76,7 +78,15 @@ export const unusedLines = ({ files, ignored }: Repo): UnusedLine[] =>
     );
 
 export const run = (repo: Repo): Report =>
-  report(javaScriptFiles(repo), unusedLines(repo));
+  report({
+    files: javaScriptFiles(repo),
+    unused: unusedLines(repo),
+    ignored: repo.files.filter(
+      (file) => isJavaScript(file) && repo.ignored.includes(file),
+    ),
+    // git tracks the .tsonlyignore too, once there is one.
+    total: repo.files.length + (repo.ignored.length ? 1 : 0),
+  });
 
 export type Annotation = { title: string; file: string; message: string };
 

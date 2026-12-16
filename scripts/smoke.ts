@@ -30,7 +30,7 @@ const cli = (...args: string[]) =>
   });
 
 assert.equal(cli().status, 1, "finds legacy.js");
-assert.match(cli().stderr, /legacy\.js: Rename it to legacy\.ts/);
+assert.match(cli().stderr, /✗ legacy\.js → legacy\.ts/);
 assert.equal(cli("--init").status, 0, "--init succeeds");
 assert.equal(cli().status, 0, "clean after --init");
 assert.equal(cli("missing").status, 2, "missing path is an error");

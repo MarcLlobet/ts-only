@@ -78,26 +78,55 @@ What it does depends on what is already there:
 
 ## Output
 
-When it finds nothing, it prints to the standard output:
+When it finds nothing, it prints to the standard output, with the files a [`.tsonlyignore`](/guide/ignoring) keeps:
 
 ```text
-✅ No JavaScript files found.
+PASS No JavaScript files found
+
+Ignored by .tsonlyignore
+  ○ legacy.js
+  ○ scripts/deploy.cjs
+
+ Files  40 passed | 2 ignored (42)
+  Time  18ms
+```
+
+`Files` counts every file git tracks in the paths checked. Only the first 20 ignored files are listed.
+
+In a Git hook, in CI or when the output is piped, a passing check is one line:
+
+```text
+✓ No JavaScript files found (40 passed, 2 ignored)
 ```
 
 When it finds something, it prints to the standard error:
 
 ```text
-🚨 2 JavaScript files found:
-  src/legacy.js: Rename it to legacy.ts, or add it to .tsonlyignore if it has to stay JavaScript.
-  vite.config.mjs: Rename it to vite.config.mts, or add it to .tsonlyignore if it has to stay JavaScript.
+FAIL 2 JavaScript files found
+
+  ✗ src/legacy.js → legacy.ts
+  ✗ vite.config.mjs → vite.config.mts
+
+  Rename them, or add them to .tsonlyignore if they have to stay JavaScript.
+  Tools only load a TypeScript config with a loader (ESLint needs jiti) or on Node 22.18+.
+
+ Files  2 failed | 40 passed (42)
 ```
 
 If a `.tsonlyignore` has lines that match no JavaScript file, they are reported too, with the file and the line number (see [Lines that match nothing](/guide/ignoring#lines-that-match-nothing)):
 
 ```text
-🚨 1 unused line in .tsonlyignore:
-  .tsonlyignore:3: /src/legacy.js matches no JavaScript file. Delete the line.
+FAIL 1 unused line in .tsonlyignore
+
+  ✗ .tsonlyignore:3  /src/legacy.js  migrated to legacy.ts
+
+  Delete this line from .tsonlyignore.
+
+ Files  42 passed (42)
+Ignore  1 unused line
 ```
+
+In a terminal, the version and the folder come first, and the output has colours. Set `NO_COLOR=1` to turn them off, or `FORCE_COLOR=1` to have them where there is no terminal, such as CI.
 
 ## Exit codes
 
@@ -107,4 +136,4 @@ If a `.tsonlyignore` has lines that match no JavaScript file, they are reported 
 | `1`  | At least one JavaScript file, or one unused line in a `.tsonlyignore`, was found.                                                                                         |
 | `2`  | It could not run: a flag it doesn't take, a path that does not exist, not inside a git repository, git missing or failing, `--init` finding a `.tsonlyignore` already, or `--dir` with no folder. |
 
-Errors that stop it from running print `ts-only: ` followed by the reason. See [Troubleshooting](/guide/troubleshooting).
+Errors that stop it from running print `ERROR` and the reason in a terminal, and `ts-only: ` followed by the reason elsewhere. See [Troubleshooting](/guide/troubleshooting).

@@ -41,9 +41,26 @@ You can put a `.tsonlyignore` in any folder, and its patterns apply to that fold
 A line that doesn't match any JavaScript file is a mistake waiting to happen: the file was converted, renamed or deleted, and the exception stayed. ts-only reports it as an error, and tells you which line to delete:
 
 ```text
-🚨 1 unused line in .tsonlyignore:
-  .tsonlyignore:3: /src/legacy.js matches no JavaScript file. Delete the line.
+FAIL 1 unused line in .tsonlyignore
+
+  ✗ .tsonlyignore:3  /src/legacy.js  migrated to legacy.ts
+
+  Delete this line from .tsonlyignore.
+
+ Files  42 passed (42)
+Ignore  1 unused line
 ```
+
+The reason at the end of the line says what happened:
+
+| Reason                              | What it means                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| `already TypeScript`                | The line names a TypeScript file, which never needs an exception.                |
+| `migrated to legacy.ts`             | The JavaScript file is gone and its TypeScript version is there.                 |
+| `matches no file`                   | Git tracks no file with that name: it was deleted, renamed, or never added.      |
+| `matches no JavaScript file`        | A folder or a pattern with no JavaScript in it.                                  |
+| `not JavaScript`                    | The line names another kind of file.                                             |
+| `another line decides for this file` | A later line already ignores the file, or a `!` line brings it back.            |
 
 This keeps the file honest: after [`--init`](/guide/adopting), the lines left are exactly the JavaScript that remains.
 

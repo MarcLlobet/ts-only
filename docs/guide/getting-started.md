@@ -41,14 +41,23 @@ bunx ts-only
 If the repository has no JavaScript, you get a confirmation and the exit code `0`:
 
 ```text
-✅ No JavaScript files found.
+PASS No JavaScript files found
+
+ Files  42 passed (42)
+  Time  18ms
 ```
 
 Otherwise, it lists every file with the fix, and exits with `1`. A fresh run on a repository with JavaScript looks like this:
 
 ```text
-🚨 1 JavaScript file found:
-  src/legacy.js: Rename it to legacy.ts, or add it to .tsonlyignore if it has to stay JavaScript.
+FAIL 1 JavaScript file found
+
+  ✗ src/legacy.js → legacy.ts
+
+  Rename it, or add it to .tsonlyignore if it has to stay JavaScript.
+
+ Files  1 failed | 41 passed (42)
+  Time  21ms
 ```
 
 ## Add it to your project
