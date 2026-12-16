@@ -11,7 +11,6 @@ import {
   clean,
   committedRepo,
   dirty,
-  installPacked,
   run,
   snippet,
   type Files,
@@ -20,7 +19,7 @@ import {
 
 const timeout = 15 * 60 * 1000;
 const repo = (files: Files): string =>
-  installPacked(committedRepo(files, "git@example.com:example/fixture.git"));
+  committedRepo(files, "git@example.com:example/fixture.git");
 
 // `docker run` flags that make the container look like a CI agent: the job runs as
 // the user who owns the checkout, with a writable HOME for npx.

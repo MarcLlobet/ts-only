@@ -6,7 +6,6 @@ import {
   clean,
   committedRepo,
   dirty,
-  installPacked,
   run,
   snippet,
   type Files,
@@ -15,24 +14,16 @@ import {
 
 const timeout = 15 * 60 * 1000;
 
-const job = (files: Files): Result => {
-  const dir = installPacked(
-    committedRepo(
+const job = (files: Files): Result =>
+  run("gitlab-ci-local", ["ts-only"], {
+    cwd: committedRepo(
       {
         ...files,
         ".gitlab-ci.yml": snippet("gitlab"),
       },
       "git@gitlab.com:example/fixture.git",
     ),
-  );
-  // The job only gets the files git doesn't ignore. npx also looks for a package in
-  // the folders above, so this branch's is mounted at the root of the container.
-  return run(
-    "gitlab-ci-local",
-    ["--volume", `${dir}/node_modules:/node_modules:ro`, "ts-only"],
-    { cwd: dir },
-  );
-};
+  });
 
 test("[gitlab] a clean repository passes", { timeout }, () => {
   const { status, output } = job(clean);

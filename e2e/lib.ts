@@ -109,15 +109,6 @@ export const makeRepo = (files: Files = {}): string => {
   return dir;
 };
 
-/**
- * Installs this branch's ts-only in a repository, so `npx ts-only` runs it and not
- * the one published on npm. Git ignores node_modules, so nothing in the repository changes.
- */
-export const installPacked = (dir: string): string => {
-  must(dir, `npm install --no-save --no-package-lock --silent ${pack()}`);
-  return dir;
-};
-
 /** Stage everything and try to commit, the way a user does. */
 export const commit = (dir: string, message: string): Result =>
   sh(dir, `git add -A && git commit -q -m ${JSON.stringify(message)}`);
