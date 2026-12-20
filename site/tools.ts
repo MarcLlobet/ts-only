@@ -207,7 +207,7 @@ export const TOOLS: Tool[] = [
     snippet: "eslint",
     check: {
       level: "Real tool",
-      how: "`eslint` runs the documented configuration, and agrees with `ts-only` on which files a `.tsonlyignore` excepts.",
+      how: "`eslint` runs the documented configuration from the packed package, and agrees with `ts-only` on which files a `.tsonlyignore` excepts.",
     },
   },
   {
@@ -256,7 +256,9 @@ export const SHARED: Integration = {
 
 /** Every integration with a check, in the order the pages list them. */
 export const INTEGRATIONS: Integration[] = [
-  ...TOOLS.flatMap(({ id, name, check }) => (check ? [{ id, name, check }] : [])),
+  ...TOOLS.flatMap(({ id, name, check }) =>
+    check ? [{ id, name, check }] : [],
+  ),
   WORKSPACES,
 ];
 
@@ -348,7 +350,11 @@ export const shown = (tool: Tool, read: (id: string) => Snippet): Snippet => {
 const tile = (tool: Tool, selected: boolean): string =>
   `<div class="tool-item"><input class="tool-radio" type="radio" name="tool" id="tool-${tool.id}"${selected ? " checked" : ""}><label class="tool" for="tool-${tool.id}"><span class="tool-mark" aria-hidden="true">${escapeHtml(tool.mark)}</span><span class="tool-name">${escapeHtml(tool.name)}</span></label>`;
 
-const panel = (tool: Tool, { file, code }: Snippet, results?: Results): string =>
+const panel = (
+  tool: Tool,
+  { file, code }: Snippet,
+  results?: Results,
+): string =>
   `<div class="tool-panel card">
   <p class="tool-file"><span>${escapeHtml(tool.name)}</span> <code>${escapeHtml(file)}</code></p>
   <div class="code"><pre id="tool-code-${tool.id}"><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre><button class="copy" type="button" data-copy="tool-code-${tool.id}" hidden>Copy</button></div>

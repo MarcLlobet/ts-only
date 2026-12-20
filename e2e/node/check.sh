@@ -59,6 +59,10 @@ expect 2 npx ts-only missing
 expect 0 npx ts-only --help
 printed "--init"
 expect 0 npx ts-only --version
+
+# What the package exports for ESLint (loading it needs no ESLint).
+expect 0 node --input-type=module -e 'import tsOnly from "ts-only/eslint"; console.log("configs:" + tsOnly.length)'
+printed "configs:2"
 expect 2 npx ts-only --verbose
 printed "--verbose is not an option"
 
