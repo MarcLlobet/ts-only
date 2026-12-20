@@ -50,7 +50,8 @@ test("ESLint reports every JavaScript file, and no TypeScript one", () => {
   ]);
   const failed = sh(dir, "npx eslint .");
   assert.equal(failed.status, 1, failed.output);
-  assert.match(failed.output, /This is JavaScript\. Rename it to TypeScript/);
+  assert.match(failed.output, /a\.js is JavaScript\. Rename it to a\.ts/);
+  assert.match(failed.output, /ts-only\/no-javascript-files/);
 });
 
 test("what a .tsonlyignore lists is no error for ESLint, nested files included", () => {

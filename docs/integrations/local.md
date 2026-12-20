@@ -69,18 +69,18 @@ ESLint can show a JavaScript file as an error in your editor, as soon as you ope
 
 <<< snippet eslint
 
-That is the whole setup: `ts-only/eslint` is a list of config objects, not a plugin, and ESLint stays an optional peer dependency. It reports every `.js`, `.jsx`, `.mjs` and `.cjs` file ESLint is given, with the TypeScript name it should have. It does not replace the command: CI still runs `npx ts-only`, and that is what decides.
+That is the whole setup. `ts-only/eslint` is an ESLint plugin with one rule, `ts-only/no-javascript-files`, and the recommended config turns it on as an error for every `.js`, `.jsx`, `.mjs` and `.cjs` file. The message gives the TypeScript name the file should have. ESLint is an optional peer dependency: you need it only for this. It does not replace the command: CI still runs `npx ts-only`, and that is what decides.
 
 ### Exceptions
 
-A file you keep as JavaScript is an exception in the [`.tsonlyignore`](/guide/ignoring), and ESLint has to agree, or the editor and CI would say different things. The config asks git for the files the `.tsonlyignore` files list, the same question the command asks, so there is one list for the editor, the command and CI, nested `.tsonlyignore` files included. You don't add the files to ESLint's `ignores`, nor an `/* eslint-disable */` comment: the first makes a second list that drifts, and the second hides the error in the editor while CI still fails.
+A file you keep as JavaScript is an exception in the [`.tsonlyignore`](/guide/ignoring), and ESLint has to agree, or the editor and CI would say different things. The rule asks the question the command asks, so there is one list for the editor, the command and CI, nested `.tsonlyignore` files included. A line you add counts within a second, with no need to restart ESLint. You don't add the files to ESLint's `ignores`, nor an `/* eslint-disable */` comment: the first makes a second list that drifts, and the second hides the error in the editor while CI still fails.
 
 ### What to know
 
-- **Run ESLint from the folder of its config.** The list of exceptions is read when the config loads, relative to the folder ESLint runs in.
-- **Without git** (a copy of the sources, for instance) nothing is excepted, so the files show as errors instead of being silently skipped.
+- **Where ESLint runs.** The rule reports the files under the folder ESLint runs in, which is the repository's root for most editors.
+- **Without git** (a copy of the sources, for instance) there is no list to ask, so every JavaScript file ESLint is given is reported instead of silently skipped.
 - **ESLint only sees the files it lints.** If your configuration ignores JavaScript files, the rule never sees them.
-- **Files git doesn't track.** The command checks what git tracks, so a new JavaScript file is an error in ESLint right away and in the command after `git add`.
+- **Files git doesn't track.** The command checks what git tracks, so a new JavaScript file is an error in ESLint after `git add`, the same as in the command.
 - **A repository with no JavaScript.** With nothing else in your config, ESLint stops with "all of the files matching the glob pattern are ignored". It doesn't when the config also lints your TypeScript.
 
 ## VS Code
