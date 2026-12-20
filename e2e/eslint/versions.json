@@ -1,0 +1,4 @@
+[
+  { "datasource": "npm", "name": "eslint", "version": "9.39.5" },
+  { "datasource": "npm", "name": "jiti", "version": "2.7.0" }
+]

@@ -198,6 +198,19 @@ export const TOOLS: Tool[] = [
     },
   },
   {
+    id: "eslint",
+    name: "ESLint",
+    mark: "ES",
+    group: "Scripts and editors",
+    page: "local",
+    heading: "ESLint",
+    snippet: "eslint",
+    check: {
+      level: "Real tool",
+      how: "`eslint` runs the documented configuration, and agrees with `ts-only` on which files a `.tsonlyignore` excepts.",
+    },
+  },
+  {
     id: "vscode",
     name: "VS Code",
     mark: "VS",

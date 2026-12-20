@@ -63,6 +63,30 @@ With the [pre-commit](https://pre-commit.com) framework, define a local hook. `p
 
 <<< snippet pre-commit
 
+## ESLint
+
+ESLint can show a JavaScript file as an error in your editor, as soon as you open it. It needs no plugin: add these two objects to your flat config (ESLint 9 or later; a TypeScript config needs [jiti](https://github.com/unjs/jiti)):
+
+<<< snippet eslint
+
+Every file is a `Program`, so the rule reports every `.js`, `.jsx`, `.mjs` and `.cjs` file ESLint is given. This does not replace the command: CI still runs `npx ts-only`, and that is what decides.
+
+### Exceptions
+
+A file you keep as JavaScript is an exception in the [`.tsonlyignore`](/guide/ignoring), and ESLint has to agree, or the editor and CI would say different things. There are three ways to do it:
+
+| How                                                                       | What it costs                                                                                                                                                             |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ask git for the files the `.tsonlyignore` lists**, as the snippet does. | One list for the editor, the command and CI, nested `.tsonlyignore` files included. The config runs `git` when ESLint loads it, so it has to be in the repository's root. |
+| List the files in the config's `ignores`.                                 | Two lists. A file only in ESLint's passes the editor and fails CI, and a file only in `.tsonlyignore` is the other way round.                                             |
+| An `/* eslint-disable */` comment in the file.                            | It hides the error in the editor, and CI still fails.                                                                                                                     |
+
+### What to know
+
+- **ESLint only sees the files it lints.** If your configuration ignores JavaScript files, the rule never sees them.
+- **Files git doesn't track.** The command checks what git tracks, so a new JavaScript file is an error in ESLint right away and in the command after `git add`.
+- **A repository with no JavaScript.** With only these two objects, ESLint stops with "all of the files matching the glob pattern are ignored". Add them to the configuration that lints your TypeScript, and it won't.
+
 ## VS Code
 
 Add a task, and run it from **Terminal → Run Task**:
