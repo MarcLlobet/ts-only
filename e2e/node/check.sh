@@ -59,6 +59,10 @@ expect 2 npx ts-only missing
 expect 0 npx ts-only --help
 printed "--init"
 expect 0 npx ts-only --version
+
+# What the package exports: the check, and the ESLint rule (which needs no ESLint to load).
+expect 0 node --input-type=module -e 'import { findJavaScript } from "ts-only"; import plugin from "ts-only/eslint"; console.log(findJavaScript().join(), Object.keys(plugin.rules).join())'
+printed "src/legacy.js no-javascript-files"
 expect 2 npx ts-only --verbose
 printed "--verbose is not an option"
 
