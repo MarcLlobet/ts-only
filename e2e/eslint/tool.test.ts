@@ -15,11 +15,15 @@ import { install, writePackage } from "../lib/hooks.ts";
 type Report = { filePath: string; messages: { message: string }[] }[];
 
 /** A repository with `files`, tracked by git, the documented config and ESLint installed. */
-const project = (files: Record<string, string>): string => {
+const project = (
+  files: Record<string, string>,
+  config = "eslint",
+  tools: string[] = [],
+): string => {
   const dir = makeRepo({ ...clean, ...files });
   writePackage(dir);
-  install(dir, "npm", { tools: ["eslint", "jiti"] });
-  const { file, code } = readSnippet("eslint");
+  install(dir, "npm", { tools: ["eslint", "jiti", ...tools] });
+  const { file, code } = readSnippet(config);
   write(dir, { [file]: code });
   must(dir, "git add -A");
   return dir;
@@ -54,9 +58,10 @@ test("ESLint reports every JavaScript file, and no TypeScript one", () => {
   assert.match(failed.output, /ts-only\/no-javascript-files/);
 });
 
-test("what a .tsonlyignore lists is no error for ESLint, nested files included", () => {
+test("what the documented .tsonlyignore lists is no error for ESLint, nested files included", () => {
+  // The documented file is not named .tsonlyignore here: this repository's own check would read it.
   const dir = project({
-    ".tsonlyignore": ["/legacy.js", "*.config.mjs", ""].join("\n"),
+    ".tsonlyignore": readSnippet("eslint-ignore").code,
     "packages/old/.tsonlyignore": "*.js\n",
     "legacy.js": "module.exports = 1;\n",
     "vite.config.mjs": "export default {};\n",
@@ -75,4 +80,23 @@ test("what a .tsonlyignore lists is no error for ESLint, nested files included",
   ["legacy.js", "vite.config.mjs", "packages/old/"].forEach((file) =>
     assert.doesNotMatch(command.output, new RegExp(file)),
   );
+});
+
+test("with typescript-eslint, JavaScript is an error next to the TypeScript rules", () => {
+  const dir = project(
+    {
+      "a.js": "module.exports = 1;\n",
+      "src/index.ts": [
+        "const unused = 1;",
+        "export const answer: number = 42;",
+        "",
+      ].join("\n"),
+    },
+    "eslint-typescript",
+    ["typescript-eslint", "typescript"],
+  );
+  const failed = sh(dir, "npx eslint .");
+  assert.equal(failed.status, 1, failed.output);
+  assert.match(failed.output, /a\.js is JavaScript\. Rename it to a\.ts/);
+  assert.match(failed.output, /no-unused-vars/);
 });

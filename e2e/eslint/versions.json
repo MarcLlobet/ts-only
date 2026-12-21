@@ -1,4 +1,6 @@
 [
   { "datasource": "npm", "name": "eslint", "version": "9.39.5" },
-  { "datasource": "npm", "name": "jiti", "version": "2.7.0" }
+  { "datasource": "npm", "name": "jiti", "version": "2.7.0" },
+  { "datasource": "npm", "name": "typescript-eslint", "version": "8.76.0" },
+  { "datasource": "npm", "name": "typescript", "version": "5.9.3" }
 ]

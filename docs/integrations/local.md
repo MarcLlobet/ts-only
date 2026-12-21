@@ -75,6 +75,27 @@ That is the whole setup. `ts-only/eslint` is an ESLint plugin with one rule, `ts
 
 A file you keep as JavaScript is an exception in the [`.tsonlyignore`](/guide/ignoring), and ESLint has to agree, or the editor and CI would say different things. The rule asks the question the command asks, so there is one list for the editor, the command and CI, nested `.tsonlyignore` files included. A line you add counts within a second, with no need to restart ESLint. You don't add the files to ESLint's `ignores`, nor an `/* eslint-disable */` comment: the first makes a second list that drifts, and the second hides the error in the editor while CI still fails.
 
+### Examples
+
+With typescript-eslint, add the config after its own:
+
+<<< snippet eslint-typescript
+
+A `.tsonlyignore` like this one:
+
+<<< snippet eslint-ignore [.tsonlyignore]
+
+makes these files pass in ESLint, in the command and in CI alike:
+
+| File              | ESLint                                                | `npx ts-only`              |
+| ----------------- | ----------------------------------------------------- | -------------------------- |
+| `legacy.js`       | passes: its line lists it                             | passes                     |
+| `vite.config.mjs` | passes: `*.config.mjs`                                | passes                     |
+| `new.js`          | fails: `new.js is JavaScript. Rename it to new.ts, …` | fails: `✗ new.js → new.ts` |
+| `src/app.ts`      | not looked at by this rule                            | not looked at              |
+
+The rule never shows an unused line in a `.tsonlyignore` (a line that matches no JavaScript file): that is only the command's. Delete the line when you rename the file, and `npx ts-only` tells you when you forget.
+
 ### What to know
 
 - **Where ESLint runs.** The rule reports the files under the folder ESLint runs in, which is the repository's root for most editors.
