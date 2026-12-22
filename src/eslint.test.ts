@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import plugin from "./eslint.ts";
 
 // A git hook exports GIT_DIR and friends, which would point the repos below at the real one.
@@ -16,18 +16,18 @@ Object.keys(process.env)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // The compatibility jobs run these tests without installing anything.
-const eslintUrl = (): string | undefined => {
+const hasEslint = (): boolean => {
   try {
-    return pathToFileURL(createRequire(import.meta.url).resolve("eslint")).href;
+    createRequire(import.meta.url).resolve("eslint");
+    return true;
   } catch {
-    return undefined;
+    return false;
   }
 };
-const ESLINT = eslintUrl() ?? "";
 const WITH_ESLINT = {
-  skip: ESLINT === "" && "ESLint is not installed here; e2e/eslint runs it",
+  skip: !hasEslint() && "ESLint is not installed here; e2e/eslint runs it",
 };
-const PLUGIN = pathToFileURL(path.join(HERE, "eslint.ts")).href;
+const SESSION = path.join(HERE, "../e2e/lib/eslint-session.ts");
 
 const dirWith = (files: Record<string, string>, git = true): string => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ts-only-eslint-"));
@@ -42,33 +42,20 @@ const dirWith = (files: Record<string, string>, git = true): string => {
   return dir;
 };
 
+type Step = "lint" | { wait: number } | { write: [string, string] };
+
 /**
- * Runs `steps` in a Node.js process started in `dir`, as ESLint is when an
- * editor starts it: each step may edit files, and `lint()` says which files
- * ESLint reports. Prints one list per `lint()`.
+ * Runs `steps` in one Node.js process started in `dir`, as ESLint is when an
+ * editor starts it (e2e/lib/eslint-session.ts). Returns what each "lint" step
+ * reported.
  */
-const session = (dir: string, steps: string): string[][] => {
-  const script = path.join(dir, "..", `${path.basename(dir)}-session.mjs`);
-  fs.writeFileSync(
-    script,
-    `import fs from "node:fs";
-import { ESLint } from ${JSON.stringify(ESLINT)};
-import plugin from ${JSON.stringify(PLUGIN)};
-const eslint = new ESLint({ cwd: process.cwd(), overrideConfigFile: true, overrideConfig: plugin.configs.recommended });
-const out = [];
-const lint = async () => {
-  const results = await eslint.lintFiles(["."]);
-  out.push(results.filter((r) => r.messages.length).map((r) => r.filePath.slice(process.cwd().length + 1) + ": " + r.messages.map((m) => m.message).join("; ")).sort());
-};
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-${steps}
-console.log(JSON.stringify(out));
-`,
-  );
-  return JSON.parse(
-    execFileSync(process.execPath, [script], { cwd: dir, encoding: "utf8" }),
+const session = (dir: string, steps: Step[]): string[][] =>
+  JSON.parse(
+    execFileSync(process.execPath, [SESSION, JSON.stringify(steps)], {
+      cwd: dir,
+      encoding: "utf8",
+    }),
   ) as string[][];
-};
 
 /** The files of the lines a session reported (`file: message`). */
 const names = (lines: string[] = []): string[] =>
@@ -91,7 +78,7 @@ test(
       "src/d.cjs": "",
       "e.ts": "export {};\n",
     });
-    assert.deepEqual(session(dir, "await lint();"), [
+    assert.deepEqual(session(dir, ["lint"]), [
       [
         `a.js: ${fix("a.js", "a.ts")}`,
         `src/b.jsx: ${fix("src/b.jsx", "b.tsx")}`,
@@ -115,7 +102,7 @@ test(
       "packages/new/y.js": "",
     });
     fs.writeFileSync(path.join(dir, "scratch.js"), "");
-    const [reported] = session(dir, "await lint();");
+    const [reported] = session(dir, ["lint"]);
     assert.deepEqual(names(reported), ["new.js", "packages/new/y.js"]);
   },
 );
@@ -125,13 +112,12 @@ test(
   WITH_ESLINT,
   () => {
     const dir = dirWith({ "a.js": "", "b.js": "" });
-    const [before, after] = session(
-      dir,
-      `await lint();
-fs.writeFileSync(".tsonlyignore", ${JSON.stringify(["/a.js", ""].join("\n"))});
-await wait(1100);
-await lint();`,
-    );
+    const [before, after] = session(dir, [
+      "lint",
+      { write: [".tsonlyignore", "/a.js\n"] },
+      { wait: 1100 },
+      "lint",
+    ]);
     assert.deepEqual(names(before), ["a.js", "b.js"]);
     assert.deepEqual(names(after), ["b.js"]);
   },
@@ -142,7 +128,7 @@ test(
   WITH_ESLINT,
   () => {
     const dir = dirWith({ "a.js": "", "b.ts": "" }, false);
-    const [reported] = session(dir, "await lint();");
+    const [reported] = session(dir, ["lint"]);
     assert.deepEqual(names(reported), ["a.js"]);
   },
 );
