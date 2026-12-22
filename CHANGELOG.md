@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.6.0 (2026-12-22)
+
+### Features
+
+- Add ts-only/eslint, an ESLint rule that marks JavaScript files, in one line ([#65](https://github.com/MarcLlobet/ts-only/pull/65))
+
+### Other changes
+
+- Test:source and test:package scripts, in bash ([#67](https://github.com/MarcLlobet/ts-only/pull/67))
+
 ## v2.5.0 (2026-12-16)
 
 ### Features
