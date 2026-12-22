@@ -45,7 +45,7 @@
     "tscheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "test:bare": "bash scripts/test-bare.sh",
     "test:e2e": "pnpm run build && node --test --test-concurrency=1 \"e2e/*/tool.test.ts\"",
-    "smoke": "pnpm run build && node scripts/smoke.ts",
+    "smoke": "pnpm run build && bash scripts/smoke.sh",
     "ts-only": "node src/cli.ts",
     "prepare": "husky || true",
     "build:site": "pnpm run build && rm -rf _site && tsc -p tsconfig.site.json && node scripts/build-site.ts",
