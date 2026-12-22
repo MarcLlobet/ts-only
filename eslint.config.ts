@@ -5,6 +5,8 @@ import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
+  // What the build writes is not source: its comments name rules this config may not load.
+  { ignores: ["dist/**", "_site/**"] },
   {
     files: ["src/**/*.ts", "scripts/**/*.ts", "site/**/*.ts", "e2e/**/*.ts"],
     ignores: ["node_modules", "dist", "**/*.js"],

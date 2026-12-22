@@ -30,13 +30,29 @@
   "bin": {
     "ts-only": "dist/cli.js"
   },
+  "exports": {
+    "./eslint": {
+      "types": "./dist/eslint.d.ts",
+      "default": "./dist/eslint.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "!dist/action.js",
+    "!dist/!(eslint).d.ts",
     "skills"
   ],
   "engines": {
     "node": ">=18"
+  },
+  "peerDependencies": {
+    "eslint": ">=9"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    }
   },
   "scripts": {
     "build": "rm -rf dist && tsc",

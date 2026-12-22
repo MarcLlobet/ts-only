@@ -1,0 +1,3 @@
+# Not converted yet: ESLint and the command both let these through.
+/legacy.js
+*.config.mjs

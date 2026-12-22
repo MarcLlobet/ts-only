@@ -10,6 +10,7 @@
     "skipLibCheck": true,
     "noEmitOnError": true,
     "rewriteRelativeImportExtensions": true,
+    "declaration": true,
     "erasableSyntaxOnly": true,
     "types": ["node"]
   },
