@@ -53,7 +53,7 @@ printed() {
 echo "node $(node --version), $(git --version)"
 
 expect 1 npx ts-only
-printed "src/legacy.js"
+printed "src/legacy.js → legacy.ts"
 expect 2 npx ts-only missing
 
 expect 0 npx ts-only --help
