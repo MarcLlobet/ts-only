@@ -26,7 +26,7 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run tscheck
       - run: pnpm test
-      - run: pnpm run smoke
+      - run: pnpm run test:package
       - run: pnpm run build:site
 
   ts-only:
