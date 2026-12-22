@@ -52,10 +52,7 @@ jobs:
         with:
           # The merge and its parents, to see what the pull request changes.
           fetch-depth: 2
-      # Node.js runs the script as it is: nothing to install.
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
+      - uses: ./.github/actions/setup
       - id: matrix
         run: node scripts/e2e.ts matrix >> "$GITHUB_OUTPUT"
 
@@ -85,10 +82,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      # Node.js runs the script as it is: nothing to install.
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
+      - uses: ./.github/actions/setup
       - env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
